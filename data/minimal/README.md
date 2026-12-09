@@ -1,6 +1,6 @@
 # Minimal game data
 
-The original game data (`System/Resource/*.bin`, `System/MapChannel.bin`) isn't in any install media we have (#21). This folder is a hand-written replacement with just enough data to log in, create a character and play a little on map 20 (Alker Harbor): a login point, eight NPCs you can talk to, and three kinds of monster you can target. There's no combat yet, because there's no skill data.
+The original game data (`System/Resource/*.bin`, `System/MapChannel.bin`) isn't in any install media we have (#21). This folder is a hand-written replacement with just enough data to log in, create a character and play a little on map 20 (Alker Harbor): a login point, eight NPCs you can talk to, three kinds of monster you can fight, and the skill data for basic attacks.
 
 If you have an original server's data, use `tools/import_original_data.py` instead (see `docs/running-locally.md`). It still takes the files the original data lacks from here.
 
@@ -23,6 +23,7 @@ Packed files are tokenised with no comment support, so the column layouts are do
 | `System/MapChannel.bin` | `CMHMap::LoadMapChannel` | `$MAP_CHANNEL <map> <channels>` | Map 20, one channel |
 | `System/Resource/characterExpPoint.bin` | `CGameResourceManager::LoadExpPoint` | `<level> <exp to next level>` | Levels 1–150, `100 * level^2.2`. A message box appears if it's missing |
 | `System/Resource/FishingExpPoint.bin` | `CGameResourceManager::LoadFishingExpPoint` | `<level> <exp> <level restriction> <reward item>` | 4 fishing levels. A message box appears if it's missing |
+| `System/Resource/CharacterBaseStatus.bin` | `CServerSystem::LoadCharBaseStatusInfo` (Agent), `CGameResourceManager::LoadCharBaseStatusInfo` (Map, client) | `Human`, `Elf` blocks, each with `Fighter`, `Rogue`, `Mage` blocks of `str = <n>` ... `wis = <n>`; a `Devil` block holds the values directly (class 4). `//` comments are allowed | The stats a new character is created with, also used in the HP, MP and attack formulas. Values from `CItemManager::UseItem_ResetStats` (`[Server]Map/ItemManager.cpp`), ×5 as it applies them. Without it every new character has 0 in every stat and every hit does 1 damage (#46); `db/fixes/character-base-stats.sql` repairs characters created that way |
 | `System/Resource/HPMPdetermination.bin` | `CCharacterCalcManager::LoadHPMPDeterminateList` | `<class> <HP per point> <MP per point>` | First-grade classes only |
 | `System/Resource/AddJobSkillList.bin` | `CCharacterCalcManager::LoadJobSkillList` | first line skipped; then `<class> <skill> <plus level>` | Header only (no job skills). A message box appears if it's missing |
 | `System/Resource/ModList_<R>_<G>.bin` | `CGameResourceManager::LoadModFileList` | `<base model> <count>`, then one equipment model per line (`<model> [left-hand model]`) | Base model only (`h_man.chx`, `e_woman.chx`, ...), no equipment entries. Without it the client crashes when you open character creation |
@@ -52,4 +53,3 @@ The client also needs these from `config/local/client/`: `system/ServerList.bin`
 ## Not from this folder
 
 - `System/Map/<map>.ttb` (terrain) comes from the client install.
-- The servers also need `MHConsole.dll` registered with `regsvr32`. It's a COM component from the original server package, and its source isn't in this repo.

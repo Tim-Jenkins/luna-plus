@@ -6347,7 +6347,13 @@ void CGameResourceManager::LoadCharBaseStatusInfo()
 	CharBaseStatusInfoKey curStatusKey;
 
 	CMHFile file;
-	file.Init( "./System/Resource/CharacterBaseStatus.bin", "rb" );
+	if( ! file.Init( "./System/Resource/CharacterBaseStatus.bin", "rb" ) )
+	{
+#ifdef _MAPSERVER_
+		g_Console.LOG( 4, "CharacterBaseStatus.bin is missing: characters will have no base stats" );
+#endif
+		return;
+	}
 
 	while( ! file.IsEOF() )
 	{

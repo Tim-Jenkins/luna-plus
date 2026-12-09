@@ -1,0 +1,67 @@
+// Base stats a new character gets, by race and class.
+// Human and Elf values are the tables in CItemManager::UseItem_ResetStats
+// ([Server]Map/ItemManager.cpp) multiplied by 5, as that function does.
+// Devil has a single class (job 4); its values are the ones hard-coded there too.
+// Every combination adds up to 265.
+Human
+{
+	Fighter
+	{
+		str = 80
+		dex = 50
+		vit = 70
+		int = 30
+		wis = 35
+	}
+	Rogue
+	{
+		str = 60
+		dex = 70
+		vit = 60
+		int = 35
+		wis = 40
+	}
+	Mage
+	{
+		str = 40
+		dex = 35
+		vit = 55
+		int = 65
+		wis = 70
+	}
+}
+Elf
+{
+	Fighter
+	{
+		str = 65
+		dex = 60
+		vit = 65
+		int = 35
+		wis = 40
+	}
+	Rogue
+	{
+		str = 55
+		dex = 75
+		vit = 55
+		int = 40
+		wis = 40
+	}
+	Mage
+	{
+		str = 35
+		dex = 40
+		vit = 45
+		int = 70
+		wis = 75
+	}
+}
+Devil
+{
+	str = 60
+	dex = 40
+	vit = 45
+	int = 60
+	wis = 60
+}

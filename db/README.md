@@ -46,6 +46,18 @@ All three schema scripts run without errors on SQL Server 2022. A few procedures
 
 The servers connect through ODBC `SQLConnect` (`[Lib]DBThread/DB.cpp`) using a DSN name, user and password, so each database needs an ODBC DSN on the server machine.
 
+## Fixes
+
+`fixes/` holds one-off scripts that repair data created by earlier bugs. They only change rows that need it, so they're safe to run again.
+
+| Script | Repairs |
+|---|---|
+| `fixes/character-base-stats.sql` | Characters created before `CharacterBaseStatus.bin` existed have 0 in every stat (#46). Adds their race and class base stats |
+
+```sh
+sqlcmd -S localhost -U sa -f 65001 -i fixes/character-base-stats.sql
+```
+
 ## Added procedures
 
 `tools/check_db_procs.py` lists every procedure the Agent, Distribute and Map servers call (from the sources their `CMakeLists.txt` build) and checks that `db/` creates it. It exits non-zero if any are missing:

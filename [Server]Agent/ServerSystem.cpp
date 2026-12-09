@@ -927,7 +927,12 @@ void CServerSystem::LoadCharBaseStatusInfo()
 	CharBaseStatusInfoKey curStatusKey;
 
 	CMHFile file;
-	file.Init( "./System/Resource/CharacterBaseStatus.bin", "rb" );
+	if( ! file.Init( "./System/Resource/CharacterBaseStatus.bin", "rb" ) )
+	{
+		// Without it every new character is created with 0 in every stat (#46)
+		g_Console.LOG( 4, "CharacterBaseStatus.bin is missing: new characters will have no base stats" );
+		return;
+	}
 
 	while(FALSE == file.IsEOF())
 	{

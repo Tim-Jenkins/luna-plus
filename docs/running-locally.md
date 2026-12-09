@@ -114,7 +114,7 @@ If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNACli
 
 | File | Change |
 |---|---|
-| `SkillList.bin` | Two always-zero columns between area size and unit kind were removed (56 → 54) |
+| `SkillList.bin` | Two always-zero columns between area size and unit kind were removed (56 → 54). Physical and magic attacks with unit data type 0 get type 1: the servers only calculate damage for types 1 and 2, and give every other type 1 damage (#48) |
 | `Skill_Buff_List.bin` | One column was added before the mana cost (33 → 34) |
 | `MonsterList.bin` | `dwMonsterTargetType` was added after the object kind (124 → 125); 2 for bosses, 1 otherwise. The importer also shows the English name column instead of the Chinese one |
 | `ItemList.bin` | Point type, two point values, item type and item type detail were added at the end (60 → 65) |

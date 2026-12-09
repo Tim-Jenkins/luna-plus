@@ -40,11 +40,24 @@ def _fields(line: bytes, sep: bytes):
     return line.split(sep)
 
 
+# Unit kinds (UNITKIND, [CC]Header/CommonStruct.h) whose damage CAttackManager calculates.
+ATTACK_UNITS = {b"1", b"2"}  # physical, magic
+
+
 def skill_list(fields):
-    """56 -> 54 fields: the two always-zero columns between area size and unit kind are gone."""
+    """56 -> 54 fields: the two always-zero columns between area size and unit kind are gone.
+
+    Attacks with unit data type 0 get type 1. CAttackManager::PhysicAttack and MagicAttack only
+    calculate damage for types 1 (scaled by STR or INT) and 2 (scaled by weapon attack), and give
+    every other type 1 damage. The 2008 data uses 0 for every basic attack and monster attack.
+    """
     if len(fields) != 56:
         return None
-    return fields[:27] + fields[29:]
+    new = fields[:27] + fields[29:]
+    unit, unit_data_type = 27, 28
+    if new[unit] in ATTACK_UNITS and new[unit_data_type] == b"0":
+        new[unit_data_type] = b"1"
+    return new
 
 
 def skill_buff_list(fields):

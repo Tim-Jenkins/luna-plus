@@ -163,21 +163,6 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	sscanf( lpCmdLine, "%s %s", g_szHeroIDName, g_szHeroKey );
 #endif
 
-	// Every data path is relative to the install folder: start there even when launched from
-	// another folder or from a shortcut with another "Start in" folder (#7).
-	{
-		char exePath[MAX_PATH] = {0,};
-
-		if( GetModuleFileName( NULL, exePath, MAX_PATH ) )
-		{
-			if( char* const slash = strrchr( exePath, '\\' ) )
-			{
-				*slash = 0;
-				SetCurrentDirectory( exePath );
-			}
-		}
-	}
-
 	SetScriptCheckValue( g_Check );
 
 	char buf[MAX_PATH]={0,};

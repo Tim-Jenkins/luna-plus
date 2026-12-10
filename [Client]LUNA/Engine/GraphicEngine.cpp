@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "GraphicEngine.h"
+#include "EngineCamera.h"
 #include "EngineObject.h"
 #include "..\[CC]Header\GameResourceStruct.h"
 #include "ObjectManager.h"
@@ -151,7 +152,7 @@ BOOL CGraphicEngine::CreateExecutive(HWND hWnd,DISPLAY_INFO* pDispInfo,DWORD Max
 
 	VECTOR3 pos;
 	pos.x = pos.y = pos.z = 0;
-	m_pExecutive->GetGeometry()->ResetCamera(&pos,100,SightDistance,gPHI/4,0);
+	m_pExecutive->GetGeometry()->ResetCamera(&pos,100,SightDistance,CEngineCamera::GetFovXForScreen(gPHI/4),0);
 	m_pExecutive->GetRenderer()->BeginRender(0,0,0);
 	m_pExecutive->GetRenderer()->EndRender();
 	m_pExecutive->SetFramePerSec(FPS);

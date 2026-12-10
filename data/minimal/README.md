@@ -2,6 +2,8 @@
 
 The original game data (`System/Resource/*.bin`, `System/MapChannel.bin`) isn't in any install media we have (#21). This folder is a hand-written replacement with just enough data to log in, create a character and play a little on map 20 (Alker Harbor): a login point, eight NPCs you can talk to, three kinds of monster you can fight, and the skill data for basic attacks.
 
+New characters start on map 19 (The Gate of Alker), which this set has a login point and channel for but nothing else: no NPCs or monsters. To play the map 20 content, move a character there in the database (`CHARACTER_MAP`, `CHARACTER_CURRENTMAP` 20, `CHARACTER_POS_X` 46025, `CHARACTER_POS_Y` 35775) and run a map 20 server.
+
 If you have an original server's data, use `tools/import_original_data.py` instead (see `docs/running-locally.md`). It still takes the files the original data lacks from here.
 
 Build it with:
@@ -20,7 +22,7 @@ Packed files are tokenised with no comment support, so the column layouts are do
 
 | File | Loader | Columns | Notes |
 |---|---|---|---|
-| `System/MapChannel.bin` | `CMHMap::LoadMapChannel` | `$MAP_CHANNEL <map> <channels>` | Map 20, one channel |
+| `System/MapChannel.bin` | `CMHMap::LoadMapChannel` | `$MAP_CHANNEL <map> <channels>` | Maps 19 and 20, one channel each |
 | `System/Resource/characterExpPoint.bin` | `CGameResourceManager::LoadExpPoint` | `<level> <exp to next level>` | Levels 1–150, `100 * level^2.2`. A message box appears if it's missing |
 | `System/Resource/FishingExpPoint.bin` | `CGameResourceManager::LoadFishingExpPoint` | `<level> <exp> <level restriction> <reward item>` | 4 fishing levels. A message box appears if it's missing |
 | `System/Resource/CharacterBaseStatus.bin` | `CServerSystem::LoadCharBaseStatusInfo` (Agent), `CGameResourceManager::LoadCharBaseStatusInfo` (Map, client) | `Human`, `Elf` blocks, each with `Fighter`, `Rogue`, `Mage` blocks of `str = <n>` ... `wis = <n>`; a `Devil` block holds the values directly (class 4). `//` comments are allowed | The stats a new character is created with, also used in the HP, MP and attack formulas. Values from `CItemManager::UseItem_ResetStats` (`[Server]Map/ItemManager.cpp`), ×5 as it applies them. Without it every new character has 0 in every stat and every hit does 1 damage (#46); `db/fixes/character-base-stats.sql` repairs characters created that way |
@@ -31,7 +33,7 @@ Packed files are tokenised with no comment support, so the column layouts are do
 | `System/Resource/HairList_<R>_<G>.bin` | `LoadHairModFileList` | `<count> <model>...` | Every `*_hairNNN.mod` in `character.pak` |
 | `System/Resource/BodyList_<R>_<G>.bin` | `LoadBodyModFileList` | `<count> <model>...` | `*_body000.mod` |
 | `System/Resource/CharMake_List.bin` | `cCharMakeManager::LoadOptionList` | first line skipped; then for each of 12 lists `<count> <id>` and `<count>` lines of `<label> <data> <helper>` | Face and hair options shown on the creation screen, in the order human/elf/devil × male/female × face/hair. The client uses the option's position, not `<data>` |
-| `System/Resource/LoginPoint.bin` | `CGameResourceManager::LoadLoginPoint` | `<kind> <map name> <map> <point count> <x> <z>... <model>` | Kind 2019 is the one new characters get. The Map server picks the point by map number and adds up to ±250 at random. It's where the first character was created, in a corner of town by a wall |
+| `System/Resource/LoginPoint.bin` | `CGameResourceManager::LoadLoginPoint` | `<kind> <map name> <map> <point count> <x> <z>... <model>` | Kind 2018 (map 19, next to Rien, from the 2008 data) is the one new characters get; kind 2019 is map 20's. The Map server picks the point by map number and adds up to ±250 at random. 2019 is where the first character was created, in a corner of town by a wall |
 | `System/Resource/NpcChxList.bin` | `LoadNpcChxList` (client) | `<count>`, then one model per line | Index 0 is a placeholder; the client asserts the index is above 0 |
 | `System/Resource/NpcList.bin` | `LoadNpcList` | `<kind> <name> <model index> <role> <scale> <name height> <show role>` | Role is an `NPC_ROLE` (`[CC]Header/CommonGameDefine.h`): 1 dealer, 3 guild, 4 warehouse, 6 talker. The models are placeholders (`n001`–`n009` in order), so the priestess Luna looks like a knight. The dialog portrait follows the model |
 | `System/Resource/StaticNpc.bin` | `CMHMap::LoadStaticNpc` (client), `LoadStaticNpc` (server) | `<map> <kind> <name> <unique id> <x> <z> <facing degrees> <notice dialog>` | The unique id picks the dialog in the client's `Data/Script/NPC/Npc_Script.bin` (`#NPCID`). Ids 1–9 are the Alker Harbor NPCs: 1 weapons, 2 Rien, 3 magic tools, 4 Hafreban, 5 armour, 6 Ellenshar, 8 warehouse, 9 the priestess Luna. Without `QuestNpcList.bin` the server's loader returns early, which is harmless |

@@ -1,6 +1,6 @@
 # Running locally
 
-How to run the Distribute, Agent and Map servers against a local database, and point the client at them. This gets you through login and character creation into map 20, but not everything works yet (#6), so expect gaps. Please record what you find.
+How to run the Distribute, Agent and Map servers against a local database, and point the client at them. This gets you through login and character creation into map 19, but not everything works yet (#6), so expect gaps. Please record what you find.
 
 The setup this was written for is a Mac running SQL Server in Docker, plus an x86 Windows VM in UTM (emulated, not ARM) that runs the servers and client. The steps are the same on a Windows PC: just run SQL Server wherever is convenient.
 
@@ -85,10 +85,11 @@ Start them in this order. Each takes its server number (for a Map server, the ma
 cd C:\luna\server
 Start-Process .\DistributeServer.exe 1
 Start-Process .\AgentServer.exe 1
+Start-Process .\MapServer.exe 19
 Start-Process .\MapServer.exe 20
 ```
 
-New characters start on map 20 (`CreateCharacter` in `[Server]Agent/AgentDBMsgParser.cpp`). There's no monitoring server; when the servers can't find one, they connect to each other directly using `serverlist.txt`.
+New characters start on map 19, The Gate of Alker, next to the NPC Rien (`CreateCharacter` in `[Server]Agent/AgentDBMsgParser.cpp`, login point 2018). Map 20 is Alker Harbor, the town it leads to. If you set up the database before this changed, re-run `db/procs/LUNA_GAMEDB.sql`: its `MP_CHARACTER_CreateCharacter` puts new characters at map 19's start position. There's no monitoring server; when the servers can't find one, they connect to each other directly using `serverlist.txt`.
 
 To run more maps, add a `3 <map> ...` line to `serverlist.txt` and a `$MAPNUM <map>` block to `MapServerDesc.txt`, then start `MapServer.exe <map>`.
 
@@ -126,7 +127,7 @@ Everything else is copied unchanged and loads without errors, but only the files
 Known issues with this data:
 - Text is translated to English from `data/translations/en/` (`tools/translate_data.py`): item, skill, buff, NPC, map, quest and quest-item text, monster speech and character-creation names. Entries are keyed by a hash of the original bytes, so the repo holds no original text. Pass `--no-translate` to keep the Chinese. Files the game never shows (`TooTipMsg`, `Tooltipinfo`, `Trade`, `Quest`, `Dealitem`) and the `FilterWord` banned-name list are left as they are.
 - `MapChannel.bin` gives map 20 three channels.
-- On map 20 (a town) the spawns are training dummies (Bambusoideae, Rotten Board, level 10) and Puppies (level 1) next to the new-character login point at (347, 400).
+- Map 19, where new characters start, is a field. The nearest monsters are Slimes, a walk east of the login point (147, 119), around (260, 95) to (265, 150) on the minimap. On map 20 (a town) the spawns are training dummies (Bambusoideae, Rotten Board, level 10) and Puppies (level 1) near its login point at (347, 400).
 
 ## Packed .bin files
 

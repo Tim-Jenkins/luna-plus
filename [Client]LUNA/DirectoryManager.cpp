@@ -24,15 +24,7 @@ void CDirectoryManager::Init()
 	char root[256] = {0,};
 	char temp[256] = {0,};
 
-#ifdef _HACK_SHIELD_
-	int nLen = GetModuleFileName( NULL, root, 256 );
-	char* t = root + nLen;
-
-	while( *(--t) != '\\' );
-	*t = 0;
-#else
 	GetCurrentDirectory(256,root);
-#endif
 	m_RootDirectory = root;
 
 #define DM_INIT(mode,Directory)		strcpy(temp,root);		\

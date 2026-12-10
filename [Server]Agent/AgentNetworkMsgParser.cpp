@@ -20,12 +20,7 @@
 #include "PunishManager.h"
 #include "./ChatRoomMgr.h"
 
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
 
-#include "ggsrv25.h"
-#include "NProtectManager.h"
 
 extern CPool< USERINFO > g_UserInfoPool;
 extern int g_nServerSetNum;
@@ -33,12 +28,6 @@ extern HWND g_hWnd;
 extern BOOL g_bCloseWindow;
 DWORD g_dwAcceptUser2 = 0;
 
-#ifdef _NPROTECT_
-#include "ggsrv25.h"
-#include "NProtectManager.h"
-
-extern CPool<CCSAuth2> g_CCSAuth2Pool;
-#endif
 
 #include ".\giftmanager.h"
 
@@ -133,13 +122,6 @@ void MornitorMapServer_Disconnect_AllUser_Syn(DWORD dwConnectionIndex)
 		{
 			LoginCheckDelete(pInfo->dwUserID);
 			g_pUserTableForUserID->RemoveUser(pInfo->dwUserID);
-#ifdef _NPROTECT_
-			if( pInfo->m_pCSA )
-			{
-				pInfo->m_pCSA->Close();
-				g_CCSAuth2Pool.Free(pInfo->m_pCSA);
-			}
-#endif
 			memset( pInfo, 0, sizeof(USERINFO) );	//추가 060414 KES
 			g_UserInfoPool.Free(pInfo);
 		}
@@ -599,13 +581,6 @@ void UserConn_Notify_UserLogin_Syn(DWORD dwConnectionIndex, char* pMsg)
 			//접속되어 있으면? 그런경우가 발생하는지 콘솔로그를 보자. OldConIdx: 0 이어야 한다!
 
 			g_pUserTableForUserID->RemoveUser( UserID );
-#ifdef _NPROTECT_
-			if( pPreInfo->m_pCSA )
-			{
-				pPreInfo->m_pCSA->Close();
-				g_CCSAuth2Pool.Free(pPreInfo->m_pCSA);
-			}
-#endif
 
 			memset( pPreInfo, 0, sizeof(USERINFO) );
 			g_UserInfoPool.Free( pPreInfo );
@@ -634,10 +609,6 @@ void UserConn_Notify_UserLogin_Syn(DWORD dwConnectionIndex, char* pMsg)
 	pInfo->DistAuthKey					= DistAuthKey;
 	pInfo->UserLevel					= UserLevel;
 
-#ifdef _NPROTECT_
-	pInfo->m_pCSA = g_CCSAuth2Pool.Alloc();
-	pInfo->m_pCSA->Init();
-#endif			
 	g_pUserTableForUserID->AddUser( pInfo, UserID );
 
 	MSG_DWORD3 msg;
@@ -671,13 +642,6 @@ void UserConn_NotifyToAgent_AlreadyOut(DWORD dwConnectionIndex, char* pMsg)
 	{
 		LoginCheckDelete(UserID);
 		g_pUserTableForUserID->RemoveUser(UserID);
-#ifdef _NPROTECT_
-		if( pInfo->m_pCSA )
-		{
-			pInfo->m_pCSA->Close();
-			g_CCSAuth2Pool.Free(pInfo->m_pCSA);
-		}
-#endif
 		memset( pInfo, 0, sizeof(USERINFO) );
 		g_UserInfoPool.Free( pInfo );
 	}
@@ -744,13 +708,6 @@ void UserConn_Force_Disconnect_OverlapLogin(DWORD dwConnectionIndex, char* pMsg)
 	{
 		LoginCheckDelete(UserID);
 		g_pUserTableForUserID->RemoveUser(UserID);
-#ifdef _NPROTECT_
-		if( pUserInfo->m_pCSA )
-		{
-			pUserInfo->m_pCSA->Close();
-			g_CCSAuth2Pool.Free(pUserInfo->m_pCSA);			
-		}
-#endif
 		memset( pUserInfo, 0, sizeof(USERINFO) );
 		g_UserInfoPool.Free( pUserInfo );                
 	}	
@@ -777,13 +734,6 @@ void UserConn_Disconnected_On_Login(char* pMsg)
 
 	LoginCheckDelete(UserID);
 	g_pUserTableForUserID->RemoveUser(UserID);
-#ifdef _NPROTECT_
-	if( pInfo->m_pCSA )
-	{
-		pInfo->m_pCSA->Close();
-		g_CCSAuth2Pool.Free(pInfo->m_pCSA);
-	}
-#endif
 	memset( pInfo, 0, sizeof(USERINFO) );	//추가 060414 KES
 	g_UserInfoPool.Free( pInfo );
 }
@@ -5644,19 +5594,7 @@ void MP_NPCMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength)
 	};
 }
 
-#ifdef _HACK_SHIELD_
-void MP_HACKSHIELDUserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength)
-{
-	HACKSHIELDMGR->NetworkMsgParse(dwConnectionIndex, pMsg, dwLength);
-}
-#endif
 
-#ifdef _NPROTECT_
-void MP_NPROTECTUserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength)
-{
-	NPROTECTMGR->NetworkMsgParse(dwConnectionIndex, pMsg, dwLength);
-}
-#endif
 
 // 100302 ONS 마족 캐릭터 생성시 생성레벨 체크처리 추가
 BOOL CheckDevilMakeLevel( USERINFO* pUserInfo )

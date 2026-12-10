@@ -29,12 +29,6 @@
 // 080822 LYW --- AgentDBMsgParser : Npc 소환 매니져 헤더 포함.
 #include "./NpcRecallMgr.h"
 
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 #include ".\giftmanager.h"
 
 //MSG_CHAT g_WisperTemp;
@@ -520,15 +514,6 @@ void	RUserIDXSendAndCharacterBaseInfo(LPQUERY pData, LPDBMESSAGE pMessage)
 		pInfo->crypto.SetInit( TRUE );		// init on	
 #endif
 
-#ifdef _NPROTECT_
-		//이곳은 여러군데서 들어올수도 있다.(첫로그인시, 캐릭터생성창에서, 게임에서)
-		if( pInfo->m_nCSAInit == 0 )	//첫 인증이 안되어 있다면
-		{
-			pInfo->m_nCSAInit = 1;		//첫 인증 시작
-			NPROTECTMGR->SendAuthQuery(pInfo);
-
-		}
-#endif
 
 		return;
 	}
@@ -589,18 +574,7 @@ void	RUserIDXSendAndCharacterBaseInfo(LPQUERY pData, LPDBMESSAGE pMessage)
 	pInfo->crypto.SetInit( TRUE );		// init on	
 #endif
 
-#ifdef _HACK_SHIELD_
-		HACKSHIELDMGR->SendGUIDReq(pInfo);
-#endif
 
-#ifdef _NPROTECT_
-		//이곳은 여러군데서 들어올수도 있다.(첫로그인시, 캐릭터생성창에서, 게임에서)
-		if( pInfo->m_nCSAInit == 0 )	//첫 인증이 안되어 있다면
-		{
-			pInfo->m_nCSAInit = 1;		//첫 인증 시작
-			NPROTECTMGR->SendAuthQuery(pInfo);
-		}
-#endif
 }
 
 void SkillInsertToDB(DWORD CharacterIDX, DWORD SkillIDX, BYTE level/*, POSTYPE SkillPos, BYTE bWeared, BYTE bLevel, WORD Option*/)
@@ -2707,19 +2681,6 @@ void RFarm_SendNote_DelFarm(LPQUERY pData, LPDBMESSAGE pMessage)
 }
 // E 농장시스템 추가 added by hseos 2008.01.22
 
-#ifdef _NPROTECT_
-void NProtectBlock(DWORD UserIdx, DWORD CharIdx, char* IP, DWORD BlockType)
-{
-	// 090325 ONS 필터링문자체크
-	char szBufIp[MAX_IPADDRESS_SIZE];
-	SafeStrCpy(szBufIp, IP, MAX_IPADDRESS_SIZE);
-	if(IsCharInString(szBufIp, "'"))	return;
-
-    // 081012 LUJ, 일부 로컬은 프로시저 호출 시 대소문자까지 일치해야 한다. 단, dbo는 소문자로 해야함. 이에 모든 프로시저 이름을 수정함
-	sprintf(txt, "EXEC dbo.UP_NPROTECTBLOCKLOG %d, %d, \'%s\', %d, %d", UserIdx, CharIdx, szBufIp, BlockType, 6 );
-	g_DB.LoginQuery( eQueryType_FreeQuery, eNProtectBlock, 0, txt);
-}
-#endif
 
 
 void InsertLogFamilyPoint( CSHFamily* family, eFamilyLog type )

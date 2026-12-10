@@ -34,9 +34,6 @@
 
 #define _LOGOWINDOW_
 
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 
 extern char g_AgentAddr[16];
 extern WORD g_AgentPort;
@@ -963,9 +960,6 @@ void CMainTitle::UserConn_Login_Ack( void* pMsg )
 	m_2DLoginLoadingImage->LoadSprite(
 		"Data/Interface/2DImage/image/loginloading.dds");
 
-#ifdef _NPROTECT_
-	NPROTECTMGR->UserIDSend( USERINFOMGR->GetUserID() );
-#endif
 }
 
 

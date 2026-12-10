@@ -41,16 +41,6 @@
 	#include <shellapi.h>
 #endif
 
-#ifdef _HACK_SHIELD_
-	#include "HShield.h"
-	#include "HackShieldManager.h"
-#endif
-#ifdef _NPROTECT_
-// nProtect
-//#define NO_GAMEGUARD
-	#include "NPGameLib.h"
-	#include "NProtectManager.h"
-#endif
 
 #ifdef _ERROR_REPORT_
 
@@ -127,36 +117,7 @@ BOOL	CheckResourceFile();
 void	ChangeVerInfo();
 BOOL	SaveFileList();
 
-#ifdef _HACK_SHIELD_
-BOOL HS_Init();
-BOOL HS_StartService();
-BOOL HS_StopService();
-BOOL HS_UnInit();
-int __stdcall HS_CallbackProc (long lCode, long lParamSize, void* pParam );
-BOOL HS_PauseService();
-BOOL HS_ResumeService();
-void HS_SaveFuncAddress();
 
-LONG WINAPI TopLevelFilter(struct _EXCEPTION_POINTERS* pExPtr)
-{
-	HS_StopService();
-	HS_UnInit();
-	return EXCEPTION_EXECUTE_HANDLER;
-}
-
-#endif
-
-#ifdef _NPROTECT_
-
-BOOL CALLBACK NPGameMonCallback(DWORD dwMsg, DWORD dwArg);
-
-LONG WINAPI TopLevelFilter(struct _EXCEPTION_POINTERS* pExPtr)
-{
-	NPROTECTMGR->Release();
-	return EXCEPTION_EXECUTE_HANDLER;
-}
-
-#endif
 
 
 void ClearDirectory( LPCTSTR pStrName )
@@ -262,28 +223,6 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	if(!EnterClientApplication()) return 0;
 
 
-#ifdef _HACK_SHIELD_
-
-	DIRECTORYMGR->Init();
-
-	if( !HS_Init() )
-	{
-		HS_UnInit();
-		MessageBox( NULL, "HackShield Init Failed.", "ERROR", MB_OK );	
-		return 0;
-	}
-	if( !HS_StartService() )
-	{
-		HS_StopService();
-		HS_UnInit();
-		MessageBox( NULL, "HackShield Init Failed.", "ERROR", MB_OK );
-		return 0;
-	}
-	HS_SaveFuncAddress();
-
-	::SetUnhandledExceptionFilter(TopLevelFilter);
-
-#endif
 
 	DeleteFile("Debug.txt");
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
@@ -395,13 +334,6 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 //	_ASSERTE( _CrtCheckMemory( ) );
 
-#ifdef _HACK_SHIELD_
-	HS_StopService();
-	HS_UnInit();
-#endif
-#ifdef _NPROTECT_	
-	NPROTECTMGR->Release();
-#endif
 	return msg.wParam;
 }
 
@@ -489,17 +421,6 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	{
 		return FALSE;
 	}
-
-#ifndef _NO_NPROTECT_START
-#ifdef _NPROTECT_
-	if(!NPROTECTMGR->Init(_g_hWnd))
-	{
-		return FALSE;
-	}
-
-	::SetUnhandledExceptionFilter(TopLevelFilter);
-#endif
-#endif
 
 //	gMp3 = new CBGMLoader(hInstance,hWnd);
 
@@ -610,12 +531,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 		{
 			MAINGAME->SetGameState( eGAMESTATE_END );
 
-#ifdef _NPROTECT_
-			if(NPROTECTMGR->GetMsg())
-			{
-				MessageBox(hWnd, NPROTECTMGR->GetMsg(), "nProtect GameGuard", MB_OK);
-			}
-#endif
 		}
 		break;
 
@@ -954,330 +869,4 @@ BOOL SaveFileList()
 	return TRUE;
 }
 
-#ifdef _HACK_SHIELD_
-BOOL HS_Init(void)
-{
-	int		dwRet = 0;			// _AhnHS_Initialize 함수 리턴 값
 
-
-	TCHAR	szFullFilePath[MAX_PATH];	// 파일 경로
-	TCHAR	szMsg[MAX_PATH];		// 메시지 버퍼
-	DWORD	dwOption = 0;			// 초기화 옵션
-
-	// 현재 게임의 실행 경로를 구합니다.
-	// ※ 주의 :
-	//    GetCurrentDirectory 함수가 아닌, GetModuleFileName 함수를 이용해서 현재실행중인
-	//    파일의 경로를 구하시기 바랍니다.
-	strcpy(  szFullFilePath, DIRECTORYMGR->GetFullDirectoryName(eLM_Root) );
-	// 게임과 연동된 HackShield의 EhSvc.Dll의 경로 설정	
-	lstrcat ( szFullFilePath, _T( "HShield\\EhSvc.dll" ) );
-
-	// 초기화 옵션을 설정합니다. AHNHS_CHKOPT_로 시작하는 옵션을 모두 적용하려면
-
-
-	// dwOption = AHNHS_CHKOPT_ALL 로 간단하게 정의할 수 있습니다.
-	// 자세한 내용은 "프로그래밍 가이드"를 참조하세요.
-	// ※ 주의 :
-	//    게임 디버깅 시, 
-	//    AHNHS_CHKOPT_READWRITEPROCESSMEMORY, AHNHS_CHKOPT_KDTARCER
-	//    AHNHS_CHKOPT_OPENPROCESS, AHNHS_CHKOPT_MESSAGEHOOK 옵션은 제거
-	//    하셔야 디버깅이 가능합니다.
-	dwOption = 
-#ifndef _GMTOOL_
-		AHNHS_CHKOPT_READWRITEPROCESSMEMORY |
-		AHNHS_CHKOPT_KDTRACER |
-//		AHNHS_CHKOPT_KDTARCER |
-		AHNHS_CHKOPT_OPENPROCESS |
-		AHNHS_CHKOPT_MESSAGEHOOK |
-#endif
-		AHNHS_CHKOPT_ALL;
-		
-
-	// HackShield 서비스 초기화
-
-
-	// 초기화 함수 _AhnHS_Initialize는 다음과 같은 인자 값을 가지고 있습니다.
-	// 3번째: 게임코드,
-	// 4번째: 라이센스 키,
-	// 6번째: 스피드핵 민감도
-
-
-	// 적용 시 알맞은 값으로 대체하시기 바랍니다.
-	// 자세한 내용은 "프로그래밍 가이드"를 참조하세요
-
-	dwRet = _AhnHS_Initialize ( szFullFilePath, HS_CallbackProc, 5885, "01740D2BA4853F462EAE1256", 
-		dwOption, AHNHS_SPEEDHACK_SENSING_RATIO_HIGH );
-
-	// HackShield 초기화 실패 시 오류 처리
-	if ( dwRet != HS_ERR_OK ) 
-	{
-		// _AhnHS_Initialize 함수의 호출 실패 시에 넘어오는 코드에 따라 처리해주는 부분입니다.
-		// "프로그래밍 가이드"를 참조하시어 적당한 오류메시지를 설정해주시기 바랍니다.
-		switch ( dwRet )
-		{
-		case HS_ERR_INVALID_PARAM:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] Init: 잘못된 Callback함수 포인터 지정 및 라이센스 키 값 지정이 올바르지 않습니다. ", 
-					dwRet );
-				break;
-			}
-		case HS_ERR_INVALID_LICENSE:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] Init: 라이센스 키가 올바르지 않습니다.", 
-					dwRet );
-				break;
-			}
-		default:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] Init: 알 수 없는 오류가 발생하였습니다.", 
-					dwRet );
-				break;
-			}
-		}
-		// 게임 내에서 알림 메시지를 발생합니다.
-//		MessageBox( _g_hWnd, szMsg, "HSERR", MB_OK );
-
-
-		return FALSE;
-	}
-	return TRUE;
-}
-
-// HackShield 서비스 시작
-BOOL HS_StartService ( void )
-{
-	int		nReturn = 0;
-	TCHAR	szMsg[MAX_PATH];
-
-	// 시작 함수 호출 
-	nReturn = _AhnHS_StartService();
-
-	// HackShield 시작 실패시 오류 처리
-	if ( nReturn != HS_ERR_OK )
-	{
-		switch ( nReturn )
-		{
-		case HS_ERR_NOT_INITIALIZED:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] StartService: _Ahn_HS_Initialize 초기화가 필요합니다. ", nReturn ); 
-					break;
-			}
-		case HS_ERR_ALREADY_SERVICE_RUNNING:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] StartService: _Ahn_HS_Initialize 가 이미 초기화 되어 있습니다.", nReturn );
-					break;
-			}
-
-		default:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] StartService: 알 수 없는 오류가 발생하였습니다. ", nReturn );
-					break;
-			}
-		}
-		// 게임내에서 알림 메시지를 발생합니다.
-//		MsgBox (szMsg, "알림" ..);
-		return FALSE;
-	}
-	return TRUE;
-}
-
-// HackShield 서비스 중지
-BOOL HS_StopService ( void )
-{
-	int		nReturn = 0;
-//	TCHAR	szMsg[MAX_PATH];
-
-	nReturn = _AhnHS_StopService();
-
-	// HackShield 중지 실패 시 오류 처리
-	if ( nReturn != HS_ERR_OK ) 
-	{
-//		...
-			return FALSE;
-	}
-	return TRUE;
-}
-
-// HackShield 서비스 해제
-BOOL HS_UnInit ( void )
-{
-	int		nReturn = 0;
-//	TCHAR	szMsg[MAX_PATH];
-
-	nReturn = _AhnHS_Uninitialize();
-
-	// HackShield 해제 실패 시 오류 처리
-	if ( nReturn != HS_ERR_OK ) 
-	{
-//		..
-			return FALSE;
-	}
-	return TRUE;
-}
-
-// HackShield 서비스로부터 감지되는 모든 해킹관련 이벤트를 수신하기 위한 콜백 함수
-int __stdcall HS_CallbackProc( long lCode, long lParamSize, void* pParam )
-{
-	TCHAR	szMsg[MAX_PATH];
-
-	switch ( lCode )
-	{
-	case AHNHS_ENGINE_DETECT_GAME_HACK:
-		{
-			wsprintf ( szMsg, "[HS Code=%x] MoSiang can't play with this program[%s].", lCode, ( LPTSTR ) pParam );
-			MessageBox( _g_hWnd, szMsg, "HSError", MB_OK );
-
-				// 게임 내에서 알림 메시지를 발생합니다.
-//				MsgBox (szMsg, "알림" ..);
-			// 게임종료를 권장합니다.
-			//PostQuitMessage(0);
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
-		}
-		break;
-//	case AHNHS_ACTAPC_DETECT_SPEEDHACK_APP:
-	case AHNHS_ACTAPC_DETECT_SPEEDHACK:
-		{
-			wsprintf ( szMsg, "[HS Code=%x] Detected SpeedHack.", lCode);
-			MessageBox( _g_hWnd, szMsg, "HSError", MB_OK );
-				// 게임 내에서 알림 메시지를 발생합니다.
-	//			MsgBox (szMsg, "알림" ..);
-			// 스피드핵 사용에 민감한 게임프로그램은 강제 종료합니다.
-			//PostQuitMessage(0);
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
-		}
-		break;
-	case AHNHS_ACTAPC_DETECT_KDTRACE_CHANGED:
-	case AHNHS_ACTAPC_DETECT_KDTRACE:
-		{
-			wsprintf ( szMsg, "[HS Code=%x] Detected Debuging.", lCode);
-			MessageBox( _g_hWnd, szMsg, "HSError", MB_OK );
-
-			// 게임 내에서 알림 메시지를 발생합니다.
-//			MsgBox (szMsg, "알림" ..);
-			// 사용자가 게임프로그램을 디버깅 작업을 진행할 가능성이 높으므로 종료를 권장합니다.
-			//PostQuitMessage(0);
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
-		}
-		break;
-	case AHNHS_ACTAPC_DETECT_HOOKFUNCTION:
-	case AHNHS_ACTAPC_DETECT_MESSAGEHOOK:
-	case AHNHS_ACTAPC_DETECT_MODULE_CHANGE:
-		{
-			wsprintf ( szMsg, "[HS Code=%x] HackShield Error.", lCode );
-			MessageBox( _g_hWnd, szMsg, "HSError", MB_OK );
-			// 게임 내에서 알림 메시지를 발생합니다.
-//			MsgBox (szMsg, "알림" ..);
-			// 게임종료를 권장함
-
-
-			//PostQuitMessage(0);
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
-		}
-		break;
-//	case AHNHS_ENGINE_DETECT_GENERAL_HACK:
-	case AHNHS_ACTAPC_DETECT_ALREADYHOOKED:
-	case AHNHS_ACTAPC_DETECT_DRIVERFAILED:
-//	case AHNHS_ACTAPC_DETECT_SPEEDHACK_APP:
-		{
-			// 위의 경우는 별도로 처리하지 않으셔도 됩니다.
-			break;
-		}
-	}
-	return 1;
-}
-
-// ※ HS_PauseService :
-//    특정 XP OS에서 채팅창 한글키 입력이 불가능한 경우,
-//    키보드 MSG Hooking 보호 기능을 일시적으로 해제하는 함수입니다.
-BOOL HS_PauseService ( void )
-{
-	int		nReturn = 0;
-	TCHAR	szMsg[MAX_PATH];
-
-	nReturn = _AhnHS_PauseService ( AHNHS_CHKOPT_MESSAGEHOOK );
-
-	if ( nReturn != HS_ERR_OK )
-	{
-		switch ( nReturn )
-		{
-		case HS_ERR_NOT_INITIALIZED:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] PauseService: _Ahn_HS_Initialize 초기화가 필요합니다. ", nReturn );
-					break;
-			}
-		case HS_ERR_SERVICE_NOT_RUNNING:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] PauseService: _Ahn_HS_StartService 실행이 필요합니다.", nReturn );
-				break;
-			}
-
-		default:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] PauseService: 알수없는 오류가 발생 하였습니다.", 
-					nReturn );
-				break;
-			}
-		}
-		// 게임내에서 알림 메시지를 발생합니다.
-//		MsgBox (szMsg, "알림" ..);
-		return FALSE;
-	}
-	return TRUE;
-}
-
-// _AhnHS_PauseService() 함수를 이용하여,
-// 해제된 키보드 MSG Hooking 보호 기능을 재실행 한다.
-BOOL HS_ResumeService ( void )
-{
-	int		nReturn = 0;
-	TCHAR	szMsg[MAX_PATH];
-
-	nReturn = _AhnHS_ResumeService ( AHNHS_CHKOPT_MESSAGEHOOK );
-
-	if ( nReturn != HS_ERR_OK )
-	{
-		switch ( nReturn )
-		{
-		case HS_ERR_NOT_INITIALIZED:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] ResumeService: _Ahn_HS_Initialize 초기화가 필요합니다.", nReturn );
-					break;
-			}
-		case HS_ERR_SERVICE_NOT_RUNNING:
-			{
-				wsprintf ( szMsg, "[HS Code=%x] ResumeService: _Ahn_HS_StartService 실행이 필요합니다.", nReturn );
-					break;
-			}
-
-		default:
-			{
-				wsprintf( szMsg, "[HS Code=%x] ResumeService: 알 수 없는 오류가 발생하였습니다.", nReturn );
-					break;
-			}
-		}
-		// 게임내에서 알림 메시지를 발생합니다.
-//		MsgBox (szMsg, "알림" ..);
-		return FALSE;
-	}
-	return TRUE;
-}
-
-void HS_SaveFuncAddress()
-{
-//	TCHAR	szMsg[MAX_PATH];
-
-    int nResult = _AhnHS_SaveFuncAddress( 3,
-											HS_Init,
-											HS_CallbackProc,
-											CHackShieldManager::NetworkMsgParse
-											);
-}
-
-#endif
-
-#ifdef _NPROTECT_
-BOOL CALLBACK NPGameMonCallback(DWORD dwMsg, DWORD dwArg)
-{
-	return NPROTECTMGR->MsgProc(dwMsg, dwArg);
-}
-#endif

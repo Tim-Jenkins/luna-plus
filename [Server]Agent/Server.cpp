@@ -4,19 +4,8 @@
 #include "stdafx.h"
 #include <crtdbg.h>
 #include "ServerSystem.h"
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
 
-#ifdef _NPROTECT_
-//#include "ggsrv25.h"
-#include "NProtectManager.h"
-#endif
 
-#ifdef _NPROTECT_
-GGAUTHS_API void NpLog(int mode, char* msg);
-GGAUTHS_API void GGAuthUpdateCallback(PGG_UPREPORT report);
-#endif
 
 HANDLE g_hMap = NULL;
 char g_szMapName[64];
@@ -34,27 +23,9 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 	CreateDirectory( "./Log", NULL );
 
-#ifdef _HACK_SHIELD_
-	char path[256] = {0,};
-	GetCurrentDirectory(256, path);
-	strcat(path, "\\HShield\\HackShield.crc");
-
-	if( _AntiCpSvr_Initialize(path) != ERROR_SUCCESS )
-	{
-		MessageBox(NULL,"_AntiCpSvr_Initialize Fail",NULL,NULL);
-		return 0;
-	}
-#endif
 
 WORD mapnum = (WORD)atoi(lpCmdLine);
 
-#ifdef _NPROTECT_
-	if( NPROTECTMGR->Init(mapnum) != ERROR_SUCCESS )
-	{
-		MessageBox(NULL,"GameGuard Init Fail",NULL,NULL);
-		return 0;
-	}
-#endif
 
 //	SEND_CHARACTER_TOTALINFO ss;
 //	SEND_MONSTER_TOTALINFO mm;
@@ -88,12 +59,6 @@ WORD mapnum = (WORD)atoi(lpCmdLine);
 	
 	LeaveServerApplication();
 
-#ifdef _HACK_SHIELD_
-	_AntiCpSvr_Finalize();
-#endif
-#ifdef _NPROTECT_
-	NPROTECTMGR->Release();
-#endif
 	return 0;
 }
 
@@ -134,14 +99,3 @@ void LeaveServerApplication()
 	}	
 }
 
-#ifdef _NPROTECT_
-GGAUTHS_API void NpLog(int mode, char* msg)
-{
-	NPROTECTMGR->NpLog(mode, msg);
-}
-
-GGAUTHS_API void GGAuthUpdateCallback(PGG_UPREPORT report)
-{
-	NPROTECTMGR->GGAuthUpdateCallback(report);
-}
-#endif

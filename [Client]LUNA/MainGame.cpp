@@ -75,9 +75,7 @@ void CMainGame::Init(HWND hMainWnd)
 {
 	srand( GetTickCount() );
 
-#ifndef _HACK_SHIELD_
 	DIRECTORYMGR->Init();
-#endif
 
 	DIRECTORYMGR->SetLoadMode(eLM_EffectScript);
 	LoadEffectFileTable("list_h_m.befl");

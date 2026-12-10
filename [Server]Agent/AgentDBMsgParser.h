@@ -313,9 +313,6 @@ void RPunishCountAdd( LPQUERY pData, LPDBMESSAGE pMessage );
 void TransToClientMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);
 void TransToMapServerMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);
 
-#ifdef _NPROTECT_
-void NProtectBlock(DWORD UserIdx, DWORD CharIdx, char* IP, DWORD BlockType);
-#endif
 
 void GiftEvent( DWORD dwUserIdx );
 void RGiftEvent( LPQUERY pData, LPDBMESSAGE pMessage );

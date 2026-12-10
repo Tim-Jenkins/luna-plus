@@ -77,17 +77,11 @@ MiniDumper::~MiniDumper()
 /// \return LONG 이 함수를 실행하고 난 다음, 취할 행동값. 자세한 것은 SEH
 /// 문서를 참고하도록.
 //////////////////////////////////////////////////////////////////////////////
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 
 LONG WINAPI MiniDumper::TopLevelFilter(struct _EXCEPTION_POINTERS* pExPtr)
 {
 
 //---KES 게임가드 해제 0711278
-#ifdef _NPROTECT_
-	NPROTECTMGR->Release();
-#endif
 //----------------------------
 
 #ifndef _GMTOOL_

@@ -99,5 +99,5 @@ The servers call 297 procedures. The export has 278; `procs/` adds the other 19,
 Some names the sources mention need no procedure:
 
 - `MP_TEST_SIEGERECALL_*` are used only when `_TEST_DB_` is defined, and the build never defines it. Without it the siege code uses the `MP_SIEGERECALL_*` procedures in the export.
-- `UP_NPROTECTBLOCKLOG` is inside `#ifdef _NPROTECT_`, which the build also never defines. It goes away with the anti-cheat code (#5).
+- `UP_NPROTECTBLOCKLOG` was called only by the GameGuard code, which has been removed (#5).
 - `MP_PARTY_UPDATEMEMBER`, `MP_GUILD_MARKUPDATE` and `MP_SIEGERECALL_REMOVE` were named only by `#define`s nothing used; those were removed.

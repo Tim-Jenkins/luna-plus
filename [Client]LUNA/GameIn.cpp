@@ -129,9 +129,6 @@ void InitTestMonster();
 
 #include "MonsterGuageDlg.h"
 
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 
 DWORD g_TempHeroID;
 extern HWND _g_hWnd;
@@ -561,9 +558,6 @@ void CGameIn::Process()
 	HACKCHECK->Process();
 	HOUSINGMGR->Process();
 	DungeonMGR->Process();
-#ifdef _NPROTECT_
-	NPROTECTMGR->Check();
-#endif
 	WEATHERMGR->Process();
 	QUESTMGR->Process();
 }

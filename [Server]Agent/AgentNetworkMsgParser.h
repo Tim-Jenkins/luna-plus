@@ -106,13 +106,7 @@ void MP_RECALLNPC_UserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLen
 
 // 080819 LYW --- AgentNetworkMsgParser : npc 소환 관련 서버 메시지를 파싱하는 함수 추가.
 void MP_RECALLNPC_ServerMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength) ;
-#ifdef _HACK_SHIELD_
-void MP_HACKSHIELDUserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);
-#endif
 
-#ifdef _NPROTECT_
-void MP_NPROTECTUserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);
-#endif
 
 // 090526 ShinJS --- 파티 메세지 함수 추가
 void MP_PARTYUserMsgParser(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);

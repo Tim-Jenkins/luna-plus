@@ -42,7 +42,7 @@ The code was written for the VS2003 compiler and runtime, and the servers and cl
 - The client's network library, `[Lib]BaseNetwork`, is a COM DLL too, but the client loads it by file name (`LoadLibrary("Network.dll")`) and calls its `DllGetClassObject` directly, so it doesn't need registering. The target is named `BaseNetwork` and its output `Network.dll`.
 - `LogReporter` (`LunaExecuter.exe`) is the first target that uses MFC. It links MFC statically (`CMAKE_MFC_FLAG 1`), because a static CRT can't be mixed with the MFC DLL.
 - `/MP` is on by default. Files that use `#import` can't compile with it, so `luna_legacy_target(... NO_MP)` turns it off; the client's four `cBrowser.h` users build as a separate `LUNAClientBrowser` object library for this reason.
-- The client is built without `_HACK_SHIELD_` and `_KOR_WEBLAUNCHER_`, so it needs neither `HShield.lib` nor the Korean web launcher (#5).
+- The client is built without `_KOR_WEBLAUNCHER_`, so it doesn't need the Korean web launcher. It was also built without `_HACK_SHIELD_`; the HackShield and GameGuard code and libraries have since been removed (#5).
 
 ### Prebuilt binaries
 

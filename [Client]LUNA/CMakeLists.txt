@@ -4,6 +4,7 @@
 add_executable(LUNAClient WIN32
   "LUNAClient.cpp"
   "MiniDumper.cpp"
+  "UserData.cpp"
   "StdAfx.cpp"
   "CameraConfiguration.cpp"
   "GameState.cpp"

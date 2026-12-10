@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UserData.h"
 #include "OptionManager.h"
 #include "MacroManager.h"
 #include "MouseCursor.h"
@@ -119,7 +120,10 @@ void COptionManager::SetGameOption( sGAMEOPTION* pOption, BOOL bSaveToFile )
 
 BOOL COptionManager::LoadGameOption()
 {
-	HANDLE	hFile = CreateFile( "./system/GameOption.opt", GENERIC_READ, 0, NULL,
+	char path[MAX_PATH] = {0};
+	UserData::GetReadPath( path, sizeof( path ), "system\\GameOption.opt" );
+
+	HANDLE	hFile = CreateFile( path, GENERIC_READ, 0, NULL,
 						OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
 
 	if( hFile == INVALID_HANDLE_VALUE )																		// 핸들 받기에 실패하면,
@@ -154,7 +158,10 @@ void COptionManager::SaveGameOption()
 {
 	HANDLE	hFile;																							// 파일 핸들을 선언한다.
 
-	hFile=CreateFile( "./system/GameOption.opt", GENERIC_WRITE, 0, NULL,									// 지정한 파일로 핸들을 받는다.(쓰기모드)
+	char path[MAX_PATH] = {0};
+	UserData::GetWritePath( path, sizeof( path ), "system\\GameOption.opt" );
+
+	hFile=CreateFile( path, GENERIC_WRITE, 0, NULL,									// 지정한 파일로 핸들을 받는다.(쓰기모드)
 					  CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
 
 	if( hFile == INVALID_HANDLE_VALUE )																		// 핸들 받기에 실패하면,

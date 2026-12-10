@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #include "QuestManager.h"
 #include "Interface/GameNotifyManager.h"
 #include "MHFile.h"
@@ -1519,8 +1520,9 @@ void CQuestManager::Quest_GiveItem_Error( void* pMsg )						// 퀘스트 아이템 반�
 
 	char strFilePath[MAX_PATH] = {0, } ;									// 파일을 기록할 경로를 담을 버퍼를 선언하고 초기화 한다.
 
-	wsprintf( strFilePath, "%s\\data\\interface\\log\\%d.EGI", 
-		DIRECTORYMGR->GetFullDirectoryName(eLM_Root),gHeroID);
+	char relativePath[MAX_PATH] = {0, } ;
+	wsprintf( relativePath, "data\\interface\\log\\%d.EGI", gHeroID );
+	UserData::GetWritePath( strFilePath, sizeof( strFilePath ), relativePath );
 
 	HANDLE hFile = CreateFile( strFilePath, GENERIC_WRITE, 0, NULL, 
 		CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL ) ;						// 파일을 생성한다.

@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UserData.h"
 #include "ErrorMsg.h"
 #include "Object.h"
 
@@ -117,15 +118,21 @@ char* CErrorMsg::TransObjToString(CObject* pObject)
 int CErrorMsg::OutputErrorFile(char *fn, char * buffer, int type)
 {
 	FILE	*fp;
+	char	path[MAX_PATH] = {0};
+	UserData::GetWritePath(path, sizeof(path), fn);	// in the user's folder (#7)
 	if(type == TRUNC)
 	{
-		fp = fopen(fn, "wt");
+		fp = fopen(path, "wt");
+		if(! fp)
+			return 0;
 		fwrite(buffer, strlen(buffer), 1, fp);
 		fclose(fp);
 	}
 	else if(type == APPEND)
 	{
-		fp = fopen(fn,"a+t");
+		fp = fopen(path,"a+t");
+		if(! fp)
+			return 0;
 		fprintf(fp,"\n%s", buffer);
 		fclose(fp);
 	}

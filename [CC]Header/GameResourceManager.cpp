@@ -10,6 +10,7 @@
 #include "MHFile.h"
 #ifdef _CLIENT_
 #include "./Audio/MHAudioManager.h"
+#include "UserData.h"
 #include "../[cc]skill/client/manager/skillmanager.h"
 #include "CharSelect.h"
 #include "../[cc]skill/client/info/ActiveSkillInfo.h"
@@ -7327,7 +7328,14 @@ BOOL CGameResourceManager::LoadGameDesc()
 
 	// 웅주, 070530 해상도, 창모드는 이 파일에서 읽는다(bin 파일에 쓸 방법이 현재는 없기 때문이다)
 	{
+#ifndef _CLIENT_
 		FILE* fp = fopen("system\\launcher.sav","r");
+#else
+		// A copy in the user's folder wins (#7), so it can be edited without admin rights.
+		char launcherPath[MAX_PATH] = {0};
+		UserData::GetReadPath( launcherPath, sizeof( launcherPath ), "system\\launcher.sav" );
+		FILE* fp = fopen(launcherPath,"r");
+#endif
 
 		if( fp )
 		{

@@ -364,7 +364,8 @@ lb_full_screen:
 	
 	DevMode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
 	
-	ChangeDisplaySettings(&DevMode,0);
+	// CDS_FULLSCREEN: a temporary mode, which Windows puts back if the game exits or crashes.
+	ChangeDisplaySettings(&DevMode,CDS_FULLSCREEN);
 
 	if( FAILED( m_pD3D->GetAdapterDisplayMode( D3DADAPTER_DEFAULT, &d3ddm ) ) )
 		goto lb_return;
@@ -663,7 +664,8 @@ lb_full_screen:
 	
 	DevMode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
 	
-	ChangeDisplaySettings(&DevMode,0);
+	// CDS_FULLSCREEN: a temporary mode, which Windows puts back if the game exits or crashes.
+	ChangeDisplaySettings(&DevMode,CDS_FULLSCREEN);
 	if( FAILED( m_pD3D->GetAdapterDisplayMode( D3DADAPTER_DEFAULT, &d3ddm ) ) )
 		goto lb_return;
 

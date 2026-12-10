@@ -7380,12 +7380,22 @@ BOOL CGameResourceManager::LoadGameDesc()
 				{
 					token = strtok( NULL, separator );
 
-					m_GameDesc.dispInfo.dispType = ( ! strcmpi( "true", token ) ? WINDOW_WITH_BLT : FULLSCREEN_WITH_BLT );
+					// "borderless" draws through a window too, so it is WINDOW_WITH_BLT to the engine.
+					m_GameDesc.bBorderless = ( token && ! strcmpi( "borderless", token ) );
+					m_GameDesc.dispInfo.dispType = ( m_GameDesc.bBorderless || ( token && ! strcmpi( "true", token ) ) ? WINDOW_WITH_BLT : FULLSCREEN_WITH_BLT );
 				}
 			}
 
 			fclose( fp );
 		}
+	}
+
+	// Borderless covers the primary screen at its own resolution, whatever resolution says, so
+	// nothing is stretched and the display mode never changes (#7).
+	if( m_GameDesc.bBorderless )
+	{
+		m_GameDesc.dispInfo.dwWidth = GetSystemMetrics( SM_CXSCREEN );
+		m_GameDesc.dispInfo.dwHeight = GetSystemMetrics( SM_CYSCREEN );
 	}
 
 	gTickPerFrame = m_GameDesc.TickPerFrame;

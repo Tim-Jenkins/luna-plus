@@ -407,11 +407,20 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	RECT windowRect = { 0, 0, LONG(width), LONG(height) };
 	AdjustWindowRectEx(&windowRect, dwStyle, FALSE, 0);
 	const int windowWidth = windowRect.right - windowRect.left;
-	const int windowHeight = windowRect.bottom - windowRect.top;
-	const int windowX = windowWidth > GetSystemMetrics(SM_CXSCREEN) ? windowRect.left : CW_USEDEFAULT;
+	int windowX = windowWidth > GetSystemMetrics(SM_CXSCREEN) ? windowRect.left : CW_USEDEFAULT;
+
+	// Borderless: a window without a frame, covering the screen (#7).
+	if(GAMERESRCMNGR->m_GameDesc.bBorderless)
+	{
+		dwStyle = WS_POPUP | WS_CLIPCHILDREN | WS_SYSMENU;
+		windowRect.left = windowRect.top = 0;
+		windowRect.right = LONG(width);
+		windowRect.bottom = LONG(height);
+		windowX = 0;
+	}
 
 	_g_hWnd = hWnd = CreateWindow(szWindowClass, szTitle, dwStyle,
-		windowX, 0, windowWidth, windowHeight, NULL, NULL, hInstance, NULL);
+		windowX, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, NULL, NULL, hInstance, NULL);
 	
 	if (!hWnd)
 	{

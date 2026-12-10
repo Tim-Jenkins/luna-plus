@@ -12,6 +12,7 @@ char _g_AssertErrorMessage[255];
 #include "..\4DyuchiGXGFunc/global.h"
 #ifdef _CLIENT_
 #include "../ChatManager.h"
+#include "UserData.h"
 #include "../[cc]skill/client/manager/skillmanager.h"
 #include "../[Client]Luna/interface/cWindowDef.h"
 #endif
@@ -720,6 +721,13 @@ void WriteAssertMsg(char* pStrFileName,int Line,char* pMsg)
 	GetLocalTime( &time );
 #ifdef _MAPSERVER_
 	sprintf( szFile, "./Log/Assert_%02d_%4d%02d%02d.txt", g_pServerSystem->GetMapNum(), time.wYear, time.wMonth, time.wDay );
+#elif defined(_CLIENT_)
+	// The client logs to the user's folder (#7).
+	{
+		char relativeName[256] = {0,};
+		sprintf( relativeName, "Log\\Assert_%4d%02d%02d.txt", time.wYear, time.wMonth, time.wDay );
+		UserData::GetWritePath( szFile, sizeof( szFile ), relativeName );
+	}
 #else
 	sprintf( szFile, "./Log/Assert_%4d%02d%02d.txt", time.wYear, time.wMonth, time.wDay );
 #endif

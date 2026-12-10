@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UserData.h"
 #include "UserInfoManager.h"
 
 #include "WindowIDEnum.h"
@@ -39,10 +40,12 @@ void CUserInfoManager::SetSaveFolderName( DWORD dwUserID )
 void CUserInfoManager::LoadUserInfo( DWORD dwFlag )
 {
 	char strFilePath[MAX_PATH];
+	char relativePath[MAX_PATH];
 
 	if( dwFlag & eUIK_USERSTATE )
 	{
-		wsprintf( strFilePath, "%s\\data\\interface\\log\\%d\\%d.UIS", DIRECTORYMGR->GetFullDirectoryName(eLM_Root), m_dwSaveFolderName, m_dwSaveFolderName );
+		wsprintf( relativePath, "data\\interface\\log\\%d\\%d.UIS", m_dwSaveFolderName, m_dwSaveFolderName );
+		UserData::GetReadPath( strFilePath, sizeof( strFilePath ), relativePath, DIRECTORYMGR->GetFullDirectoryName(eLM_Root) );
 		LoadUserState( strFilePath );
 	}
 
@@ -51,11 +54,11 @@ void CUserInfoManager::LoadUserInfo( DWORD dwFlag )
 		if( dwFlag & eUIK_USERQUEST )
 		{
 			wsprintf(
-				strFilePath,
-				"%s\\data\\interface\\log\\%d\\%d.UIQ",
-				DIRECTORYMGR->GetFullDirectoryName(eLM_Root),
+				relativePath,
+				"data\\interface\\log\\%d\\%d.UIQ",
 				m_dwSaveFolderName,
 				gHeroID);
+			UserData::GetReadPath( strFilePath, sizeof( strFilePath ), relativePath, DIRECTORYMGR->GetFullDirectoryName(eLM_Root) );
 			LoadUserQuestQuickView( strFilePath ) ;
 		}
 	}
@@ -66,29 +69,27 @@ void CUserInfoManager::SaveUserInfo( DWORD dwFlag )
 	if( dwFlag == eUIK_NONE ) return;
 
 	char strFilePath[MAX_PATH];
+	char relativePath[MAX_PATH];
 
-	//make directory
-	wsprintf( strFilePath, "%s\\data\\interface\\log", DIRECTORYMGR->GetFullDirectoryName(eLM_Root) );
-	CreateDirectory( strFilePath, NULL );
-	wsprintf( strFilePath, "%s\\data\\interface\\log\\%d", DIRECTORYMGR->GetFullDirectoryName(eLM_Root), m_dwSaveFolderName );
-	CreateDirectory( strFilePath, NULL );
+	// In the user's folder (#7); GetWritePath creates the folders.
 
 	if(0 < gHeroID)
 	{
 		if( dwFlag & eUIK_USERSTATE )
 		{
-			wsprintf( strFilePath, "%s\\data\\interface\\log\\%d\\%d.UIS", DIRECTORYMGR->GetFullDirectoryName(eLM_Root), m_dwSaveFolderName, m_dwSaveFolderName );
+			wsprintf( relativePath, "data\\interface\\log\\%d\\%d.UIS", m_dwSaveFolderName, m_dwSaveFolderName );
+			UserData::GetWritePath( strFilePath, sizeof( strFilePath ), relativePath );
 			SaveUserState( strFilePath );
 		}
 
 		if( dwFlag & eUIK_USERQUEST )
 		{
 			wsprintf(
-				strFilePath,
-				"%s\\data\\interface\\log\\%d\\%d.UIQ",
-				DIRECTORYMGR->GetFullDirectoryName(eLM_Root),
+				relativePath,
+				"data\\interface\\log\\%d\\%d.UIQ",
 				m_dwSaveFolderName,
 				gHeroID);
+			UserData::GetWritePath( strFilePath, sizeof( strFilePath ), relativePath );
 			SaveUserQuestQuickView( strFilePath );
 		}
 	}
@@ -239,12 +240,16 @@ void CUserInfoManager::LoadUserQuestQuickView( char* strFilePath ) 						// À¯Àú
 void CUserInfoManager::DeleteUserQuestInfo(DWORD playerIndex)
 {
 	char strFilePath[MAX_PATH];
+	char relativePath[MAX_PATH];
 	wsprintf(
-		strFilePath,
-		"%s\\data\\interface\\log\\%d\\%d.UIQ",
-		DIRECTORYMGR->GetFullDirectoryName(eLM_Root),
+		relativePath,
+		"data\\interface\\log\\%d\\%d.UIQ",
 		m_dwSaveFolderName,
 		playerIndex);
+	UserData::GetWritePath( strFilePath, sizeof( strFilePath ), relativePath );
+	DeleteFile(strFilePath) ;
+	// and the copy saved in the install folder before #7
+	wsprintf( strFilePath, "%s\\%s", DIRECTORYMGR->GetFullDirectoryName(eLM_Root), relativePath );
 	DeleteFile(strFilePath) ;
 }
 

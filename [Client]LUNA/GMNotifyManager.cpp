@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"																		// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
+#include "UserData.h"
 
 #include "GMNotifyManager.h"															// GM공지 매니져 클래스 헤더를 불러온다.
 
@@ -38,7 +39,9 @@ void CGMNotifyManager::LoadGameDesc()													// 게임 설정을 로딩하는 함수.
 
 	ZeroMemory(&GameDesc, sizeof(GAMEDESC_INI)) ;										// 게임 설정 구조체를 메모리 셋 한다.
 
-	FILE* fp = fopen("system\\launcher.sav","r");										// 파일을 연다.
+	char launcherPath[MAX_PATH] = {0};
+	UserData::GetReadPath( launcherPath, sizeof( launcherPath ), "system\\launcher.sav" );
+	FILE* fp = fopen(launcherPath,"r");										// 파일을 연다.
 
 	if( fp )																			// 파일 열기가 성공 했다면,
 	{

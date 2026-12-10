@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #include "VideoCaptureManager.h"
 #include "ChatManager.h"
 #include "VideoCaptureDlg.h"
@@ -62,7 +63,16 @@ BOOL CVideoCaptureManager::CaptureStart()
 
 		// 저장할 Direct를 생성한다.
 		char strDirectory[MAX_PATH];
-		sprintf( strDirectory, "%sScreenShot", DIRECTORYMGR->GetFullDirectoryName( eLM_Root ) );
+		// In the user's folder (#7), next to the screenshots.
+		UserData::GetWritePath( strDirectory, sizeof( strDirectory ), "ScreenShot\\Capture.avi" );
+		if( char* const slash = strrchr( strDirectory, '\\' ) )
+		{
+			*slash = 0;
+		}
+		else
+		{
+			strcpy( strDirectory, "ScreenShot" );
+		}
 		if( ! ::CreateDirectory( strDirectory, NULL ) &&
 			GetLastError() != ERROR_ALREADY_EXISTS )
 		{

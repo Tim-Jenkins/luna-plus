@@ -5,6 +5,7 @@
 //////////////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UserData.h"
 #include "MiniDumper.h"
 //#include "DebugRoutine.h"
 
@@ -139,6 +140,13 @@ LONG WINAPI MiniDumper::TopLevelFilter(struct _EXCEPTION_POINTERS* pExPtr)
 
 	// 덤프 파일 이름 += 확장자
 	::lstrcat(szDumpPath, ".mhd");
+
+	// In the user's folder (#7): the install folder may not be writable.
+	{
+		TCHAR szDumpName[MAX_PATH * 2] = {0,};
+		::lstrcpy(szDumpName, szDumpPath);
+		UserData::GetWritePath(szDumpPath, sizeof(szDumpPath), szDumpName);
+	}
 
 	// 파일을 생성한다.
 	HANDLE hFile = ::CreateFile(

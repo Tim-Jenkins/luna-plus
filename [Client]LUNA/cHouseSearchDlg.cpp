@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #include "cHouseSearchDlg.h"
 #include "WindowIDEnum.h"
 #include "cImeEx.h"
@@ -228,8 +229,11 @@ void cHouseSearchDlg::SetDisableState(BOOL val)
 
 void cHouseSearchDlg::LoadVisitList()
 {
+	char path[MAX_PATH] = {0};
+	UserData::GetReadPath( path, sizeof( path ), "System\\HouseVisitList.txt" );
+
 	FILE* fp;
-	fp = fopen("./System/HouseVisitList.txt", "rt");
+	fp = fopen(path, "rt");
 	if(! fp)
 		return;
 
@@ -250,7 +254,7 @@ void cHouseSearchDlg::LoadVisitList()
 		// 비정상 목록이 초과했다.
 		// 파일지우고 종료
 		m_VisitList.clear();	
-		_unlink("./System/HouseVisitList.txt");
+		_unlink(path);
 		return;
 	};
 
@@ -288,8 +292,11 @@ void cHouseSearchDlg::AddVisitList()
 	// 뒤에 추가
 	m_VisitList.push_back(visit);
 
+	char path[MAX_PATH] = {0};
+	UserData::GetWritePath( path, sizeof( path ), "System\\HouseVisitList.txt" );
+
 	FILE* fp;
-	fp = fopen("./System/HouseVisitList.txt", "wt");
+	fp = fopen(path, "wt");
 	if(! fp)
 		return;
 

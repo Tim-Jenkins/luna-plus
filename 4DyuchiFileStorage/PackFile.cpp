@@ -93,6 +93,13 @@ lb_create_file:
 	DWORD dwShareMode = bFileShareMode == TRUE ? FILE_SHARE_READ | FILE_SHARE_WRITE : 0;
 	m_hOriginalFile = CreateFile(szPackFileName,GENERIC_READ | GENERIC_WRITE,dwShareMode,NULL,dwOpenFlag,FILE_ATTRIBUTE_NORMAL,NULL);
 
+	// The game only reads pack files, and an install folder it can't write to (Program Files)
+	// refuses read-write access: open an existing pack read-only then (#7).
+	if (INVALID_HANDLE_VALUE == m_hOriginalFile && OPEN_EXISTING == dwOpenFlag && ERROR_ACCESS_DENIED == GetLastError())
+	{
+		m_hOriginalFile = CreateFile(szPackFileName,GENERIC_READ,FILE_SHARE_READ | FILE_SHARE_WRITE,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+	}
+
 	dwTryCreateCount++;
 	if (INVALID_HANDLE_VALUE == m_hOriginalFile)
 	{

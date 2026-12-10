@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #include "MainGame.h"
 #include "MainTitle.h"
 #include "ServerConnect.h"
@@ -101,7 +102,9 @@ void CMainGame::Init(HWND hMainWnd)
 			strcpy( fileName, defaultFile );
 		}
 
-		FILE* file = fopen( "system\\launcher.sav", "r" );
+		char launcherPath[ MAX_PATH ] = { 0 };
+		UserData::GetReadPath( launcherPath, sizeof( launcherPath ), "system\\launcher.sav" );
+		FILE* file = fopen( launcherPath, "r" );
 
 		if( file )
 		{

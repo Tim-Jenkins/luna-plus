@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #include "UiSettingManager.h"
 #include "./Interface/cWindowManager.h"
 #include "../[CC]Header/GameResourceManager.h"
@@ -221,7 +222,9 @@ void cUiSettingManager::LoadSettingInfo()
 	SetScreenRect();
 
 	// 게임 기동시 UI세팅정보를 로드한다.
-	FILE* const file = fopen( "./system/UiSetting.txt", "rt");
+	char path[MAX_PATH] = {0};
+	UserData::GetReadPath( path, sizeof( path ), "system\\UiSetting.txt" );
+	FILE* const file = fopen( path, "rt");
 	if( !file )	return;
 
 	const char* delimit = " \n\t=,~";
@@ -387,7 +390,9 @@ void cUiSettingManager::LoadSettingInfo()
 void cUiSettingManager::SaveSettingInfo()
 {
 	// 게임 종료시 UI세팅정보를 저장한다.
-	FILE* const file = fopen( "./system/UiSetting.txt", "wt");
+	char path[MAX_PATH] = {0};
+	UserData::GetWritePath( path, sizeof( path ), "system\\UiSetting.txt" );
+	FILE* const file = fopen( path, "wt");
 	if( !file )		return;
     
 	stdext::hash_map< DWORD, stSettingProperty >::iterator it;

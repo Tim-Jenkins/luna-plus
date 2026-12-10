@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "UserData.h"
 #include "EngineEffect.h"
 #include "GraphicEngine.h"
 
@@ -40,7 +41,9 @@ BOOL CEngineEffect::Init(char* filename,CObjectBase* pObject,BYTE EngineObjectTy
 
 	if(m_GXOHandle == NULL)
 	{
-		FILE* fp = fopen("MissedObjectList.txt","a+");
+		char logPath[MAX_PATH] = {0};
+		UserData::GetWritePath(logPath, sizeof(logPath), "Log\\MissedObjectList.txt");	// the user's folder (#7)
+		FILE* fp = fopen(logPath,"a+");
 		if(fp)
 		{
 			fprintf(fp,"%s\n",filename);

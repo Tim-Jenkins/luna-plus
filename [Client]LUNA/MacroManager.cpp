@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "UserData.h"
 #ifdef _GMTOOL_
 #include "GMToolManager.h"
 #endif
@@ -662,7 +663,9 @@ BOOL CMacroManager::LoadMacro( LPCTSTR strPath )
 
 void CMacroManager::SaveUserMacro()
 {
-	SaveMacro( "./INI/MacroUserSet.mcr" );											// 매크로를 저장한다.
+	char path[MAX_PATH] = {0};
+	UserData::GetWritePath( path, sizeof( path ), "INI\\MacroUserSet.mcr" );
+	SaveMacro( path );											// 매크로를 저장한다.
 }
 
 BOOL CMacroManager::SaveMacro( LPCTSTR strPath )
@@ -880,7 +883,9 @@ void CMacroManager::PM_ScreenCapture()
 {
 	DIRECTORYMGR->SetLoadMode(eLM_Root);											// 로드 모드를 eLM_Root로 세팅한다.
 
-	CreateDirectory( "ScreenShot", NULL );											// 스크린 샷 디렉토리를 생성한다.
+	// Screenshots go to the user's folder (#7); GetWritePath creates ScreenShot there.
+	char counterPath[MAX_PATH] = {0};
+	UserData::GetWritePath( counterPath, sizeof( counterPath ), "ScreenShot\\ScreenShot.cnt" );											// 스크린 샷 디렉토리를 생성한다.
 	
 	WORD wSrv = 0, wY = 0, wM = 0, wD = 0, wN = 0;									// 연도를 담을 변수들을 선언한다.
 	WORD wHH = 0, wMM = 0, wSS = 0;													// 시간대를 담을 변수들을 선언한다.
@@ -890,7 +895,7 @@ void CMacroManager::PM_ScreenCapture()
 	SYSTEMTIME ti;																	// 시간 정보를 담을 구조체를 선언한다.
 	GetLocalTime( &ti );															// 로컬시간을 받아온다.
 
-	HANDLE hFile = CreateFile( "screenshot/ScreenShot.cnt", GENERIC_READ, 0, NULL,	// 읽기모드로 ScreenShot.cnt를 읽어 파일핸들을 넘겨 받는다.
+	HANDLE hFile = CreateFile( counterPath, GENERIC_READ, 0, NULL,	// 읽기모드로 ScreenShot.cnt를 읽어 파일핸들을 넘겨 받는다.
 				OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL );
 
 	DWORD dwSize = 0;																// 사이즈를 담을 변수를 선언한다.
@@ -935,14 +940,16 @@ void CMacroManager::PM_ScreenCapture()
 	}
 
 
-	sprintf(fname,"ScreenShot/Luna_%02d_%02d%02d%02d_%02d%02d%02d_%03d.jpg",		// 파일명을 위에서 설정한 정보들을 합하여 설정한다.
+	char relativeName[256];
+	sprintf(relativeName,"ScreenShot\\Luna_%02d_%02d%02d%02d_%02d%02d%02d_%03d.jpg",		// 파일명을 위에서 설정한 정보들을 합하여 설정한다.
 		wSrv, wY%100, wM, wD, wHH, wMM, wSS, wN );
+	UserData::GetWritePath( fname, sizeof( fname ), relativeName );
 
 	BOOL rt = g_pExecutive->GetRenderer()->CaptureScreen(fname);					// 파일명으로 스크린을 캡쳐한다.
 
 	if( rt )																		// 캡쳐한 결과가 성공이면,
 	{
-		hFile = CreateFile( "screenshot/ScreenShot.cnt", GENERIC_WRITE, 0, NULL,	// 쓰기모드로 ScreenShot.cnt 파일을 쓰고 
+		hFile = CreateFile( counterPath, GENERIC_WRITE, 0, NULL,	// 쓰기모드로 ScreenShot.cnt 파일을 쓰고 
 						CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );				// 파일 핸들을 넘겨 받는다.
 
 		if( hFile != INVALID_HANDLE_VALUE )											// 파일 쓰기에 성공했다면,

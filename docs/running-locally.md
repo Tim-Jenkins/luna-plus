@@ -111,6 +111,8 @@ Log in as `test` / `test`. A new character starts in a corner of Alker Harbor ne
 
 The game's size and window mode are in `system/launcher.sav`. Set `resolution` to `0`, `1` or `2` for 800×600, 1024×768 or 1280×1024, or give any width and height, for example `resolution = 1600 900`. Widescreen sizes show more of the world at the sides, and the interface windows keep to the screen edges. `windowMode = true` runs in a window, `windowMode = borderless` in a borderless window that covers the screen at the screen's own resolution (the `resolution` line is then ignored), and `windowMode = false` switches the screen to the game's resolution.
 
+The client keeps the files it changes in `%LOCALAPPDATA%\LunaPlus`, not in its install folder, so it runs from a folder you can't write to, such as Program Files: options, key settings, the interface layout, screenshots and videos (`ScreenShot`), crash dumps (`*.mhd`) and logs. A `system\launcher.sav` there is read in place of the install folder's, so you can change the resolution without administrator rights. Settings saved in the install folder by older builds are still read until the game saves its own copy.
+
 If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNAClient.exe`. Some failures exit with no dump; for those, turn on Windows Error Reporting dumps under `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\LUNAClient.exe`. The matching PDBs are in each CI run's `luna-win32-release-pdb` artifact.
 
 ## Original data

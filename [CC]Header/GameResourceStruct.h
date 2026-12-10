@@ -449,6 +449,7 @@ struct GAMEDESC_INI
 		dispInfo.dispType = WINDOW_WITH_BLT;
 		//dispInfo.bWindowed = TRUE;
 		dispInfo.dwRefreshRate = 70;
+		bBorderless = FALSE;
 
 		MaxShadowTexDetail = 256;
 		MaxShadowNum = 4;
@@ -482,6 +483,8 @@ struct GAMEDESC_INI
 	WORD AgentServerPort;
 	
 	DISPLAY_INFO dispInfo;
+	// windowMode = borderless: a window without a frame covering the screen, at its resolution
+	BOOL bBorderless;
 
 	BYTE bShadow;
 	DWORD MaxShadowNum;

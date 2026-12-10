@@ -91,10 +91,17 @@ void CGMNotifyManager::LoadGameDesc()													// 게임 설정을 로딩하는 함수.
 				token = strtok( NULL, separator );										// 토큰을 받는다.
 
 				GameDesc.dispInfo.dispType = ( ! strcmpi( "true", token ) ? WINDOW_WITH_BLT : FULLSCREEN_WITH_BLT );	// 디스플레이 모드를 세팅한다.
+				GameDesc.bBorderless = ( token && ! strcmpi( "borderless", token ) );
 			}
 		}
 
 		fclose( fp );																	// 파일을 닫는다.
+	}
+
+	// Borderless always uses the screen's width (see CGameResourceManager::LoadGameDesc).
+	if( GameDesc.bBorderless )
+	{
+		GameDesc.dispInfo.dwWidth = GetSystemMetrics( SM_CXSCREEN );
 	}
 
 	m_rcPos.right = GameDesc.dispInfo.dwWidth ;											// 공지 출력 영역의 가로 사이즈를 디스플레이 가로로 세팅한다.

@@ -302,7 +302,7 @@ void CMHMap::ApplyMapDesc()
 	}
 
 	VECTOR3 pos = {0};
-	g_pExecutive->GetGeometry()->ResetCamera(&pos,CAMERA_NEAR,mapDesc->DefaultSight,DEGTORAD(mapDesc->Fov),0);
+	g_pExecutive->GetGeometry()->ResetCamera(&pos,CAMERA_NEAR,mapDesc->DefaultSight,CEngineCamera::GetFovXForScreen(DEGTORAD(mapDesc->Fov)),0);
 	CAMERA->SetMaxSightDistance( mapDesc->DefaultSight );
 	CAMERA->SetCameraFov( DEGTORAD(mapDesc->Fov) );
 	AUDIOMGR->PlayBGM( mapDesc->BGMSoundNum );

@@ -94,8 +94,30 @@ VECTOR3* CEngineCamera::IsCollisonBetweenCamAndHero(VECTOR3* pCamPos,VECTOR3* pH
 	return &rtPos;
 }
 
+float CEngineCamera::GetFovXForScreen(float fovXAt4By3)
+{
+	SHORT_RECT rect = {0};
+	WORD value = 0;
+	g_pExecutive->GetRenderer()->GetClientRect(&rect, &value, &value);
+
+	if(0 >= rect.right || 0 >= rect.bottom)
+	{
+		return fovXAt4By3;
+	}
+
+	const float aspect = float(rect.right) / float(rect.bottom);
+
+	// 4:3 and narrower (5:4) screens keep the original view.
+	if(aspect <= 4.0f / 3.0f)
+	{
+		return fovXAt4By3;
+	}
+
+	return 2.0f * atanf(tanf(fovXAt4By3 / 2.0f) * aspect * 3.0f / 4.0f);
+}
+
 void  CEngineCamera::ResetCamera( float Distance, float fFov )
 {
-	g_pExecutive->GetGeometry()->ResetCamera( &m_LastPos, CAMERA_NEAR, Distance, fFov, 0 );
+	g_pExecutive->GetGeometry()->ResetCamera( &m_LastPos, CAMERA_NEAR, Distance, GetFovXForScreen(fFov), 0 );
 	g_pExecutive->GetGeometry()->SetCameraAngleRad( &m_LastAngle, 0 );
 }

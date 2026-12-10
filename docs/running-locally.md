@@ -145,6 +145,5 @@ python3 tools/mhbin.py decode some.bin some.txt
 ## Known gaps
 
 - Without original data, the game data is a minimal hand-written set (`data/minimal/`): map 20 has eight NPCs and fifteen monsters, but there are no items or quests, and the only skills are the unarmed basic attack and one melee attack per monster.
-- No billing server is configured, so Distribute keeps retrying a connection to an empty address. This should be harmless.
 - UTM gives Windows guests no 3D acceleration, so the DirectX 9 client renders in software. That's fine on an ARM VM but very slow on an emulated x86 one.
 - UTM's default Windows desktop is 1024×768, the same size as the game window, so the window's title bar pushes the bottom edge (the chat input) off screen. Raise the resolution in Windows' display settings if you need it.

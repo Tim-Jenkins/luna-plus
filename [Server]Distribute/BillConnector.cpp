@@ -640,6 +640,16 @@ void CBillConnector::Process()
 	{
 		return;
 	}
+	// Without a billing server in serverlist.txt ("billing <ip> <port>"), or with
+	// "billing database", there is nothing to connect to: don't retry an empty address.
+	else if(0 == mSocket && false == HasBillingServer())
+	{
+		g_Console.LOG(
+			0,
+			"No billing server in serverlist.txt: billing is off");
+		SetInvalid();
+		return;
+	}
 	else if(0 == mSocket)
 	{
 		if(gCurTime < mLastConnectTick)
@@ -811,6 +821,15 @@ void CBillConnector::SetGUID(_PACKET_GAME& packetGame) const
 		packetGame.Session,
 		uniqueIndex,
 		_countof(packetGame.Session));
+}
+
+BOOL CBillConnector::HasBillingServer() const
+{
+	const SERVERINFO& billingInfo = SERVERLISTMGR->GetBillingInfo();
+
+	return 0 != billingInfo.szIPForServer[0] &&
+		0 != billingInfo.wPortForServer &&
+		0 != _tcsicmp(billingInfo.szIPForServer, "database");
 }
 
 void CBillConnector::Reset()

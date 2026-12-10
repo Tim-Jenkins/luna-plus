@@ -226,7 +226,7 @@ LONG WINAPI MiniDumper::TopLevelFilter(struct _EXCEPTION_POINTERS* pExPtr)
 //////////////////////////////////////////////////////////////////////////////
 LPCTSTR MiniDumper::GetFaultReason(struct _EXCEPTION_POINTERS* pExPtrs)
 {
-	if (::IsBadReadPtr(pExPtrs, sizeof(EXCEPTION_POINTERS))) 
+	if (NULL == pExPtrs || NULL == pExPtrs->ExceptionRecord)
 		return "BAD EXCEPTION POINTERS";
 
 	// 간단한 에러 코드라면 그냥 변환할 수 있다.

@@ -45,6 +45,7 @@ private:
 	void Receive(const _PACKET_GAME&);
 	BOOL IsInvalid() const { return UINT_MAX == mSocket; }
 	void SetInvalid() { mSocket = UINT_MAX; }
+	BOOL HasBillingServer() const;
 
 public:
 	CBillConnector();

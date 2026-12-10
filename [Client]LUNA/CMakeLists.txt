@@ -463,6 +463,7 @@ add_executable(LUNAClient WIN32
   "../[CC]BattleSystem/GTournament/BattleFactory_GTournament.cpp"
   "../[CC]BattleSystem/GTournament/BattleTeam_GTournament.cpp"
   "Script1.rc"
+  "LUNAClient.exe.manifest"
   "../hseos/SHMain.cpp"
   "../hseos/Farm/Animal.cpp"
   "../hseos/Farm/FarmAnimalDlg.cpp"

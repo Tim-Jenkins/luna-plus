@@ -22,6 +22,13 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_compile_options("$<$<CONFIG:Release>:/Zi>" "$<$<CONFIG:Release>:/FS>")
 add_link_options("$<$<CONFIG:Release>:/DEBUG:FULL>" "$<$<CONFIG:Release>:/OPT:REF>" "$<$<CONFIG:Release>:/OPT:ICF>")
 
+# Use the STL's plain loops instead of its SSE/AVX2 versions (std::string::find and others).
+# Their AVX2 tail reads the last bytes with a masked load (VPMASKMOVD). A real CPU ignores the
+# masked-out bytes, but QEMU's x86 emulation (TCG) reads all 32, so a string that ends just
+# before an unmapped page crashed the client under emulation (#42). The game doesn't need the
+# speed, and running under emulation (UTM, Windows on ARM) is a supported setup.
+add_compile_definitions(_USE_STD_VECTOR_ALGORITHMS=0)
+
 # Put all binaries in one place so the servers can find the COM DLLs next to them.
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")

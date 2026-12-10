@@ -7221,10 +7221,11 @@ BOOL CGameResourceManager::LoadGameDesc()
 	CMHFile file;
 	sprintf(filename,"system/GameDesc.bin");	
 
-	if(!file.Init(filename, "rb"))
-		return FALSE;
+	// GameDesc.bin is optional: without it the defaults in GAMEDESC_INI apply. Carry on to
+	// launcher.sav either way, or its resolution and window mode would be ignored (#7).
+	const BOOL hasGameDesc = file.Init(filename, "rb", MHFILE_FLAG_DONOTDISPLAY_NOTFOUNDERROR);
 
-	while(! file.IsEOF() )
+	while(hasGameDesc && ! file.IsEOF() )
 	{
 		strcpy(value,strupr(file.GetString()));
 

@@ -2,7 +2,9 @@
 
 How to run the Distribute, Agent and Map servers against a local database, and point the client at them. This gets you through login and character creation into map 20, but not everything works yet (#6), so expect gaps. Please record what you find.
 
-The setup this was written for is a Mac running SQL Server in Docker, plus an x86 Windows VM in UTM (emulated, not ARM) that runs the servers and client. The steps are the same on a Windows PC: just run SQL Server wherever is convenient.
+The setup this was written for is a Mac running SQL Server in Docker, plus a Windows 11 ARM VM in UTM that runs the servers and client. The steps are the same on a Windows PC: just run SQL Server wherever is convenient.
+
+On a Mac with Apple Silicon, use an ARM (aarch64) Windows VM, not an emulated x86 one. The servers and client are 32-bit x86, and Windows on ARM runs them with its own x86 emulation, while the rest of Windows runs natively. In an emulated x86 VM (QEMU emulating the whole machine) everything is slow: the client takes about 5 minutes to show the login screen and about 6 minutes to load a map. On an ARM VM those take about 30 seconds and 1 minute. Nothing in these steps changes for ARM: the 32-bit ODBC admin and `regsvr32` are in `C:\Windows\SysWOW64`, and the 32-bit "SQL Server" ODBC driver comes with Windows.
 
 ## 1. Binaries
 
@@ -144,4 +146,5 @@ python3 tools/mhbin.py decode some.bin some.txt
 - Without original data, the game data is a minimal hand-written set (`data/minimal/`): map 20 has eight NPCs and fifteen monsters, but there are no items or quests, and the only skills are the unarmed basic attack and one melee attack per monster.
 - Deleting a character fails: `MP_CHARACTER_DeleteCharacter` calls a linked server that doesn't exist.
 - No billing server is configured, so Distribute keeps retrying a connection to an empty address. This should be harmless.
-- With UTM's emulated graphics there's no 3D acceleration, so the DirectX 9 client renders in software and is very slow.
+- UTM gives Windows guests no 3D acceleration, so the DirectX 9 client renders in software. That's fine on an ARM VM but very slow on an emulated x86 one.
+- UTM's default Windows desktop is 1024×768, the same size as the game window, so the window's title bar pushes the bottom edge (the chat input) off screen. Raise the resolution in Windows' display settings if you need it.

@@ -375,10 +375,6 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	
 	HWND hWnd;
 	g_hInst = hInstance; // Store instance handle in our global variable
-//	int x = GetSystemMetrics(SM_CXSIZEFRAME)*2;
-	int x = GetSystemMetrics(SM_CXFIXEDFRAME)*2;
-//	int y = GetSystemMetrics(SM_CYSIZEFRAME)*2+GetSystemMetrics(SM_CYCAPTION);
-	int y = GetSystemMetrics(SM_CXFIXEDFRAME)*2+GetSystemMetrics(SM_CYCAPTION);
 
 #ifndef _GMTOOL_
 	DWORD dwStyle = WS_OVERLAPPED | WS_CAPTION | WS_CLIPCHILDREN |
@@ -401,21 +397,21 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 	width	= dispInfo.dwWidth ;
 	height	= dispInfo.dwHeight ;
 
-	// desc_hseos_해상도01
-	// S 해상도 추가 added by hseos 2007.06.25
-	// ..윈도우 모드에서 사용자의 디스플레이 해상도와 게임 해상도가 같으면 오른쪽이 삐져나가고, 아래쪽은 
-	// ..잘리는 문제가 있다. 오른쪽이 삐져나가는 이유는 위의 x = GetSystemMetrics(SM_CXFIXEDFRAME)*2;
-	// ..에서 윈도우 시작점에 x 를 더해주기 때문이다. (좌우 프레임을 고려하기 위해)
-	// ..윈도우 모드에서 사용자의 디스플레이 해상도x와 게임 해상도x가 같으면 프레임을 고려하지 않기로 한다.
-	// ..(근데, 다른 해상도에서도 x = 0 으로 해도 별반 차이가 없다.....뭐지??? 윈도우 버전에 따라 달라지는 것 같기도..)
-	// ..(어쨌든 같은 해상도에선 문제가 되므로 x 는 0..)
-	// ..아래쪽이 잘리는 이유는 잘 모르겠음..
-	DWORD nUserScreenWidth = GetSystemMetrics(SM_CXSCREEN);
-	if (nUserScreenWidth == width) x = 0;
-	// E 해상도 추가 added by hseos 2007.06.25
 
-	_g_hWnd = hWnd = CreateWindow(szWindowClass, szTitle, dwStyle, //WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, 0, width+x, height+y, NULL, NULL, hInstance, NULL);	//WINDOW SIZE
+	// Size the window so its client area is exactly the game resolution. AdjustWindowRectEx
+	// knows the real border of the running Windows version; adding SM_CXFIXEDFRAME and the
+	// caption height doesn't on Windows 10/11, which left the client area smaller than the
+	// back buffer and the picture scaled down (#7). If the window is wider than the screen,
+	// as when the game and screen resolutions match, line the client area up with the
+	// screen's left edge and let the border hang off.
+	RECT windowRect = { 0, 0, LONG(width), LONG(height) };
+	AdjustWindowRectEx(&windowRect, dwStyle, FALSE, 0);
+	const int windowWidth = windowRect.right - windowRect.left;
+	const int windowHeight = windowRect.bottom - windowRect.top;
+	const int windowX = windowWidth > GetSystemMetrics(SM_CXSCREEN) ? windowRect.left : CW_USEDEFAULT;
+
+	_g_hWnd = hWnd = CreateWindow(szWindowClass, szTitle, dwStyle,
+		windowX, 0, windowWidth, windowHeight, NULL, NULL, hInstance, NULL);
 	
 	if (!hWnd)
 	{

@@ -40,7 +40,7 @@ sqlcmd -S localhost -U sa -f 65001 -i seed/local-test.sql
 
 The `procs/` scripts use `CREATE OR ALTER` (SQL Server 2016 SP1 or later), so they can be re-run on an existing database, for example after pulling new procedures.
 
-All three schema scripts run without errors on SQL Server 2022. A few procedures reference objects that don't exist (old database names such as `MHCMEMBER`, a linked server, tables from earlier game versions); SQL Server creates them anyway and they fail only if called. The one on the normal play path is `MP_CHARACTER_DeleteCharacter`, which calls `dssog59.MHCMember.dbo.up_Character_Delete` on a linked server, so deleting a character fails.
+All three schema scripts run without errors on SQL Server 2022. A few procedures reference objects that don't exist (old database names such as `MHCMEMBER`, a linked server, tables from earlier game versions); SQL Server creates them anyway and they fail only if called. The one that was on the normal play path, `MP_CHARACTER_DeleteCharacter`, called `dssog59.MHCMember.dbo.up_Character_Delete` on a linked server, so deleting a character failed; `procs/LUNA_GAMEDB.sql` redefines it without that call (#51).
 
 `docs/running-locally.md` covers running SQL Server in Docker and connecting the servers to it.
 
@@ -90,7 +90,11 @@ The servers call 297 procedures. The export has 278; `procs/` adds the other 19,
 | `UP_GAMELOGINMAT_FREE` | MEMBERDB | `[Server]Distribute/DistributeDBMsgParser.cpp` | Refuses matrix-card logins ("wrong ID or password") |
 | `UP_WEBLAUNCHER_LOGIN_WITH_LOGINKEY` | MEMBERDB | `[Server]Distribute/DistributeDBMsgParser.cpp` | Refuses web-launcher logins ("wrong ID or password") |
 
-`procs/LUNA_GAMEDB.sql` also redefines `MP_GAMEROOM_UPDATE_POINT`. In the export it is missing a `GO`, so its body ends with `DROP PROCEDURE MP_GAMEROOM_LOAD_POINT` and every call would drop that procedure.
+`procs/LUNA_GAMEDB.sql` also redefines some exported procedures:
+
+- `MP_CHARACTER_CreateCharacter` takes the start position from the login point, so new characters can start on map 19 (#53).
+- `MP_CHARACTER_DeleteCharacter` no longer calls the original operator's linked server (#51).
+- `MP_GAMEROOM_UPDATE_POINT`: in the export it is missing a `GO`, so its body ends with `DROP PROCEDURE MP_GAMEROOM_LOAD_POINT` and every call would drop that procedure.
 
 Some names the sources mention need no procedure:
 

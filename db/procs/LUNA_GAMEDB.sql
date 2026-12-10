@@ -540,3 +540,69 @@ select 0,	@Character_idx,		@CHARACTER_JOB, @CHARACTER_NAME, @CHARACTER_MAP
 
 return
 GO
+
+-- Deleting a character at character select (#51). The exported procedure ends with
+-- exec dssog59.MHCMember.dbo.up_Character_Delete, a member database on a linked server
+-- of the original operator's. Locally there is no such server, so the call fails with
+-- error 7202 and, with XACT_ABORT on, the deletion reports failure. Nothing locally keeps
+-- a per-server character list in LUNA_MEMBERDB, so the call is dropped; the rest is the
+-- same: the character is renamed '@<idx>' and marked deleted (standindex 5), its friends
+-- and notes are removed, and TB_CharacterCreateInfo records the deletion.
+-- Results: 1 in a party, 2 in a guild, 3 in a family or married, 5 has consignment
+-- items, 6 has unclaimed parcel notes, 0 deleted.
+CREATE OR ALTER PROCEDURE [dbo].[MP_CHARACTER_DeleteCharacter]
+(
+	@CHARACTER_IDX	int,
+	@ServerNo		int,
+	@IP				varchar(16)
+)
+AS
+	SET NOCOUNT ON
+	SET XACT_ABORT ON
+
+IF (SELECT CHARACTER_PARTYIDX FROM TB_CHARACTER WHERE CHARACTER_IDX = @CHARACTER_IDX) > 0
+BEGIN
+	SELECT 1
+	RETURN
+END
+ELSE IF (SELECT CHARACTER_MUNPAIDX FROM TB_CHARACTER WHERE CHARACTER_IDX = @CHARACTER_IDX) > 0
+BEGIN
+	SELECT 2
+	RETURN
+END
+ELSE IF (SELECT FamilyID FROM TB_FAMILY_MEMBER WHERE MemberID = @CHARACTER_IDX) > 0
+BEGIN
+	SELECT 3
+	RETURN
+END
+ELSE IF (SELECT PartnerID FROM TB_MARRIAGE WHERE PlayerID = @CHARACTER_IDX) > 0
+BEGIN
+	SELECT 3
+	RETURN
+END
+ELSE IF (SELECT [CONSIGNMENT_IDX] FROM TB_CONSIGNMENT WHERE [CHARACTER_IDX] = @CHARACTER_IDX) > 0
+BEGIN
+	SELECT 5
+	RETURN
+END
+ELSE IF (SELECT [Note_IDX] FROM TB_NOTE WHERE [Receiver_IDX] = @CHARACTER_IDX
+		AND (0 < [PackageItemIdx] OR 0 < [PackageMoney])) > 0
+BEGIN
+	SELECT 6
+	RETURN
+END
+
+DECLARE @insertname varchar(16)
+SET @insertname = '@' + CONVERT(varchar(15), @CHARACTER_IDX)
+UPDATE TB_CHARACTER SET CHARACTER_STANDINDEX = 5, CHARACTER_NAME = @insertname
+WHERE CHARACTER_IDX = @CHARACTER_IDX
+
+DELETE TB_FRIEND WHERE CHARACTER_IDX = @CHARACTER_IDX
+DELETE TB_FRIEND WHERE FRIEND_IDX = @CHARACTER_IDX
+DELETE TB_NOTE WHERE RECEIVER_IDX = @CHARACTER_IDX
+
+UPDATE TB_CharacterCreateInfo SET flag = 2, delete_date = GETDATE(), delete_ip = @IP
+WHERE CHARACTER_IDX = @CHARACTER_IDX
+
+SELECT 0, @CHARACTER_IDX
+GO

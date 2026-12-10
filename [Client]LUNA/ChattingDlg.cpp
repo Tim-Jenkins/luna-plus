@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "WindowIdEnum.h"
 #include "ChattingDlg.h"
 #include "Input/Keyboard.h"
@@ -1554,7 +1555,7 @@ void CChattingDlg::AddMsg( BYTE byMessageType, BYTE byTabBtnType, char* msg, DWO
 		LONG width = 0;
 		while( nIndex < nLen )
 		{
-			int nCharSize = (IsDBCSLeadByte( *(pLeftoverMsg+nIndex) ) == TRUE ? 2 : 1);
+			int nCharSize = (IsGameLeadByte( *(pLeftoverMsg+nIndex) ) == TRUE ? 2 : 1);
 			width += CFONT_OBJ->GetTextExtentEx( 0, (pLeftoverMsg+nIndex), nCharSize );
 			if( width > limitWidth )
 				break;
@@ -1673,7 +1674,7 @@ void CChattingDlg::AddShoutMsg(char* msg, DWORD dwColor)
 
 	while( nLen > MAX_TEXTLEN )
 	{
-		if( (msg + MAX_TEXTLEN ) != CharNext( CharPrev( msg, msg + MAX_TEXTLEN ) ) )
+		if( (msg + MAX_TEXTLEN ) != GameCharNext( GameCharPrev( msg, msg + MAX_TEXTLEN ) ) )
 		{
 			nCpyNum = MAX_TEXTLEN - 1 ;
 		}

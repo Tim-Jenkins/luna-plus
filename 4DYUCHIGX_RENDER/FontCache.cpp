@@ -4,6 +4,8 @@
 #include "VBHeap.h"
 #include "IBHeap.h"
 
+extern UINT g_uiTextCodePage;
+
 
 
 //----------------------------------------------------------------------------
@@ -670,7 +672,19 @@ HBITMAP	CFontCache::CreateBitmapFromText(int* piWidth,int* piHeight,HFONT hFont,
 		//DrawTextW(m_hMemDC,(WORD*)szString,dwLen,&rect,DT_NOPREFIX);
 	}
 	else
-		DrawTextA(m_hMemDC,szString,dwLen,&rect,DT_NOPREFIX);
+	{
+		// In the game's code page (#8), like CFontBuffer::DrawText.
+		WCHAR	wide[1024];
+		int		wideLen = MultiByteToWideChar(g_uiTextCodePage,0,szString,int(dwLen),wide,_countof(wide));
+
+		if (0 < wideLen && (DWORD)-1 == dwLen)
+			--wideLen;
+
+		if (0 < wideLen)
+			DrawTextW(m_hMemDC,wide,wideLen,&rect,DT_NOPREFIX);
+		else
+			DrawTextA(m_hMemDC,szString,dwLen,&rect,DT_NOPREFIX);
+	}
 
 	SelectObject(m_hMemDC,hOldFont);
 	*pOldBitmap = hOldBitmap;

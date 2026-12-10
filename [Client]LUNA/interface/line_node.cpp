@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "line_node.h"
 
 line_node::line_node() :
@@ -46,7 +47,7 @@ void line_node::set_line_node(char * text, line_node ** top)
 	while(*sp != 0)
 	{
 //		if(*sp & 0x80)
-		if( IsDBCSLeadByte(*sp) )
+		if( IsGameLeadByte(*sp) )
 		{
 			*cur_line++ = *sp++;
 			*cur_line++ = *sp++;

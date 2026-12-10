@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "cIMEex.h"
 #include "./interface/cFont.h"
 #include "./interface/cEditbox.h"
@@ -97,7 +98,7 @@ BOOL cIMEex::Paste( char* str )
 			if( Enter() == FALSE )			return FALSE;
 			str += 2;
 		}
-		else if( IsDBCSLeadByte(*str) )
+		else if( IsGameLeadByte(*str) )
 		{
 			buf[0] = str[0];
 			buf[1] = str[1];
@@ -195,7 +196,7 @@ BOOL cIMEex::Wrap( int nStartLine )
 		{
 			p		 = m_pStrBuf + nStartIndex + nWrapIndex;
 //			nMoveNum = IsDBCSLeadByte( *(p-1) ) ? 2 : 1;
-			nMoveNum = IsDBCSLeadByte( *CharPrev( m_pStrBuf, p ) ) ? 2 : 1;
+			nMoveNum = IsGameLeadByte( *GameCharPrev( m_pStrBuf, p ) ) ? 2 : 1;
 
 			nWrapNum += nMoveNum;
 			nWrapIndex -= nMoveNum;
@@ -254,7 +255,7 @@ BOOL cIMEex::Wrap( int nStartLine )
 				break;
 			
 			p		 = m_pStrBuf + nStartIndex + nWrapIndex;
-			nMoveNum = IsDBCSLeadByte( *p ) ? 2 : 1;
+			nMoveNum = IsGameLeadByte( *p ) ? 2 : 1;
 			
 			nWrapNum -= nMoveNum;
 			nWrapIndex += nMoveNum;
@@ -346,7 +347,7 @@ BOOL cIMEex::CaretMoveLeft()
 	{
 		char* p				= GetInsertBufPtr();
 //		int nMoveNum		= IsDBCSLeadByte( *(p-1) ) ? 2 : 1;
-		int nMoveNum		= IsDBCSLeadByte( *CharPrev( m_pStrBuf, p ) ) ? 2 : 1;
+		int nMoveNum		= IsGameLeadByte( *GameCharPrev( m_pStrBuf, p ) ) ? 2 : 1;
 		m_InsertPos.nIndex -= nMoveNum;
 	}
 
@@ -370,7 +371,7 @@ BOOL cIMEex::CaretMoveRight()
 	else
 	{
 		char* p				= GetInsertBufPtr();
-		int nMoveNum		= IsDBCSLeadByte( *p ) ? 2 : 1;
+		int nMoveNum		= IsGameLeadByte( *p ) ? 2 : 1;
 		m_InsertPos.nIndex += nMoveNum;
 	}
 
@@ -394,7 +395,7 @@ BOOL cIMEex::CaretMoveUp()
 	{
 		char* p = GetInsertBufPtr();
 //		if( IsDBCSLeadByte( *p ) && IsDBCSLeadByte( *(p-1) ) ) //ÇÑ±ÛÁß°£
-		if( p != CharNext( CharPrev( m_pStrBuf, p ) ) )
+		if( p != GameCharNext( GameCharPrev( m_pStrBuf, p ) ) )
 		{
 			--m_InsertPos.nIndex;
 		}
@@ -419,7 +420,7 @@ BOOL cIMEex::CaretMoveDown()
 	{
 		char* p = GetInsertBufPtr();
 //		if( IsDBCSLeadByte( *p ) && IsDBCSLeadByte( *(p-1) ) ) //ÇÑ±ÛÁß°£
-		if( p != CharNext( CharPrev( m_pStrBuf, p ) ) )
+		if( p != GameCharNext( GameCharPrev( m_pStrBuf, p ) ) )
 		{
 			--m_InsertPos.nIndex;
 		}
@@ -460,7 +461,7 @@ BOOL cIMEex::DeleteAfter()
 	if( m_InsertPos.nLine >= m_nCurTotalLine - 1 && nInsertIndex >= m_nCurTotalLen ) return FALSE;
 
 	char* p				= GetInsertBufPtr();
-	int nDeleteNum		= IsDBCSLeadByte( *p ) ? 2 : 1;
+	int nDeleteNum		= IsGameLeadByte( *p ) ? 2 : 1;
 
 	if( m_InsertPos.nIndex >= m_pLineDesc[m_InsertPos.nLine].nLen )
 	{
@@ -531,7 +532,7 @@ BOOL cIMEex::DeleteBefore()
 	char* p				= GetInsertBufPtr();
 //	int nDeleteNum		= IsDBCSLeadByte( *(p-1) ) ? 2 : 1;		
 														
-	int nDeleteNum		= IsDBCSLeadByte( *CharPrev( m_pStrBuf, p ) ) ? 2 : 1;
+	int nDeleteNum		= IsGameLeadByte( *GameCharPrev( m_pStrBuf, p ) ) ? 2 : 1;
 
 	if( m_InsertPos.nIndex <= 0 )
 	{
@@ -655,7 +656,7 @@ void cIMEex::SetScriptText( const char* str )
 
 		default:
 			{
-				if( IsDBCSLeadByte(*str) )
+				if( IsGameLeadByte(*str) )
 				{
 					strInsert[0] = *str;
 					strInsert[1] = *(++str);
@@ -722,7 +723,7 @@ BOOL cIMEex::IsValidChar( unsigned char* str )
 ///
 	case VCM_DEFAULT:
 		{
-			if( (*str >= 32 && *str < 127) || IsDBCSLeadByte(*str) )	//¿µ¹®, ÇÑ±Û..ÇÑ?Ú Æ¯¼ö¹®?Ú
+			if( (*str >= 32 && *str < 127) || IsGameLeadByte(*str) )	//¿µ¹®, ÇÑ±Û..ÇÑ?Ú Æ¯¼ö¹®?Ú
 			{
 				bValid = TRUE;
 				break;
@@ -733,7 +734,7 @@ BOOL cIMEex::IsValidChar( unsigned char* str )
 		{
 #ifdef _TW_LOCAL_
 			///////////
-			if( IsDBCSLeadByte(*str) )	
+			if( IsGameLeadByte(*str) )	
 			{
 				bValid = TRUE;
 				break;

@@ -368,6 +368,7 @@ add_executable(LUNAClient WIN32
   "../[CC]Header/AESFile.cpp"
   "../[CC]Header/CommonCalcFunc.cpp"
   "../[CC]Header/CommonGameFunc.cpp"
+  "../[CC]Header/GameCodePage.cpp"
   "../[CC]Header/GameResourceManager.cpp"
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "../WindowIDEnum.h"
 #include "./Interface/cWindowManager.h"
 #include "../Interface/cResourceManager.h"
@@ -174,7 +175,7 @@ void CChatRoomDlg::AddMsg(char* pMsg, BYTE byType)
 
 	while( nLen > ntextLen )
 	{
-		if( (pMsg + ntextLen ) != CharNext( CharPrev( pMsg, pMsg + ntextLen ) ) )
+		if( (pMsg + ntextLen ) != GameCharNext( GameCharPrev( pMsg, pMsg + ntextLen ) ) )
 		{
 			nCpyNum = ntextLen - 1 ;
 		}

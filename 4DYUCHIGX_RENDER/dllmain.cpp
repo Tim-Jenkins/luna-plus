@@ -29,6 +29,15 @@
 
 HINSTANCE g_hDllInst = NULL;
 
+// The code page of the text the game draws (#8). The client sets it to its game code page with
+// SetTextCodePage; until then text is read with Windows' own code page, as before.
+UINT g_uiTextCodePage = CP_ACP;
+
+extern "C" void __stdcall SetTextCodePage(UINT codePage)
+{
+	g_uiTextCodePage = codePage;
+}
+
 // 베이스 네트웍 소스에서 차용.
 LONG		g_lComponent	= 0;
 

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "ItemManager.h"
 #include "ItemShow.h"
 #include "cQuickItem.h"
@@ -3005,7 +3006,7 @@ void CItemManager::CutToolTipMsg( const std::string totalToolTip, std::vector< s
 	int nLenPos = 0;
 	while( nLenPos < nLen )
 	{
-		if( IsDBCSLeadByte( *(str + nCutPos) ) )
+		if( IsGameLeadByte( *(str + nCutPos) ) )
 		{
 			++nCutPos;
 			++nLenPos;

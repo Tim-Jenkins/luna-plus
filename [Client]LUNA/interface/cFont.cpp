@@ -1,9 +1,30 @@
 #include "StdAfx.h"
 #include "cFont.h"
+#include "GameCodePage.h"
 #include "../Engine/GraphicEngine.h"
 #include "../4DyuchiGRX_common/IGeometry.h"
 
 extern HWND _g_hWnd;
+
+namespace
+{
+	// GetTextExtentPoint32A would read str with Windows' code page; measure it in the game's,
+	// the code page the renderer draws it with (#8).
+	void MeasureGameText(HDC hdc, const char* str, int length, SIZE* size)
+	{
+		WCHAR wide[1024];
+		const int wideLength = MultiByteToWideChar(GetGameCodePage(), 0, str, length, wide, _countof(wide));
+
+		if(0 < wideLength)
+		{
+			GetTextExtentPoint32W(hdc, wide, wideLength, size);
+		}
+		else
+		{
+			GetTextExtentPoint32(hdc, str, length, size);
+		}
+	}
+}
 
 GLOBALTON(cFont);
 cFont::cFont()
@@ -64,7 +85,7 @@ LONG cFont::GetTextExtent(WORD hFIdx, char * str, LONG strSize)
 	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] );
 
 	SIZE size;
-	GetTextExtentPoint32( hdc, str, strSize, &size );
+	MeasureGameText( hdc, str, strSize, &size );
 
 	SelectObject( hdc, OldFont );
 
@@ -80,7 +101,7 @@ LONG cFont::GetTextExtentEx( WORD hFIdx, char* str, int strLen )
 	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] );
 
 	SIZE size;
-	GetTextExtentPoint32( hdc, str, strLen, &size );
+	MeasureGameText( hdc, str, strLen, &size );
 
 	SelectObject( hdc, OldFont );
 
@@ -98,7 +119,7 @@ LONG cFont::GetTextExtentWidth( WORD hFIdx, char* str, int strLen )
 	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] ) ;
 
 	SIZE size ;
-	GetTextExtentPoint32( hdc, str, strLen, &size ) ;
+	MeasureGameText( hdc, str, strLen, &size ) ;
 
 	SelectObject( hdc, OldFont ) ;
 

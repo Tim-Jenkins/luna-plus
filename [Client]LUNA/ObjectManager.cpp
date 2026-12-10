@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "ObjectManager.h"
 #include "AppearanceManager.h"
 #include "MoveManager.h"
@@ -2017,7 +2018,7 @@ DWORD CObjectManager::GetObjectByChatName(const char* name)
 				}
 			}
 
-			if( pCur + 1 != CharNext( CharPrev( pCur, pCur + 1 ) ) )
+			if( pCur + 1 != GameCharNext( GameCharPrev( pCur, pCur + 1 ) ) )
 			{
 				memset(tempBuf, 0, sizeof(tempBuf)) ;
 				memcpy(tempBuf, pCur, sizeof(char)*2) ;
@@ -2117,7 +2118,7 @@ DWORD CObjectManager::GetNearMonsterByName(const char* name)								// HERO·Î ºÎ
 				}
 			}
 
-			if( pCur + 1 != CharNext( CharPrev( pCur, pCur + 1 ) ) )
+			if( pCur + 1 != GameCharNext( GameCharPrev( pCur, pCur + 1 ) ) )
 			{
 				memset(tempBuf, 0, sizeof(tempBuf)) ;
 				memcpy(tempBuf, pCur, sizeof(char)*2) ;

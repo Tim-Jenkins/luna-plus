@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 
 #include <map>
 
@@ -1242,7 +1243,7 @@ BOOL IsCharInString( char* pStr, char* pNoChar )
 {
 	while( *pStr )
 	{
-		if( IsDBCSLeadByte( *pStr ) )
+		if( IsGameLeadByte( *pStr ) )
 		{
 			++pStr;			
 		}

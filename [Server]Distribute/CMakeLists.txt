@@ -27,6 +27,7 @@ add_executable(DistributeServer WIN32
   "../[CC]Header/AESFile.cpp"
   "../[CC]Header/CommonCalcFunc.cpp"
   "../[CC]Header/CommonGameFunc.cpp"
+  "../[CC]Header/GameCodePage.cpp"
   "../[CC]Header/vector.cpp"
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"

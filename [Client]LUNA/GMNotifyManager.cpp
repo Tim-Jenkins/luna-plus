@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"																		// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
+#include "GameCodePage.h"
 #include "UserData.h"
 
 #include "GMNotifyManager.h"															// GM공지 매니져 클래스 헤더를 불러온다.
@@ -188,7 +189,7 @@ void CGMNotifyManager::AddMsg( char* pMsg, int nClass )									// 메시지 추가함
 	while( nLen > MAX_NOTIFYMSG_PER_LINE )												// 메시지 길이가 최대 메시지 길이를 넘으면,
 	{
 		if( ( pMsg + MAX_NOTIFYMSG_PER_LINE ) !=										// 메시지 더하기 라인 별 메시지 최대 길이가
-			CharNext( CharPrev( pMsg, pMsg + MAX_NOTIFYMSG_PER_LINE ) ) )				// 현재 글자의 다음 글자를 체크해 2바이트 글자이면,
+			GameCharNext( GameCharPrev( pMsg, pMsg + MAX_NOTIFYMSG_PER_LINE ) ) )				// 현재 글자의 다음 글자를 체크해 2바이트 글자이면,
 		{
 			nCpyNum = MAX_NOTIFYMSG_PER_LINE - 1;										// 복사길이를 라인 별 최대 메시지 길이 -1로 세팅한다.
 		}

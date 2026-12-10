@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "cIMEWnd.h"
 #include "../Interface/cEditBox.h"
 #include "../cIMEex.h"
@@ -224,7 +225,7 @@ BOOL cIMEWnd::OnIMEComposition(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam
 	case WM_IME_CHAR:
 		{
 			char szChar[3];
-			if(IsDBCSLeadByte((BYTE)(wParam>>8)))
+			if(IsGameLeadByte((BYTE)(wParam>>8)))
 			{
 				szChar[0]=HIBYTE(LOWORD(wParam));
 				szChar[1]=LOBYTE(LOWORD(wParam));

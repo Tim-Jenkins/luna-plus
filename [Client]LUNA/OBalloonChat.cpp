@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "OBalloonChat.h"
 #include "./interface/cFont.h"
 #include "BalloonOutLine.h"
@@ -153,7 +154,7 @@ void COBalloonChat::SetChat(char * chatMsg)
 
 	while( nLen > MAX_CHATBALLON_TEXT_LENGTH )
 	{
-		if( ( chatMsg + MAX_CHATBALLON_TEXT_LENGTH ) != CharNext( CharPrev( chatMsg, chatMsg + MAX_CHATBALLON_TEXT_LENGTH ) ) )
+		if( ( chatMsg + MAX_CHATBALLON_TEXT_LENGTH ) != GameCharNext( GameCharPrev( chatMsg, chatMsg + MAX_CHATBALLON_TEXT_LENGTH ) ) )
 			nCpyNum = MAX_CHATBALLON_TEXT_LENGTH - 1;
 		else
 			nCpyNum = MAX_CHATBALLON_TEXT_LENGTH;

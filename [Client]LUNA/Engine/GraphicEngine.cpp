@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "GraphicEngine.h"
 #include "EngineCamera.h"
+#include "GameCodePage.h"
 #include "EngineObject.h"
 #include "..\[CC]Header\GameResourceStruct.h"
 #include "ObjectManager.h"
@@ -143,6 +144,16 @@ BOOL CGraphicEngine::CreateExecutive(HWND hWnd,DISPLAY_INFO* pDispInfo,DWORD Max
 	pDispInfo->dwRefreshRate = 0;
 	m_pExecutive->InitializeWithoutRegistry("Geometry.dll","Renderer.dll",
 		hWnd, pDispInfo, 10000, 300,0,1, 0,MHErrorHandleProc);
+
+	// The renderer draws text in the game's code page, not Windows' (#8).
+	typedef void (__stdcall *SetTextCodePageFunc)(UINT);
+	if( const HMODULE renderer = GetModuleHandle( "Renderer.dll" ) )
+	{
+		if( const SetTextCodePageFunc setTextCodePage = (SetTextCodePageFunc)GetProcAddress( renderer, "SetTextCodePage" ) )
+		{
+			setTextCodePage( GetGameCodePage() );
+		}
+	}
 
 	m_pExecutive->PreCreateLight("light.cfg",0);
 	m_pExecutive->GetGeometry()->SetDrawDebugFlag(0);

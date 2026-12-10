@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "cWindowManager.h"
 #include "WindowIDEnum.h"
 #include ".\datematchingdlg.h"
@@ -1805,7 +1806,7 @@ void CDateMatchingChatDlg::AddMsg(char* msg, DWORD dwColor)
 
 	while( nLen > MAX_MATCH_CHAT_MSG )
 	{
-		if( (msg + MAX_MATCH_CHAT_MSG ) != CharNext( CharPrev( msg, msg + MAX_MATCH_CHAT_MSG ) ) )
+		if( (msg + MAX_MATCH_CHAT_MSG ) != GameCharNext( GameCharPrev( msg, msg + MAX_MATCH_CHAT_MSG ) ) )
 		{
 			nCpyNum = MAX_MATCH_CHAT_MSG - 1 ;
 		}

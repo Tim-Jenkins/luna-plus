@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "GameCodePage.h"
 #include "cDialogueList.h"
 #include "MHFile.h"
 #include "./Interface/cFont.h"
@@ -149,7 +150,7 @@ void cDialogueList::ParsingLine(DWORD dwId, LPCTSTR buf)
 #ifdef _TL_LOCAL_	//for WB
 		//---
 		wBuff[nStrLen] = *buf;
-		if( IsDBCSLeadByte( *buf ) )
+		if( IsGameLeadByte( *buf ) )
 		{
 			++buf;
 			++nStrLen;
@@ -196,7 +197,7 @@ void cDialogueList::ParsingLine(DWORD dwId, LPCTSTR buf)
 
 		int charLen = 1;
 
-		if( IsDBCSLeadByte( *buf ) )												// 버퍼의 값이 한글 바이트의 첫 바이트라면,
+		if( IsGameLeadByte( *buf ) )												// 버퍼의 값이 한글 바이트의 첫 바이트라면,
 		{
 			++buf;																	// 버퍼 포인터를 증가한다.
 			++nStrLen;																// 문자열 길이를 증가한다.

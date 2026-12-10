@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "GameCodePage.h"
 #include "FilteringTable.h"
 #include "MHFile.h"
 
@@ -102,7 +103,7 @@ void CFilteringTable::RemoveSpace(LPCTSTR textInput, LPTSTR textOutput, size_t s
 		_tcsncat(
 			buffer,
 			LPCTSTR(inputPointer),
-			IsDBCSLeadByte(*inputPointer) ? 2 : 1);
+			IsGameLeadByte(*inputPointer) ? 2 : 1);
 	}
 
 	SafeStrCpy(
@@ -220,7 +221,7 @@ BOOL CFilteringTable::IsInvalidCharInclude( unsigned char* pStr, BOOL AllowAllDB
 	{
 		bOk = FALSE;
 
-		if( IsDBCSLeadByte( *pStr ) )
+		if( IsGameLeadByte( *pStr ) )
 		{
 			if( AllowAllDBC )
 			{
@@ -382,7 +383,7 @@ BOOL CFilteringTable::IsCharInString( const char* pStr, const char* pNoChar )
 {
 	while( *pStr )
 	{
-		if( IsDBCSLeadByte( *pStr ) )
+		if( IsGameLeadByte( *pStr ) )
 		{
 			++pStr;			
 		}

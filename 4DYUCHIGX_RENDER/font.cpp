@@ -1,6 +1,8 @@
 #include "font.h"
 #include "CoD3DDevice.h"
 
+extern UINT g_uiTextCodePage;
+
 CFontBuffer::CFontBuffer()
 {
 	memset((char*)this+4,0,sizeof(CFontBuffer)-4);
@@ -25,7 +27,20 @@ INT __stdcall CFontBuffer::DrawText(TCHAR* str,DWORD dwLen,RECT* pRect,DWORD dwC
 	if (type == CHAR_CODE_TYPE_UNICODE)
 		iResult = m_pD3DXFont->DrawTextW((LPD3DXSPRITE)sprite,(LPCWSTR)str,dwLen,pRect,DT_LEFT | DT_TOP | DT_NOCLIP,dwColor);
 	else
-		iResult = m_pD3DXFont->DrawTextA((LPD3DXSPRITE)sprite,(LPCSTR)str,dwLen,pRect,DT_LEFT | DT_TOP | DT_NOCLIP,dwColor);
+	{
+		// Convert with the game's code page, not Windows' (which DrawTextA would use), so
+		// Korean text draws on any Windows language (#8).
+		WCHAR	wide[1024];
+		int		wideLen = MultiByteToWideChar(g_uiTextCodePage,0,(LPCSTR)str,int(dwLen),wide,_countof(wide));
+
+		if (0 < wideLen && (DWORD)-1 == dwLen)
+			--wideLen;	// the terminating null
+
+		if (0 < wideLen)
+			iResult = m_pD3DXFont->DrawTextW((LPD3DXSPRITE)sprite,wide,wideLen,pRect,DT_LEFT | DT_TOP | DT_NOCLIP,dwColor);
+		else
+			iResult = m_pD3DXFont->DrawTextA((LPD3DXSPRITE)sprite,(LPCSTR)str,dwLen,pRect,DT_LEFT | DT_TOP | DT_NOCLIP,dwColor);
+	}
 
 	return iResult;
 

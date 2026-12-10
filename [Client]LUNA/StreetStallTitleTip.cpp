@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "StreetStallTitleTip.h"
 #include "./interface/cFont.h"
 #include "BalloonOutline.h"
@@ -57,7 +58,7 @@ void CStreetStallTitleTip::SetTitle(char * szTitle)
 	while( nLen > SS_TITLE_LENGTH )
 	{
 		if( *szTitle == 0 ) break;
-		if( ( szTitle + SS_TITLE_LENGTH ) != CharNext( CharPrev( szTitle, szTitle + SS_TITLE_LENGTH ) ) )
+		if( ( szTitle + SS_TITLE_LENGTH ) != GameCharNext( GameCharPrev( szTitle, szTitle + SS_TITLE_LENGTH ) ) )
 			nCpyNum = SS_TITLE_LENGTH - 1;
 		else
 			nCpyNum = SS_TITLE_LENGTH;

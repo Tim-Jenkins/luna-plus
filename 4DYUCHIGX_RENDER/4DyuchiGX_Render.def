@@ -8,4 +8,5 @@ EXPORTS
   DllRegisterServer PRIVATE
   DllUnregisterServer PRIVATE
   DllCreateInstance	PRIVATE
+  SetTextCodePage
 

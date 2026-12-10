@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "cMultiLineText.h"
 #include "GameResourceManager.h"
 #include "cFont.h"
@@ -214,7 +215,7 @@ void cMultiLineText::SetText( const char* text )
 	while(*text != 0)
 	{
 //		if(*text & 0x80)
-		if( IsDBCSLeadByte(*text) )
+		if( IsGameLeadByte(*text) )
 		{
 			*cur_line++ = *text++;
 			*cur_line++ = *text++;

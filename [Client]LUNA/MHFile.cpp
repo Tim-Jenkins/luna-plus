@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "GameCodePage.h"
 #include "MHFile.h"
 #include "Engine/GraphicEngine.h"
 
@@ -654,7 +655,7 @@ void _parsingKeywordString( const char* in, char* out )
 	while( *in )
 	{
 		//if(*in & 0x80)	//국외에서 문제다!
-		if( IsDBCSLeadByte(*in) )
+		if( IsGameLeadByte(*in) )
 		{
 			*out++ = *in++;
 			*out++ = *in++;

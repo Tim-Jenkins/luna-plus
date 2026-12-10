@@ -1,4 +1,5 @@
 #include "stdafx.h"																	// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
+#include "GameCodePage.h"
 
 #include "WindowIDEnum.h"															// 윈도우 아이디 이넘 헤더를 불러온다.
 
@@ -1628,7 +1629,7 @@ void CQuestDialog::AddTooltipInfo(char* pString, cIcon* pIcon)						// 툴팁 정보
 		{						
 			tb[len]=*pStr;															// 임시 버퍼의 길이에 글자를 담는다.
 
-			if( pStr + 1 != CharNext( CharPrev( pStr, pStr + 1 ) ) )				// 현재 글자의 다음 글자를 체크하여 2바이트 글자면, 
+			if( pStr + 1 != GameCharNext( GameCharPrev( pStr, pStr + 1 ) ) )				// 현재 글자의 다음 글자를 체크하여 2바이트 글자면, 
 				tb[++len] = *(++pStr);												// 한 바이트를 더 담는다.
 
 			++len;																	// 길이 값을 증가한다.

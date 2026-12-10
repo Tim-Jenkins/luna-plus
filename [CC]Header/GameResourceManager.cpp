@@ -7,6 +7,7 @@
 #include <bitset>
 #include <limits>
 #include "GameResourceManager.h"
+#include "GameCodePage.h"
 #include "MHFile.h"
 #ifdef _CLIENT_
 #include "./Audio/MHAudioManager.h"
@@ -7391,6 +7392,17 @@ BOOL CGameResourceManager::LoadGameDesc()
 					// "borderless" draws through a window too, so it is WINDOW_WITH_BLT to the engine.
 					m_GameDesc.bBorderless = ( token && ! strcmpi( "borderless", token ) );
 					m_GameDesc.dispInfo.dispType = ( m_GameDesc.bBorderless || ( token && ! strcmpi( "true", token ) ) ? WINDOW_WITH_BLT : FULLSCREEN_WITH_BLT );
+				}
+				else if( ! strcmpi( "codePage", token ) )
+				{
+					// The code page of the game's text: 949 (Korean, the default), 950 for
+					// Traditional Chinese data, and so on (#8).
+					token = strtok( NULL, separator );
+
+					if( token )
+					{
+						SetGameCodePage( UINT( atoi( token ) ) );
+					}
 				}
 			}
 

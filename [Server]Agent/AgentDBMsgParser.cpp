@@ -182,8 +182,11 @@ void CreateCharacter(CHARACTERMAKEINFO* pMChar, WORD ServerNo, DWORD dwConnectio
 	WORD port;
 	g_Network.GetUserAddress( dwConnectionIndex, ip, &port );
 
-	int LoginPoint = 2019;
-	BYTE bStartMap = 20;
+	// New characters start on map 19, The Gate of Alker, next to Rien (login point 2018).
+	// Map 20, Alker Harbor, is a town where nothing can be fought. MP_CHARACTER_CreateCharacter
+	// (db/procs/LUNA_GAMEDB.sql) picks the start position from the login point.
+	int LoginPoint = 2018;
+	BYTE bStartMap = 19;
 	
 	// 090325 ONS 필터링문자체크
 	char szBufName[MAX_NAME_LENGTH+1];

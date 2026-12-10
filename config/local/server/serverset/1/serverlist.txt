@@ -15,6 +15,7 @@
 1	1	127.0.0.1	17000	127.0.0.1	17001
 2	1	127.0.0.1	17100	127.0.0.1	17101
 
-// Map 20 is where new characters start ([Server]Agent/AgentDBMsgParser.cpp, CreateCharacter).
-// Add a line per map server you run.
+// Map 19 (The Gate of Alker) is where new characters start ([Server]Agent/AgentDBMsgParser.cpp,
+// CreateCharacter). Map 20 is Alker Harbor, the town next to it. Add a line per map server you run.
+3	19	127.0.0.1	17219	127.0.0.1	0
 3	20	127.0.0.1	17220	127.0.0.1	0

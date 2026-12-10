@@ -11,13 +11,9 @@
 
 BOOL DisconnectUser(DWORD dwConnectionIndex);
 
-#include <AntiCpSvrFunc.h>
 #include "Crypt.h"
 
 
-#ifdef _NPROTECT_
-class CCSAuth2;
-#endif
 
 struct aGAMEOPTION
 {
@@ -83,18 +79,6 @@ typedef struct tagUSERINFO
 	BYTE nInvitePartyByNameCnt; // 초대요청 누적 횟수 (일정시간이내 재요청시 누적, 일정횟수 누적시 행동제한)
 	BOOL bIsSearchingByName; // 이름검색 실행중 여부
 
-#ifdef _HACK_SHIELD_
-	unsigned char m_GUIDInfo[SIZEOF_GUIDREQINFO];
-	unsigned char m_Info[SIZEOF_REQINFO];
-	PHSHIELD_CLIENT_CONTEXT m_pCrcInfo;
-	BOOL m_bHSCheck;
-#endif
-#ifdef _NPROTECT_
-	CCSAuth2	*m_pCSA;
-	BOOL		m_bCSA;
-	int			m_nCSAInit;
-	DWORD		dwLastNProtectCheck;
-#endif
 
 	// CBT 이벤트
 	BOOL	mLoginCheck;

@@ -11,13 +11,7 @@
 #include "chatmanager.h"
 #include "CharSelect.h"
 
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
 
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -68,22 +62,6 @@ BOOL CGameState::CommonNetworkParser(BYTE Category,BYTE Protocol,void* pMsg)
 			}
 		}
 		break;
-#ifdef _HACK_SHIELD_
-	case MP_HACKSHIELD:
-		{
-			HACKSHIELDMGR->NetworkMsgParse(Protocol, pMsg);
-			rt = TRUE;
-		}
-		break;
-#endif
-#ifdef _NPROTECT_
-	case MP_NPROTECT:
-		{
-			NPROTECTMGR->NetworkMsgParse(Protocol, pMsg);
-			rt = TRUE;
-		}
-		break;
-#endif
 	}
 
 	return rt;

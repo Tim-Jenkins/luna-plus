@@ -17,9 +17,6 @@
 // 080418 LYW --- UserTable : Include chatroom manager.
 #include "./ChatRoomMgr.h"
 
-#ifdef _NPROTECT_
-#include "ggsrv25.h"
-#endif
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -116,9 +113,6 @@ BOOL CUserTable::SendToUser(DWORD dwKey,DWORD dwUniqueConnectIdx,MSGBASE* pmsg,D
 // 081107 LUJ, 풀 클래스 교체
 extern CPool< USERINFO > g_UserInfoPool;
 
-#ifdef _NPROTECT_
-extern CPool<CCSAuth2> g_CCSAuth2Pool;
-#endif
 
 BOOL CUserTable::OnDisconnectUser(DWORD dwKey)
 {
@@ -169,13 +163,6 @@ BOOL CUserTable::OnDisconnectUser(DWORD dwKey)
 	if(pInfo->dwUserID)
 	{
 		g_pUserTableForUserID->RemoveUser(pInfo->dwUserID);
-#ifdef _NPROTECT_
-		if( pInfo->m_pCSA )
-		{
-			pInfo->m_pCSA->Close();
-			g_CCSAuth2Pool.Free(pInfo->m_pCSA);
-		}
-#endif
 		//---KES PUNISH
 		PUNISHMGR->RemovePunishUnitAll( pInfo->dwUserID );
 		//---------------

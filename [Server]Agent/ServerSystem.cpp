@@ -30,14 +30,7 @@
 #include "./NpcRecallMgr.h"
 #include ".\giftmanager.h"
 
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
 
-#ifdef _NPROTECT_
-#include "ggsrv25.h"
-#include "NProtectManager.h"
-#endif
 
 LPCTSTR g_SERVER_VERSION = "LTSV08070301";
 
@@ -53,9 +46,6 @@ HWND g_hWnd;
 CServerSystem * g_pServerSystem = 0;
 
 CPool< USERINFO > g_UserInfoPool;
-#ifdef _NPROTECT_
-CPool<CCSAuth2> g_CCSAuth2Pool;
-#endif
 
 typedef void (*MSGPARSER)(DWORD dwConnectionIndex, char* pMsg, DWORD dwLength);
 MSGPARSER g_pServerMsgParser[MP_MAX] = {0};
@@ -214,9 +204,6 @@ void CServerSystem::Start(WORD ServerNum)
 	g_pServerMsgParser[MP_COOK] = MP_COOKING_ServerMsgParser;
 	g_pServerMsgParser[MP_HOUSE] = MP_HOUSING_ServerMsgParser;
 
-#ifdef _NPROTECT_
-	g_pServerMsgParser[MP_NPROTECT] = MP_NPROTECTUserMsgParser;
-#endif
 
 	for(i=1 ; i<MP_MAX ; ++i)
 		g_pUserMsgParser[i] = TransToMapServerMsgParser;
@@ -262,12 +249,6 @@ void CServerSystem::Start(WORD ServerNum)
 	g_pUserMsgParser[MP_COOK] = MP_COOKING_UserMsgParser;
 	g_pUserMsgParser[MP_HOUSE] = MP_HOUSING_UserMsgParser;
 	g_pUserMsgParser[MP_DUNGEON] = MP_DUNGEON_UserMsgParser;
-#ifdef _HACK_SHIELD_
-	g_pUserMsgParser[MP_HACKSHIELD] = MP_HACKSHIELDUserMsgParser;
-#endif
-#ifdef _NPROTECT_
-	g_pUserMsgParser[MP_NPROTECT] = MP_NPROTECTUserMsgParser;
-#endif
 	
 	// 090526 ShinJS --- 파티 메세지 함수 추가
 	g_pUserMsgParser[MP_PARTY] = MP_PARTYUserMsgParser;
@@ -275,9 +256,6 @@ void CServerSystem::Start(WORD ServerNum)
 	// servertable usertable 초기화 ---------------------
 	
 	g_UserInfoPool.Init(MAX_USER_IN_A_AGENT/2, 500,"UserInfoPool");
-#ifdef _NPROTECT_
-	g_CCSAuth2Pool.Init(MAX_USER_IN_A_AGENT/2, 500,"CCSAuth2Pool");
-#endif
 	g_pUserTable = new CUserTable;					// KEY : dwConnectionIndex
 	g_pUserTable->Init(MAX_USER_IN_A_AGENT/2, 0);
 	g_pUserTableForUserID = new CUserTable;			// KEY : dwUserIdx
@@ -417,9 +395,6 @@ void CServerSystem::Process()
 
 	GIFTMGR->Process();
 
-#ifdef _NPROTECT_
-	NPROTECTMGR->Update();
-#endif
 }
 
 void CServerSystem::ConnectionCheck()
@@ -498,13 +473,6 @@ void CServerSystem::ConnectionCheck()
 		LoginCheckDelete(p->dwUserID);		// 로그인체크 테이블에서 삭제
 		g_pUserTableForUserID->RemoveUser(p->dwUserID);
 		TRAFFIC->RemoveUser(p->dwUserID);
-#ifdef _NPROTECT_
-		if( p->m_pCSA )
-		{
-			p->m_pCSA->Close();
-			g_CCSAuth2Pool.Free(p->m_pCSA);
-		}
-#endif
 		memset(p,0,sizeof(USERINFO));
 		g_UserInfoPool.Free(p);
 	}
@@ -562,38 +530,6 @@ void CServerSystem::SendSpeedHackCheckMsg(USERINFO* pInfo)
 		g_Network.Send2User(pInfo->dwConnectionIndex,(char*)&msg,sizeof(msg));
 	}
 
-#ifdef _HACK_SHIELD_
-	HACKSHIELDMGR->SendReq(pInfo);
-#endif
-#ifdef _NPROTECT_
-
-	if( pInfo->m_nCSAInit == 1 || pInfo->m_nCSAInit == 2 ) //로그인시 처음 2번 인증 중
-	{
-		if( gCurTime - pInfo->dwLastNProtectCheck >= 1000*60 ) //60초내로 인증 값이 안오면
-		{
-			pInfo->m_nCSAInit = 4;	//접속 끊음.
-
-			MSGBASE msg;
-			msg.Category = MP_NPROTECT;
-			msg.Protocol = MP_NPROTECT_DISCONNECT;
-			g_Network.Send2User(pInfo->dwConnectionIndex,(char*)&msg,sizeof(msg));
-			if( pInfo->UserLevel >= eUSERLEVEL_GM )				//---KES NProtect GM이상은 접속 종료 안한다
-			{
-				DWORD dwConIdx = pInfo->dwConnectionIndex;
-				OnDisconnectUser( dwConIdx );
-				DisconnectUser( dwConIdx );
-			}
-		}
-	}
-	else if( pInfo->m_nCSAInit == 3 )
-	{
-		if(gCurTime - pInfo->dwLastNProtectCheck >= 1000*60*3)
-		{
-			NPROTECTMGR->SendAuthQuery(pInfo);
-		}
-	}
-
-#endif
 }
 
 void CServerSystem::End()
@@ -617,13 +553,6 @@ void CServerSystem::End()
 	{
 		LoginCheckDelete(pInfo->dwUserID);
 		g_pServerSystem->ReleaseAuthKey(pInfo->dwUniqueConnectIdx);
-#ifdef _NPROTECT_
-		if( pInfo->m_pCSA )
-		{
-			pInfo->m_pCSA->Close();
-			g_CCSAuth2Pool.Free(pInfo->m_pCSA);
-		}
-#endif
 		memset(pInfo, 0, sizeof(USERINFO));
 		g_UserInfoPool.Free(pInfo);
 	}

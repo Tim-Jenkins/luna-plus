@@ -1,5 +1,5 @@
-# Converted from "LUNA Client.vcproj" (Release|Win32), minus the anti-cheat and web-launcher
-# defines (_HACK_SHIELD_, _KOR_WEBLAUNCHER_); see #5. The engine DLLs are loaded at runtime,
+# Converted from "LUNA Client.vcproj" (Release|Win32), minus the web-launcher define
+# (_KOR_WEBLAUNCHER_); the anti-cheat code is gone (#5). The engine DLLs are loaded at runtime,
 # so they are build dependencies here only to keep bin/ complete.
 add_executable(LUNAClient WIN32
   "LUNAClient.cpp"
@@ -492,8 +492,6 @@ add_executable(LUNAClient WIN32
   "TSToolManager.cpp"
   "../[CC]Header/FilteringTable.cpp"
   "ftwbrk.cpp"
-  "HackShieldManager.cpp"
-  "NProtectManager.cpp"
   "ThaiBreaker.cpp"
 )
 

@@ -13,9 +13,6 @@
 // 090109 LUJ, 클라이언트를 일정 시간 후에 종료시키기 위해 참
 #include "GlobalEventFunc.h"
 
-#ifdef _NPROTECT_
-#include "NProtectManager.h"
-#endif
 
 GLOBALTON(CHackCheck)
 
@@ -83,9 +80,6 @@ void CHackCheck::Process()
 
 	if( gCurTime - m_dwLastTime >= SPEEDHACK_CHECKTIME )	//gCurTime이 옛날시간(작은시간)이라도 상관없다.
 	{
-#ifdef _NPROTECT_
-		NPROTECTMGR->Check();
-#endif
 
 		sCHECKTIME* pTime = (sCHECKTIME*)m_ListSpeedHackCheck.GetHead();
 		if( pTime )

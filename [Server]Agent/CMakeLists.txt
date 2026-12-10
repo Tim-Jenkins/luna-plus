@@ -62,8 +62,6 @@ add_executable(AgentServer WIN32
   "../hseos/Farm/SHFarmZone.cpp"
   "../hseos/Farm/SHGarden.cpp"
   "GMPowerList.cpp"
-  "HackShieldManager.cpp"
-  "NProtectManager.cpp"
 )
 target_include_directories(AgentServer PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}"

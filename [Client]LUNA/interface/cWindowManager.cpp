@@ -86,9 +86,6 @@
 #include "FamilyMarkDialog.h"
 #include "FamilyNickNameDialog.h"
 
-#ifdef _HACK_SHIELD_
-#include "HackShieldManager.h"
-#endif
 
 #ifdef _GMTOOL_
 #include "interface/cResourceManager.h"
@@ -1902,9 +1899,6 @@ void cWindowManager::SetFocusedEdit( cWindow* pEdit, BOOL bFocus )
 	{
 		if( m_pFocusedEdit == pEdit ) return;
 
-#ifdef _HACK_SHIELD_
-		HS_PauseService();
-#endif
 
 #ifdef TAIWAN_LOCAL
 		HIMC hIMC = ImmGetContext( _g_hWnd );
@@ -1951,9 +1945,6 @@ void cWindowManager::SetFocusedEdit( cWindow* pEdit, BOOL bFocus )
 
 			HWND hWndIme = ImmGetDefaultIMEWnd( _g_hWnd );
 			SendMessage( hWndIme, WM_IME_CONTROL, IMC_CLOSESTATUSWINDOW, 0 );
-#endif
-#ifdef _HACK_SHIELD_
-		HS_ResumeService();
 #endif
 		}
 	}

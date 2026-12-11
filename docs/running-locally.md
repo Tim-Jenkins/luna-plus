@@ -53,6 +53,8 @@ The servers are 32-bit and connect through ODBC data source names, so use the 32
 
 Use SQL Server authentication with `GameSrv` / `luna`.
 
+On the last page of each DSN's setup, untick **Perform translation for character data** (`AutoTranslate = No`). With it on, the driver converts the database's Korean text (CP949) to the server machine's code page, so on a non-Korean Windows, character names and chat come out as `?`. With it off, the bytes pass through unchanged, as the game expects ([ADR 0002](adr/0002-game-text-code-page.md)).
+
 ## 4. Server folder
 
 Run all three servers from one folder. Each server reads its config relative to its working directory.

@@ -38,5 +38,6 @@ Option 1. All game text is in one **game code page**: 949 by default, or set in 
 - One client runs with one code page. Data mixing encodings (such as Big5 names next to Korean literals) can't all display at once; pick the code page of the data in use.
 - Glyphs still depend on the font. The game's `2002_EYA.ttf` covers Korean; other scripts may need another font.
 - IME input in an ANSI window is converted by Windows with the system code page, which loses Hangul on non-Korean Windows. Reading the composition as Unicode and converting it to the game code page is separate work (#8).
+- The servers' ODBC data sources need `AutoTranslate = No`, or the driver converts the database's text to the server machine's code page before the game sees it (`docs/running-locally.md`, step 3).
 - The servers default to 949. A server set that uses other data would need the same setting on the server side; there's none yet.
 - Moving to Unicode later (option 2) is still possible. This decision doesn't block it, and the boundary functions are the places that would change.

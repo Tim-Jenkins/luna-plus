@@ -127,6 +127,7 @@ add_executable(MapServer WIN32
   "../[CC]Header/AESFile.cpp"
   "../[CC]Header/CommonCalcFunc.cpp"
   "../[CC]Header/CommonGameFunc.cpp"
+  "../[CC]Header/WireSizes.cpp"
   "../[CC]Header/GameResourceManager.cpp"
   "../[CC]Header/vector.cpp"
   "../[CC]Header/TargetList/TargetData.cpp"

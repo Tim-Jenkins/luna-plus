@@ -55,3 +55,5 @@ add_subdirectory("[Monitoring]Server")
 # Client
 add_subdirectory("[Client]LUNA")
 add_subdirectory("[Client]LogReporter")
+
+add_subdirectory("tools/wire-sizes")

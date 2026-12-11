@@ -2748,8 +2748,9 @@ struct MSG_ITEM_USE_ACK : public MSGBASE
 
 struct MSG_ITEM_DISSOLVE_SYN : public MSGBASE
 {
-	size_t mSourceSize;
-	size_t mSize;
+	// DWORD, not size_t: the message is the same size in 32- and 64-bit builds (#10).
+	DWORD mSourceSize;
+	DWORD mSize;
 
 	struct Item
 	{

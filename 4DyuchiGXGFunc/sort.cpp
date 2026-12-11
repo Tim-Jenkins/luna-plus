@@ -3,6 +3,11 @@
 #endif
 
 #include "global.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
+
+#if LUNA_INLINE_ASM
+// The quick sorts only exist in assembly; only the 32-bit client and DPCQ use them.
+// Port it when the client moves to 64-bit (#10).
 
 GLOBAL_FUNC_DLL void __stdcall QSortIntASC(SORT_ITEM_INT* pArray,DWORD dwNum)
 {
@@ -425,3 +430,5 @@ lb_return:
 	return;
 
 }
+
+#endif // LUNA_INLINE_ASM

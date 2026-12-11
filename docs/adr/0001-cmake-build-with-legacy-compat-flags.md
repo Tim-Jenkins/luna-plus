@@ -36,7 +36,7 @@ The code was written for the VS2003 compiler and runtime, and the servers and cl
 - Struct layout and string bytes match the original build, so the converted servers stay compatible with the original client.
 - Each project's `CMakeLists.txt` lists sources explicitly, copied from its `.vcproj` Release configuration, so the build doesn't pick up stray files.
 - `/Zc:forScope-` is deprecated in MSVC. If it is removed, the affected loops need fixing in code.
-- `CIndexGenerator` exists only as a prebuilt VS2003 library (`[Lib]YHLibrary/IndexGenerator.lib`). Executables linking it need `/NODEFAULTLIB:libc.lib` and `/SAFESEH:NO`. Rewriting it from source would remove both.
+- `CIndexGenerator` exists only as a prebuilt VS2003 library (`[Lib]YHLibrary/IndexGenerator.lib`). Executables linking it need `/NODEFAULTLIB:libc.lib` and `/SAFESEH:NO`. Rewriting it from source would remove both. *Update (#10):* it has been rewritten from the library's disassembly as `[Lib]YHLibrary/IndexGenerator.cpp`, so the library and both link options are gone.
 - `4DyuchiGXGFunc` is built as `SS3DGFunc.dll`, the name in the prebuilt import library the original servers linked against.
 - Servers load `DBThread` and `4DyuchiNET` as registered COM DLLs (`CoCreateInstance`), so running them still needs `regsvr32` on those DLLs. Not a build concern, but a deployment step.
 - The client's network library, `[Lib]BaseNetwork`, is a COM DLL too, but the client loads it by file name (`LoadLibrary("Network.dll")`) and calls its `DllGetClassObject` directly, so it doesn't need registering. The target is named `BaseNetwork` and its output `Network.dll`.
@@ -50,7 +50,6 @@ Everything else the build produces comes from source in this repo. These are the
 
 | Binary | Used by | Notes |
 |---|---|---|
-| `[Lib]YHLibrary/IndexGenerator.lib` | Every server, through `YHLibrary` | `CIndexGenerator`, VS2003, no source in the repo. See above |
 | `4DYUCHIGX_RENDER/d3d9/Lib/*.lib` | `Renderer.dll` | DirectX 9 SDK, March 2009 |
 | `SoundLib/mss/mss32.lib` | `SoundLib.dll` | Import library for Miles Sound System 6.5e |
 | `[Client]LUNA/FreeImage/FreeImage.lib` and `.dll` | `LUNAClient.exe` | FreeImage 2 |

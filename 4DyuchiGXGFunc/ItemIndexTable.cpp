@@ -84,7 +84,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall ITDeleteItem(ITEMTABLE_HANDLE pIT,DWORD dwItemInd
 		char	txt[128];
 		wsprintf(txt,"Fail to ITDeleteItem,%u is invalid dwItemIndex");
 		OutputDebugString(txt);
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 
 	}

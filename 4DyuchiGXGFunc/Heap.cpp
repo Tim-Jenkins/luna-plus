@@ -99,7 +99,7 @@ BOOL CHeap::Initialize(void* pMassMemory,DWORD dwMassMemorySize,DWORD dwMaxBlock
 	
 	m_pMassMemory = (char*)pMassMemory;
 	if (!m_pMassMemory)
-		m_pMassMemory = (char*)dwUnitSize;
+		m_pMassMemory = (char*)(DWORD_PTR)dwUnitSize;
 
 
 
@@ -128,7 +128,7 @@ BOOL CHeap::Initialize(void* pMassMemory,DWORD dwMassMemorySize,DWORD dwMaxBlock
 	if (m_dwAlignBytes > m_dwMemorySize)
 	{
 		MessageBox(NULL,"CHeap::Initialize, dwAlignBytes > dwMassMemorySize","Error",MB_OK);
-		__asm int 3
+		__debugbreak();
 	}
 
 
@@ -189,7 +189,7 @@ BOOL CHeap::Initialize(void* pMassMemory,DWORD dwMassMemorySize,DWORD dwMaxBlock
 
 #ifdef _DEBUG
 		if ((DWORD)pMemDesc->pMemory + pMemDesc->dwSize > dwMassMemorySize + (DWORD)m_pMassMemory)
-			__asm int 3
+			__debugbreak();
 #endif
 		pMemDesc->pSearchHandle = m_blockSearch.InsertItem(pMemDesc->dwSize,pMemDesc);
 
@@ -280,10 +280,10 @@ void* CHeap::Alloc(DWORD* pdwErrorCode,DWORD dwSize,BOOL bAlign)
 
 #ifdef _DEBUG
 		if ((DWORD)pMemDesc->pMemory + dwSize > m_dwMemorySize + (DWORD)m_pMassMemory)
-			__asm int 3
+			__debugbreak();
 
 		if ((DWORD)pNewMemDesc->pMemory + (DWORD)iAvlSize > m_dwMemorySize + (DWORD)m_pMassMemory)
-			__asm int 3
+			__debugbreak();
 
 
 #endif
@@ -321,7 +321,7 @@ void* CHeap::Alloc(DWORD* pdwErrorCode,DWORD dwSize,BOOL bAlign)
 	if (bAlign)
 	{
 		if (!CheckAlign((char*)pMem,dwSize))
-			__asm int 3
+			__debugbreak();
 	}
 #endif
 
@@ -368,7 +368,7 @@ void CHeap::Free(void* pMem)
 
 #ifdef _DEBUG
 		if ((DWORD)pMemDesc->pMemory + pMemDesc->dwSize > m_dwMemorySize + (DWORD)m_pMassMemory)
-			__asm int 3
+			__debugbreak();
 #endif
 			
 		LALFree(m_pDescPool,pMemDescFront);
@@ -409,7 +409,7 @@ BOOL CHeap::CheckAlign(char* pMem,DWORD dwSize)
 
 	DWORD	dwFrontBoundaryIndex,dwRearBoundaryIndex,dwRelativeMemAddr;
 
-	dwRelativeMemAddr = (DWORD)pMem - (DWORD)m_pMassMemory;
+	dwRelativeMemAddr = (DWORD)((char*)pMem - m_pMassMemory);
 
 	dwFrontBoundaryIndex = dwRelativeMemAddr / m_dwAlignBytes;
 	dwRearBoundaryIndex = (dwRelativeMemAddr + dwSize - 1) / m_dwAlignBytes;
@@ -448,7 +448,7 @@ MEMORY_BLOCK_DESC* CHeap::GetMemortyBlockStatudDesc(void* pMemAddr)
 lb_return:
 #ifdef _DEBUG
 	if (!pMemDesc)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	return pMemDesc;
@@ -491,7 +491,7 @@ void CHeap::LeakCheck()
 lb_end:
 	OutputDebugString("End LeakCheck\n");
 	if (bCheck)
-		__asm int 3
+		__debugbreak();
 }
 
 void CHeap::HeapCheck()

@@ -4,6 +4,12 @@
 
 #include "global.h"
 #include "various_bytes_hash.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
+
+#if LUNA_INLINE_ASM
+// This hash table is mostly assembly, stores items as DWORDs, and only the 32-bit
+// client and its tools use it.
+// Port it when the client moves to 64-bit (#10).
 
 DWORD ConvertString(char* szString);
 DWORD CreateKey(void* pData,DWORD dwSampleNum,DWORD dwBucketNum);
@@ -527,3 +533,5 @@ lb_return:
 	return pCurBucket;
 }*/
 
+
+#endif // LUNA_INLINE_ASM

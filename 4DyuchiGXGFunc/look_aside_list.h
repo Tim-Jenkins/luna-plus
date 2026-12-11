@@ -16,7 +16,7 @@ struct MEMORY_BLOCK
 	MEMORY_DESC*		m_pDesc;
 	char				m_pMemory[1];
 };
-#define		MEMORY_BLOCK_HEADER_SIZE	4
+#define		MEMORY_BLOCK_HEADER_SIZE	sizeof(MEMORY_DESC*)	// 4 in 32-bit builds (the assembly assumes 4)
 
 
 class CLookAsideList

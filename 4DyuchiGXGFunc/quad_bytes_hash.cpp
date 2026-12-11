@@ -5,6 +5,12 @@
 
 #include "global.h"
 #include "quad_bytes_hash.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
+
+#if LUNA_INLINE_ASM
+// This hash table is mostly assembly, stores items as DWORDs, and only the 32-bit
+// client and its tools use it.
+// Port it when the client moves to 64-bit (#10).
 
 /*
 GLOBAL_FUNC_DLL DWORD			__stdcall	QBHSelect(QBHASH_HANDLE pHash,DWORD OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize);
@@ -336,3 +342,5 @@ lb_return:
 	return pCurBucket;
 }
 */
+
+#endif // LUNA_INLINE_ASM

@@ -47,7 +47,7 @@ public:
     CFileIO(LPCTSTR lpszFileName, UINT nOpenFlags);
 
 // Attributes
-    UINT m_hFile;
+    UINT_PTR m_hFile;	// a HANDLE: UINT_PTR keeps it whole in 64-bit builds (#10)
 
     virtual DWORD GetPosition() const;
 

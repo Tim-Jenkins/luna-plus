@@ -8,7 +8,6 @@ function(luna_legacy_target target)
   cmake_parse_arguments(ARG "MBCS;NO_MP" "" "" ${ARGN})
 
   target_compile_definitions(${target} PRIVATE
-    _USE_32BIT_TIME_T
     _CRT_SECURE_NO_WARNINGS
     _CRT_SECURE_NO_DEPRECATE
     _CRT_NONSTDC_NO_DEPRECATE
@@ -17,6 +16,11 @@ function(luna_legacy_target target)
     _WINSOCK_DEPRECATED_NO_WARNINGS
     _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS  # <hash_map>/<hash_set> are still available
   )
+  # 32-bit time_t, as VS2003 had. The 64-bit CRT doesn't allow it, and time_t is in no network
+  # message (docs/wire-format.md), so 64-bit builds use the 64-bit time_t (#10).
+  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    target_compile_definitions(${target} PRIVATE _USE_32BIT_TIME_T)
+  endif()
   if(ARG_MBCS)
     target_compile_definitions(${target} PRIVATE _MBCS)
   endif()

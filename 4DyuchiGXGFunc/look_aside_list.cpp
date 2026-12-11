@@ -3,6 +3,7 @@
 #endif
 
 #include "global.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 #include "look_aside_list.h"
 
 
@@ -141,6 +142,7 @@ lb_return:
 GLOBAL_FUNC_DLL void* __stdcall LALAlloc(STMPOOL_HANDLE pool)
 {
 	void*		pMem;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		
@@ -173,6 +175,21 @@ lb_return:
 
 		mov			dword ptr[pMem],eax
 	}
+#else
+	CLookAsideList*	pList = (CLookAsideList*)pool;
+
+	while (!pList->m_pBaseDesc)
+	{
+		// No free block left: commit more.
+		if (!ReInitialize(pList))
+			return NULL;
+	}
+
+	MEMORY_DESC*	pDesc = pList->m_pBaseDesc;
+	pList->m_dwAllocatedNum++;
+	pList->m_pBaseDesc = pDesc->m_pNext;
+	pMem = (char*)pDesc->m_pAddr + MEMORY_BLOCK_HEADER_SIZE;
+#endif
 
 	return pMem;
 }
@@ -189,7 +206,7 @@ void BlockCheck(CLookAsideList* pList,char* pMemory)
 			char	txt[128];
 			wsprintf(txt,"Fail to LALFree,%x is invalid block",pMemory);
 			OutputDebugString(txt);
-			__asm int 3
+			__debugbreak();
 
 		}
 		pCur = pCur->m_pNext;
@@ -202,6 +219,7 @@ GLOBAL_FUNC_DLL void __stdcall LALFree(STMPOOL_HANDLE pool,void* pMemory)
 		BlockCheck((CLookAsideList*)pool,(char*)pMemory);
 
 
+#if LUNA_INLINE_ASM
 	__asm 
 	{	
 		mov			ebx,dword ptr[pool]
@@ -219,6 +237,18 @@ GLOBAL_FUNC_DLL void __stdcall LALFree(STMPOOL_HANDLE pool,void* pMemory)
 		mov			dword ptr[ebx],edx
 lb_return:
 	}
+#else
+	CLookAsideList*	pList = (CLookAsideList*)pool;
+
+	if (pMemory)
+	{
+		// Each block starts with a pointer to its descriptor.
+		MEMORY_DESC*	pDesc = *(MEMORY_DESC**)((char*)pMemory - MEMORY_BLOCK_HEADER_SIZE);
+		pList->m_dwAllocatedNum--;
+		pDesc->m_pNext = pList->m_pBaseDesc;
+		pList->m_pBaseDesc = pDesc;
+	}
+#endif
 }
 
 GLOBAL_FUNC_DLL void __stdcall LALEnableBlockCheck(STMPOOL_HANDLE pool,BOOL bSwitch)
@@ -233,6 +263,7 @@ GLOBAL_FUNC_DLL void __stdcall LALFreeWithCheck(STMPOOL_HANDLE pool,void* pMemor
 }
 
 
+#if LUNA_INLINE_ASM
 void __declspec(naked) InitializeMemoryBlock(void* pBlockEntry,MEMORY_DESC* pDescEntry,DWORD dwUnitSize,DWORD dwNum)
 {
 
@@ -287,3 +318,19 @@ lb_end:
 		ret
 	}
 }
+#else
+// Gives each block a descriptor, links the descriptors into a free list, and starts each block
+// with a pointer back to its descriptor.
+void InitializeMemoryBlock(void* pBlockEntry,MEMORY_DESC* pDescEntry,DWORD dwUnitSize,DWORD dwNum)
+{
+	char*	pBlock = (char*)pBlockEntry;
+
+	for (DWORD i = 0; i < dwNum; i++)
+	{
+		pDescEntry[i].m_pAddr = pBlock;
+		pDescEntry[i].m_pNext = (i + 1 < dwNum ? pDescEntry + i + 1 : NULL);
+		*(MEMORY_DESC**)pBlock = pDescEntry + i;
+		pBlock += dwUnitSize + MEMORY_BLOCK_HEADER_SIZE;
+	}
+}
+#endif

@@ -54,7 +54,7 @@ GLOBAL_FUNC_DLL void __stdcall UnLinkFromSortLink(SORT_LINK** ppHead,SORT_LINK**
 	if( pDel->pPrv)
 	{
 		if( pDel->pPrv->pNext != pDel)
-			_asm int 3;
+			__debugbreak();
 	}
 #endif
 
@@ -64,7 +64,7 @@ GLOBAL_FUNC_DLL void __stdcall UnLinkFromSortLink(SORT_LINK** ppHead,SORT_LINK**
 	{
 #ifdef _DEBUG
 		if (pDel != (*ppHead))
-			__asm int 3
+			__debugbreak();
 #endif
 		(*ppHead) = pNext;
 	}
@@ -75,7 +75,7 @@ GLOBAL_FUNC_DLL void __stdcall UnLinkFromSortLink(SORT_LINK** ppHead,SORT_LINK**
 	{
 #ifdef _DEBUG
 		if (pDel != (*ppTail))
-			__asm int 3
+			__debugbreak();
 #endif
 		(*ppTail) = pPrv;
 	}

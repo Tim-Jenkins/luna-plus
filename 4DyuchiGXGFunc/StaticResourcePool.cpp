@@ -8,6 +8,10 @@
 
 #include "StaticResourcePool.h"
 
+#ifndef _WIN64
+// This API passes pointers as DWORD handles, so it only works in 32-bit builds. Nothing
+// in the repo calls it (#10).
+
 GLOBAL_FUNC_DLL STRCPOOL_HANDLE __stdcall CreateResourcePool()
 {
 	CStaticResourcePool*	pRCPool = new CStaticResourcePool;
@@ -144,3 +148,5 @@ CStaticResourcePool::~CStaticResourcePool()
 	Cleanup();
 
 }
+
+#endif // _WIN64

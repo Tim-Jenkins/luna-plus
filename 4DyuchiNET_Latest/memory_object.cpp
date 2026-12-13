@@ -1,4 +1,5 @@
 #include "memory_object.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 #ifdef _NEED_CONFIRM
 	void (*InitializeMemoryObjectChain)(MEMORY_OBJECT* pMemory,DWORD dwNum);
@@ -13,6 +14,7 @@ void InitializeMemoryObjectChain(MEMORY_OBJECT* pMemory,DWORD dwNum)
 //	BYTE				m_bWritePosition;
 //	char				m_pBuffer[MEMORY_BLOCK_SIZE];
 
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		xor			esi,esi
@@ -38,6 +40,18 @@ lb_loop:
 		mov			dword ptr[ebx],0
 		
 	}
+#else
+	// Link the objects into a list, each empty with 64 bytes free.
+	for (DWORD i = 0; i < dwNum; i++)
+	{
+		pMemory[i].m_pPrv = (i ? pMemory + i - 1 : NULL);
+		pMemory[i].m_pNext = (i + 1 < dwNum ? pMemory + i + 1 : NULL);
+		pMemory[i].m_bReservedBytes = MEMORY_BLOCK_SIZE;
+		pMemory[i].m_bUsageBytes = 0;
+		pMemory[i].m_bReadPosition = 0;
+		pMemory[i].m_bWritePosition = 0;
+	}
+#endif
 	
 }
 #endif

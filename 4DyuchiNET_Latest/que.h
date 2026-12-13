@@ -93,6 +93,8 @@ public:
 	
 	friend BOOL				Add(CMsgQue* pSrc);
 	friend BOOL				Move(CMsgQue* pDest);
+	friend MSG_CONTAINER*	GetMsgContainer(CMsgQue* pMsgQue);
+	friend BOOL				PushMsg(CMsgQue* pMsgQue,DWORD dwHeader,WSABUF* pBuf,DWORD dwBufNum,DWORD dwTotalMsgSize,DWORD dwFlag,DWORD* pdwMsgNum);
 	void	inline			Clear() {m_dwMsgNum = 0; m_dwBufferPosition = 0; m_dwOffset = 0;}
 		
 

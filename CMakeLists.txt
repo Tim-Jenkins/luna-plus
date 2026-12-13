@@ -42,6 +42,8 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 # Ported to 64-bit (#10).
 add_subdirectory("[Lib]YHLibrary")
 add_subdirectory("4DyuchiGXGFunc")
+add_subdirectory("4DyuchiNET_Latest")
+add_subdirectory("tools/asm-compare")
 
 if(LUNA_64BIT)
   return()
@@ -49,7 +51,6 @@ endif()
 
 add_subdirectory("[Lib]DBThread")
 add_subdirectory("[Lib]BaseNetwork")
-add_subdirectory("4DyuchiNET_Latest")
 add_subdirectory("4DyuchiFileStorage")
 add_subdirectory("4DYUCHIGX_RENDER")
 add_subdirectory("4DyuchiGXGeometry")
@@ -67,4 +68,3 @@ add_subdirectory("[Client]LUNA")
 add_subdirectory("[Client]LogReporter")
 
 add_subdirectory("tools/wire-sizes")
-add_subdirectory("tools/asm-compare")

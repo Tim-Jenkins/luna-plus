@@ -1,6 +1,7 @@
 
 
 #include "create_index.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 void InitializeIndexDesc(void* pEntry,DWORD dwNum);
 
@@ -33,6 +34,7 @@ DWORD CIndexCreator::GetIndexNum()
 DWORD __stdcall ICAllocIndex(CIndexCreator* pIC)
 {
 	DWORD	dwResult;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		xor			eax,eax
@@ -65,11 +67,27 @@ lb_skip:
 lb_return:
 		mov			dword ptr[dwResult],eax
 	}
+#else
+	INDEX_DESC*		pDesc = pIC->m_pBaseDesc;
+
+	dwResult = 0;
+	if (pDesc)
+	{
+		dwResult = pDesc->m_dwIndex;
+		pIC->m_pBaseDesc = pDesc->m_pNext;
+		if (!pIC->m_pBaseDesc)
+			pIC->m_pTailDesc = NULL;
+
+		pIC->m_ppIndexDescTable[dwResult] = pDesc;
+		pIC->m_dwIndexNum++;
+	}
+#endif
 	return dwResult;
 }
 
 void __stdcall ICFreeIndex(CIndexCreator* pIC,DWORD dwIndex)
 {
+#if LUNA_INLINE_ASM
 	__asm
 	{
 
@@ -108,6 +126,26 @@ lb_end:
 lb_return:
 
 	}
+#else
+	INDEX_DESC*		pDesc = pIC->m_ppIndexDescTable[dwIndex];
+
+	if (pDesc)
+	{
+		pIC->m_ppIndexDescTable[dwIndex] = NULL;
+		pDesc->m_pNext = NULL;
+		if (!pIC->m_pTailDesc)
+		{
+			pIC->m_pBaseDesc = pDesc;
+			pIC->m_pTailDesc = pDesc;
+		}
+		else
+		{
+			pIC->m_pTailDesc->m_pNext = pDesc;
+			pIC->m_pTailDesc = pDesc;
+		}
+		pIC->m_dwIndexNum--;
+	}
+#endif
 }
 
 
@@ -126,6 +164,7 @@ CIndexCreator::~CIndexCreator()
 
 }
 
+#if LUNA_INLINE_ASM
 void __declspec(naked) InitializeIndexDesc(void* pEntry,DWORD dwNum)
 {
 	__asm
@@ -169,3 +208,16 @@ lb_loop:
 	}
 
 }
+#else
+// Links the descriptors into a free list holding the indexes 1 .. dwNum.
+void InitializeIndexDesc(void* pEntry,DWORD dwNum)
+{
+	INDEX_DESC*	pDesc = (INDEX_DESC*)pEntry;
+
+	for (DWORD i = 0; i < dwNum; i++)
+	{
+		pDesc[i].m_dwIndex = i + 1;
+		pDesc[i].m_pNext = (i + 1 < dwNum ? pDesc + i + 1 : NULL);
+	}
+}
+#endif

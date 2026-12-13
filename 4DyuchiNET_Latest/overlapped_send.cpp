@@ -3,6 +3,7 @@
 #include "overlapped_send.h"
 #include "network.h"
 #include "cpio.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 COverlappedSend::COverlappedSend()
 {
@@ -88,6 +89,7 @@ seg_exit:
 */
 	int result = 0;
 	DWORD count = 0;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		mov				ebx,dword ptr[this]		; base ptr
@@ -165,6 +167,27 @@ lb_end:
 		
 		
 	}
+#else
+	// Send the queued bytes, up to m_iMaxTransferSize, straight from the memory objects.
+	m_dwIoType = IO_TYPE_WRITE;
+
+	DWORD	dwBytes = m_mhWrite.GetUsageBytes();
+	if (dwBytes > (DWORD)m_iMaxTransferSize)
+		dwBytes = (DWORD)m_iMaxTransferSize;
+
+	MEMORY_OBJECT*	pObj = m_mhWrite.GetMemoryObject();
+	for (;;)
+	{
+		wsabuf[count].buf = pObj->m_pBuffer + pObj->m_bReadPosition;
+		wsabuf[count].len = pObj->m_bUsageBytes;
+		count++;
+		if (dwBytes <= pObj->m_bUsageBytes)
+			break;
+		dwBytes -= pObj->m_bUsageBytes;
+		pObj = pObj->m_pNext;
+	}
+	result = WSASend(m_socket, wsabuf, count, &m_dwTransferredBytes, 0, &m_Overlapped, NULL);
+#endif
 	
 
 	if (result != SOCKET_ERROR)

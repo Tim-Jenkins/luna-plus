@@ -44,11 +44,21 @@ jobs:
         if: matrix.config == 'release'
         shell: cmd
         run: |
-          cmake --build --preset win32-release --target GXGFuncCompare_asm GXGFuncCompare_c -- /m || exit /b 1
-          build\win32\bin\Release\GXGFuncCompare_asm.exe > compare-asm.txt || exit /b 1
-          build\win32\bin\Release\GXGFuncCompare_c.exe > compare-c.txt || exit /b 1
-          type compare-asm.txt
-          fc compare-asm.txt compare-c.txt
+          cmake --build --preset win32-release --target GXGFuncCompare_asm GXGFuncCompare_c NetCompare_asm NetCompare_c -- /m || exit /b 1
+          mkdir asm-compare
+          for %%t in (GXGFuncCompare NetCompare) do (
+            build\win32\bin\Release\%%t_asm.exe > asm-compare\%%t-asm.txt || exit /b 1
+            build\win32\bin\Release\%%t_c.exe > asm-compare\%%t-c.txt || exit /b 1
+            fc asm-compare\%%t-asm.txt asm-compare\%%t-c.txt > nul || (fc asm-compare\%%t-asm.txt asm-compare\%%t-c.txt & exit /b 1)
+            echo %%t: the C versions print the same as the assembly
+          )
+
+      - name: Upload the assembly's output, for the 64-bit build to compare with
+        if: matrix.config == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-compare-win32
+          path: asm-compare/*-asm.txt
 
       - name: Upload binaries
         if: always() && matrix.config == 'release'
@@ -93,3 +103,34 @@ jobs:
 
       - name: Build
         run: cmake --build --preset win64-release -- /p:CL_MPCount=4 /m
+
+      - name: Run the C versions of the assembly as 64-bit (#10)
+        shell: cmd
+        run: |
+          cmake --build --preset win64-release --target GXGFuncCompare_c NetCompare_c -- /m || exit /b 1
+          mkdir asm-compare
+          build\win64\bin\Release\GXGFuncCompare_c.exe > asm-compare\GXGFuncCompare-x64.txt || exit /b 1
+          build\win64\bin\Release\NetCompare_c.exe > asm-compare\NetCompare-x64.txt || exit /b 1
+
+      - name: Upload their output
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-compare-win64
+          path: asm-compare/
+
+  # The 64-bit C versions must print what the 32-bit assembly prints.
+  asm-compare:
+    name: 64-bit C versions match the assembly
+    needs: [windows-win32, windows-win64]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: asm-compare-*
+          merge-multiple: true
+      - name: Compare
+        run: |
+          for t in GXGFuncCompare NetCompare; do
+            diff "$t-asm.txt" "$t-x64.txt" || exit 1
+            echo "$t: the 64-bit C versions print the same as the assembly"
+          done

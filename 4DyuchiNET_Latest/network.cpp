@@ -291,7 +291,7 @@ void CNetwork::CloseConnection(DWORD dwConnectionIndex)
 	{
 		// 접속이 끊기고 리소스를 해제했음을 디스플레이 한다.
 		if (pConnection->GetConnectionIndex() != dwConnectionIndex)
-			__asm int 3
+			__debugbreak();
 
 		ICFreeIndex(&m_IC,pConnection->GetConnectionIndex());
 
@@ -374,7 +374,7 @@ CConnection* CNetwork::AddConnection(SOCKET socket)
 	SetConnectionType(pCon,m_dwNetworkID);
 
 	// 컴플리션 포트에 바인딩한다.이제부터 방금 접속한 녀석의 소켓에 관련된 이벤트는 컴플리션 포트에서 알려준다.
-	if (CreateIoCompletionPort((HANDLE)socket, g_hCompletionPort, (DWORD)(pCon->GetHandleID()),0) == NULL)
+	if (CreateIoCompletionPort((HANDLE)socket, g_hCompletionPort, (ULONG_PTR)(pCon->GetHandleID()),0) == NULL)
 	{
 		MessageBox(GetActiveWindow(),"CreateIoCompletionPort failed with error","Error",MB_OK);
 		return FALSE;
@@ -490,7 +490,7 @@ CNetwork::~CNetwork()
 		delete m_pDMWrite;
 		m_pDMWrite = NULL;
 	}
-	if( m_hAcceptThread && ((DWORD)m_hAcceptThread != 0xFFFFFFFF) )
+	if( m_hAcceptThread && (m_hAcceptThread != INVALID_HANDLE_VALUE) )
 		CloseHandle(m_hAcceptThread);
 
 }

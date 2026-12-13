@@ -1,17 +1,44 @@
-# GXGFuncCompare_asm and GXGFuncCompare_c: the same test, built with 4DyuchiGXGFunc's assembly and
-# with its C versions (LUNA_NO_INLINE_ASM). They must print the same (#10, docs/64-bit.md).
-# 32-bit only, since 64-bit builds have no assembly. Not built by default.
+# Tests that run the functions with both inline assembly and C versions, and print what they do (#10,
+# docs/64-bit.md). Each is built as NAME_asm, with the assembly, and NAME_c, with the C versions
+# (LUNA_NO_INLINE_ASM); 64-bit builds have no assembly, so they build only NAME_c. All must print
+# the same: CI compares them. Not built by default.
+function(luna_asm_compare name)
+  cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;DEFINES;LIBS" ${ARGN})
+  set(variants c)
+  if(NOT LUNA_64BIT)
+    list(PREPEND variants asm)
+  endif()
+  foreach(variant ${variants})
+    set(target ${name}_${variant})
+    add_executable(${target} EXCLUDE_FROM_ALL ${name}.cpp ${ARG_SOURCES})
+    target_include_directories(${target} PRIVATE ${ARG_INCLUDES})
+    luna_legacy_target(${target})
+    target_compile_definitions(${target} PRIVATE ${ARG_DEFINES})
+    target_link_libraries(${target} PRIVATE ${ARG_LIBS})
+  endforeach()
+  target_compile_definitions(${name}_c PRIVATE LUNA_NO_INLINE_ASM)
+endfunction()
+
 set(GXGFUNC "${LUNA_ROOT}/4DyuchiGXGFunc")
-foreach(variant asm c)
-  add_executable(GXGFuncCompare_${variant} EXCLUDE_FROM_ALL
-    GXGFuncCompare.cpp
+luna_asm_compare(GXGFuncCompare
+  SOURCES
     "${GXGFUNC}/create_index.cpp"
     "${GXGFUNC}/look_aside_list.cpp"
     "${GXGFUNC}/performance.cpp"
     "${GXGFUNC}/global.cpp"
-  )
-  target_include_directories(GXGFuncCompare_${variant} PRIVATE "${GXGFUNC}")
-  luna_legacy_target(GXGFuncCompare_${variant})
-  target_link_libraries(GXGFuncCompare_${variant} PRIVATE user32 gdi32)
-endforeach()
-target_compile_definitions(GXGFuncCompare_c PRIVATE LUNA_NO_INLINE_ASM)
+  INCLUDES "${GXGFUNC}"
+  LIBS user32 gdi32
+)
+
+set(NET "${LUNA_ROOT}/4DyuchiNET_Latest")
+luna_asm_compare(NetCompare
+  SOURCES
+    "${NET}/que.cpp"
+    "${NET}/read_memory_handle.cpp"
+    "${NET}/write_memory_handle.cpp"
+    "${NET}/memory_object.cpp"
+    "${NET}/create_index.cpp"
+  INCLUDES "${NET}"
+  DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
+  LIBS ws2_32
+)

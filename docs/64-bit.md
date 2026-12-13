@@ -15,7 +15,8 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 |---|---|---|
 | `[Lib]YHLibrary` | Yes | `CIndexGenerator` is now source (see below); `CFileIO` keeps its handle in a `UINT_PTR`. |
 | `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | What the servers use | See "Inline assembly". |
-| `4DyuchiNET_Latest`, `[Lib]DBThread` | Not yet | Next. |
+| `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
+| `[Lib]DBThread` | Not yet | Next. |
 | The servers | Not yet | After their libraries. |
 | The client and the engine | No | Later, if at all. |
 
@@ -29,7 +30,10 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` does this for `4DyuchiGXGFunc`. CI builds its test both ways (`GXGFuncCompare_asm` and `GXGFuncCompare_c`), runs them, and fails if their output differs.
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`). Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+- `_asm`: 32-bit, with the assembly;
+- `_c`: 32-bit, with the C versions;
+- `_c` in the 64-bit build.
 
 In `4DyuchiGXGFunc`:
 - **Ported to C:**
@@ -45,6 +49,22 @@ In `4DyuchiGXGFunc`:
   The first group is assembly. Only the client and its tools use it, and some of it keeps pointers in `DWORD`s. The last two pass pointers as `DWORD` handles, and nothing calls them. A 64-bit program that calls any of these fails to link, rather than running wrong.
 
 `__asm int 3` and `__asm nop` are now `__debugbreak()` and `__nop()`: the same instructions on x86, and available on x64.
+
+In `4DyuchiNET_Latest`, every block is ported to C:
+- the message queue (`PushMsg`, `GetMsgContainer`) and the thread that switches its two halves (`SwitchQueThread`);
+- the receive buffer (`CReadMemoryHandle::OnRead`) and the send buffer (`CWriteMemoryHandle::Push`, `OnWrite`, `InitializeMemoryObjectChain`);
+- `COverlappedSend::SendBuffer` and the index creator (`IC*`).
+
+The C versions keep the assembly's behaviour where it differs from the comments or the old C++ versions. For example, `PushMsg` refuses a message that would exactly fill the queue, and `OnWrite(0)` on an empty buffer moves its first block to the end. `SendBuffer` and `SwitchQueThread` need sockets and threads, so `NetCompare` doesn't run them; the game test does.
+
+## 4DyuchiNET
+
+Other changes for 64-bit:
+- **Completion key:** a completion port's key is pointer-sized. The network only stores a DWORD connection handle in it, so `GetQueuedHeader` (`cpio.cpp`) reads it into one.
+- **Thread handles:** `_beginthreadex` results were compared with `0xffffffff` through a `DWORD` cast; they're now compared with `INVALID_HANDLE_VALUE`, the same test without the cast.
+- **Exception dump:** `exception.cpp` writes the 64-bit registers in 64-bit builds.
+
+The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server needs the 64-bit DLL registered with the 64-bit `regsvr32`.
 
 ## CIndexGenerator
 

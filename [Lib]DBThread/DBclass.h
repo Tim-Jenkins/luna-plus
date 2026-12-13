@@ -80,7 +80,7 @@ public:
 	LPVOID	 		ExcuteThreadFN(LPDBMESSAGE pBuffer);
 	BOOL			ExcuteThreadFNbool(LPDBMESSAGE pBuffer);
 
-	void				SetOnResultFunc(void (*pFunc)(DWORD ret,  LPDBMESSAGE pMessage)) {m_pReadDBResult = pFunc;}
+	void				SetOnResultFunc(void (*pFunc)(DWORD_PTR ret,  LPDBMESSAGE pMessage)) {m_pReadDBResult = pFunc;}
 	void				SetOnWriteMessageFunc(void (*pFunc)(char* msg)) { m_pWriteMessage = pFunc;} 
 	LPDBCON		 		GetAdMinCon(){return m_pDBAdmin;}
 	LPDBCON		 		GetClientCon(){return m_pDBClient;}
@@ -90,14 +90,14 @@ public:
 	HANDLE		 		GetDBKillEvent(){return m_hKillDBEvent;}
 	CDBProcess*	 		GetDBProcessAdd(){return m_pDBProcess1;}
 	CDBProcess*	 		GetDBProcessPop(){return m_pDBProcess2;}
-	void		 		DispatchDBMessage(DWORD pRet,LPDBMESSAGE pBuffer);
+	void		 		DispatchDBMessage(DWORD_PTR pRet,LPDBMESSAGE pBuffer);
 	void		 		ProcessingDBMessage();
 	void		 		SwitchList(){CDBProcess* pTemp = m_pDBProcess1;m_pDBProcess1 = m_pDBProcess2;m_pDBProcess2 = pTemp;};
 	void		 		SwitchList2(){CDBMessage* pTemp = m_pDBResultMessage1;m_pDBResultMessage1 = m_pDBResultMessage2;m_pDBResultMessage2 = pTemp;};
 	CDBMessage*	 		GetDBMessageAdd(){return m_pDBResultMessage1;}
 	CDBMessage*	 		GetDBMessagePop(){return m_pDBResultMessage2;}
 	BOOL		 		LoadDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pData);
-	BOOL		 		SaveDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pPara, long nBuffersize, LPVOID pSettingData);
+	BOOL		 		SaveDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pPara, SQLLEN nBuffersize, LPVOID pSettingData);
 	HANDLE				GetKillReturnEvent(){return m_hKillReturnEvent;}
 	void				SetUsingDll(DWORD val){m_bUsingDLL = val;}
 	BOOL				GetUsingDll(){return m_bUsingDLL;}
@@ -160,7 +160,7 @@ private:
 	DWORD				m_dwNumofResult;			// Äõ¸® °á°úÀÇ ÃÖ´ë °¹¼ö  (select¹®)
 	DWORD				m_dwSizeofStack;			// Äõ¸®½Ã ÀÔ·ÂÇÑ ÀÎÀÚ¸¦ À§ÇÑ ¸Þ¸ð¸® Å©±â 
 
-    void				(*m_pReadDBResult)(DWORD ret,  LPDBMESSAGE pMessage);
+    void				(*m_pReadDBResult)(DWORD_PTR ret,  LPDBMESSAGE pMessage);
 };
 
 class CODB : public IDBThread

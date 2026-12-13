@@ -113,7 +113,7 @@ class CDataBase
 	DBTH* m_pLogDB;
 	/////////////////////////
 
-	friend void ReadDBResultMessage(int ThreadNum,DWORD ret, LPDBMESSAGE pMessage);
+	friend void ReadDBResultMessage(int ThreadNum,DWORD_PTR ret, LPDBMESSAGE pMessage);
 	// 081118 LUJ, 쿼리 처리가 불가능한 경우 항상 큐에 넣도록 수정
 	BOOL AddQueryQueue(DBQUERY* pQuery, DWORD index = 0);
 

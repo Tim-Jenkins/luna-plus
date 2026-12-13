@@ -16,19 +16,19 @@
 
 BOOL g_bWriteQuery = FALSE;
 
-void ReadDBResultMessage1(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(0,ret,pMessage);	}
-void ReadDBResultMessage2(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(1,ret,pMessage);	}
-void ReadDBResultMessage3(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(2,ret,pMessage);	}
-void ReadDBResultMessage4(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(3,ret,pMessage);	}
-void ReadDBResultMessage5(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(4,ret,pMessage);	}
-void ReadDBResultMessage6(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(5,ret,pMessage);	}
-void ReadDBResultMessage7(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(6,ret,pMessage);	}
-void ReadDBResultMessage8(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(7,ret,pMessage);	}
-void ReadDBResultMessage9(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(8,ret,pMessage);	}
-void ReadDBResultMessage10(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(9,ret,pMessage);	}
+void ReadDBResultMessage1(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(0,ret,pMessage);	}
+void ReadDBResultMessage2(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(1,ret,pMessage);	}
+void ReadDBResultMessage3(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(2,ret,pMessage);	}
+void ReadDBResultMessage4(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(3,ret,pMessage);	}
+void ReadDBResultMessage5(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(4,ret,pMessage);	}
+void ReadDBResultMessage6(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(5,ret,pMessage);	}
+void ReadDBResultMessage7(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(6,ret,pMessage);	}
+void ReadDBResultMessage8(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(7,ret,pMessage);	}
+void ReadDBResultMessage9(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(8,ret,pMessage);	}
+void ReadDBResultMessage10(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(9,ret,pMessage);	}
 
-void ReadLoginDBResultMessage(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(100,ret,pMessage);	}
-void ReadLogDBResultMessage(DWORD ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(200,ret,pMessage);	}
+void ReadLoginDBResultMessage(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(100,ret,pMessage);	}
+void ReadLogDBResultMessage(DWORD_PTR ret, LPDBMESSAGE pMessage){	ReadDBResultMessage(200,ret,pMessage);	}
 
 void castingdelete(LPVOID pTarget1, LPVOID pTarget2, int nNum);
 void WriteMessage(char* pmsg);
@@ -732,7 +732,7 @@ void CDataBase::ProcessingQueue()
 	}
 }
 
-void ReadDBResultMessage(int ThreadNum,DWORD ret, LPDBMESSAGE pMessage)
+void ReadDBResultMessage(int ThreadNum,DWORD_PTR ret, LPDBMESSAGE pMessage)
 {
 	switch(pMessage->bFNNo)
 	{

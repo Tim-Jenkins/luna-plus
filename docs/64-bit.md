@@ -16,7 +16,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `[Lib]YHLibrary` | Yes | `CIndexGenerator` is now source (see below); `CFileIO` keeps its handle in a `UINT_PTR`. |
 | `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | What the servers use | See "Inline assembly". |
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
-| `[Lib]DBThread` | Not yet | Next. |
+| `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
 | The servers | Not yet | After their libraries. |
 | The client and the engine | No | Later, if at all. |
 
@@ -65,6 +65,14 @@ Other changes for 64-bit:
 - **Exception dump:** `exception.cpp` writes the 64-bit registers in 64-bit builds.
 
 The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server needs the 64-bit DLL registered with the 64-bit `regsvr32`.
+
+## DBThread
+
+`DBThread.dll` runs the servers' database queries through ODBC. Its structs are compiled into the servers too, from their own copy of the header (`[CC]ServerModule/DB.h`), so both copies changed:
+- **Query results:** the DLL hands each result back as a pointer in `DBRESULTMESSAGE::Ret` and the `ReadDBResult` callback's `ret`. Both were `DWORD`, which would cut a 64-bit pointer in half; they're now `DWORD_PTR`.
+- **ODBC lengths:** ODBC writes column lengths as `SQLLEN`, which is 8 bytes in 64-bit builds. The query structs and locals declared them as 4-byte `SDWORD` or `long`, so ODBC would have written past them; they're now `SQLLEN`.
+
+In 32-bit builds `DWORD_PTR` and `SQLLEN` are the same types as before, so nothing changes there. A 64-bit server also needs 64-bit ODBC data sources: the 32-bit and 64-bit ODBC administrators keep separate lists.
 
 ## CIndexGenerator
 

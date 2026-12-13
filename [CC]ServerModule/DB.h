@@ -60,7 +60,7 @@ struct DESC_DBTHREAD
 	BYTE		bUsingDLL;
 	BYTE		bUsingEventObject;
 	HWND		hWndToPostMessage;
-    void		(*ReadDBResult)(DWORD ret,  LPDBMESSAGE pMessage);
+    void		(*ReadDBResult)(DWORD_PTR ret,  LPDBMESSAGE pMessage);	// ret: a query result pointer, or a BOOL
 	void		(*WriteMessage)(char* pmsg);
 	
 	DWORD		dwMessageMaxSize;		// DBMESSAGE ±¸Á¶Ã¼ÀÇ ÃÖ´ë Å©±â
@@ -88,7 +88,7 @@ struct DESC_DBTHREAD
 
 typedef struct {
 	LPDBMESSAGE	lpDBMessage;
-	DWORD		Ret;
+	DWORD_PTR	Ret;
 } DBRESULTMESSAGE, *LPDBRESULTMESSAGE;
 
 
@@ -195,21 +195,21 @@ typedef struct
 typedef struct
 {
 	UCHAR   Data[MAX_COL_NUM][MAX_COL_LENGTH];  // Results Data Array
-	SDWORD  Length[MAX_COL_NUM];			// Results Data Length Array
+	SQLLEN  Length[MAX_COL_NUM];			// Results Data Length Array
 	int		nNum;							// Ä®·³ÀÇ °¹¼ö 
 } QUERYST, *LPQUERY;
 // ÀÚÀ¯ Äõ¸®¹® ½ÇÇà½Ã¿¡ ¸®ÅÏµÇ´Â Æ÷ÀÎÅÍ ±¸Á¶Ã¼ 
 typedef struct
 {
 	UCHAR   Data[MAX_LARGECOL_NUM][MAX_LARGECOL_LENGTH];  // Results Data Array
-	SDWORD  Length[MAX_LARGECOL_NUM];			// Results Data Length Array
+	SQLLEN  Length[MAX_LARGECOL_NUM];			// Results Data Length Array
 	int		nNum;							// Ä®·³ÀÇ °¹¼ö 
 } LARGEQUERYST, *LPLARGEQUERY;
 // ÀÚÀ¯ Äõ¸®¹® ½ÇÇà½Ã¿¡ ¸®ÅÏµÇ´Â Æ÷ÀÎÅÍ ±¸Á¶Ã¼ 
 typedef struct
 {
 	UCHAR   Data[MAX_MIDDLECOL_NUM][MAX_MIDDLECOL_LENGTH];  // Results Data Array
-	SDWORD  Length[MAX_MIDDLECOL_NUM];			// Results Data Length Array
+	SQLLEN  Length[MAX_MIDDLECOL_NUM];			// Results Data Length Array
 	int		nNum;							// Ä®·³ÀÇ °¹¼ö 
 } MIDDLEQUERYST, *LPMIDDLEQUERY;
 // ¸Þ¸ð¸® µ¿ÀûÇÒ´çÀ» À§ÇÑ Äõ¸® ±¸Á¶Ã¼
@@ -227,7 +227,7 @@ typedef struct
 
 typedef struct
 {
-	SDWORD	 pLeng;
+	SQLLEN	 pLeng;
 } DBSDWORD, *LPDBSDWORD;
 
 typedef struct
@@ -242,7 +242,7 @@ typedef struct
 {
 	UCHAR		Data[MAX_COL_NUM][MAX_COL_LENGTH];  // Results Data Array
 	SDWORD		Length[MAX_COL_NUM];				// Results Data Length Array
-	SDWORD		LengthRead[MAX_COL_NUM];			// Results Data Length Array
+	SQLLEN		LengthRead[MAX_COL_NUM];			// Results Data Length Array
 } ROWWISEBIND, *LPROWWISEBIND;
 
 

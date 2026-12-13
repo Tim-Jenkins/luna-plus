@@ -97,13 +97,13 @@ BOOL __stdcall	CODB::CreateDBThread(DESC_DBTHREAD* pDesc)
 
 BOOL	__stdcall	CODB::InitDBConnection()
 {
-	return (BOOL) m_pDb->InitDBConnection();
+	return m_pDb->InitDBConnection() != NULL;
 }
 
 
 BOOL	__stdcall	CODB::InitDBConnection(LPSTR szID, LPSTR szPassword, LPSTR Dbname, LPSTR szIDC, LPSTR szPasswordC, LPSTR DbnameC) 
 {
-	return (BOOL) m_pDb->InitDBConnection(szID, szPassword,Dbname, szIDC, szPasswordC, DbnameC);
+	return m_pDb->InitDBConnection(szID, szPassword,Dbname, szIDC, szPasswordC, DbnameC) != NULL;
 }
 
 void	__stdcall	CODB::SendMessageDB(LPDBMESSAGE pPara) 

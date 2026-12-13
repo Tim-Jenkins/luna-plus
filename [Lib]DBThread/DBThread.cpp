@@ -108,7 +108,7 @@ void CDB::SendMessageDB(LPDBMESSAGE pPara)
 	SetEvent(m_hDBEvent);
 }
 ////////////////////////////////////////////////////////////
-void CDB::DispatchDBMessage(DWORD pRet,LPDBMESSAGE pBuffer)
+void CDB::DispatchDBMessage(DWORD_PTR pRet,LPDBMESSAGE pBuffer)
 {
 	if (m_UsingEventObject)
 	{
@@ -212,7 +212,7 @@ void DBThread(LPVOID pPara)
 				{
 					LPVOID pRet;
 					pRet = pDB->ExcuteThreadFN(lpSend);
-					pDB->DispatchDBMessage((DWORD)pRet,lpSend);
+					pDB->DispatchDBMessage((DWORD_PTR)pRet,lpSend);
 				}
 				else 
 				{

@@ -857,7 +857,7 @@ BOOL	CDB::ExcuteIUD(LPDBCON pCon, LPSTR szQuery)
 BOOL	CDB::Login(LPDBCON pCon, LPSTR szTableName, LPSTR pColID, LPSTR pColPW, LPSTR pID, LPSTR pPW, LPSTR pRetCol, LPVOID pRetValue, int iLength, SQLSMALLINT sqlType)
 {
 	RETCODE		retCode;
-	SDWORD		cbValue;
+	SQLLEN		cbValue;
 	
 	if (pCon == NULL) return 0;
 	if (pPW == NULL || pID == NULL) return 0;
@@ -915,7 +915,7 @@ BOOL	CDB::Login(LPDBCON pCon, LPSTR szTableName, LPSTR pColID, LPSTR pColPW, LPS
 BOOL	CDB::SimpleLogin(LPDBCON pCon,LPSTR pID, LPSTR pPW, LPVOID pRetValue)
 {
 	RETCODE		retCode;
-	SDWORD		cbValue;
+	SQLLEN		cbValue;
 	
 	if (pCon == NULL) return 0;
 	if (pPW == NULL || pID == NULL) return 0;
@@ -1349,8 +1349,8 @@ BOOL	CDB::BindQuery(LPDBCON pCon,LPSTR szBuffer, LPBIND lpBind, int Rowset, int 
 			DisplaySQLError(pCon);
 	}
 
-	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER) StSize, 0);
-	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROW_ARRAY_SIZE,(SQLPOINTER) Rowset, 0);
+	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(SQLULEN) StSize, 0);
+	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROW_ARRAY_SIZE,(SQLPOINTER)(SQLULEN) Rowset, 0);
 	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROW_STATUS_PTR, RowStatusArray, 0);
 	SQLSetStmtAttr(pCon->hStmt, SQL_ATTR_ROWS_FETCHED_PTR, &NumRowsFetched, 0);
 
@@ -1589,8 +1589,8 @@ BOOL	CDB::GenerateResultSet(LPDBCON pCon, LPSTR szBuffer, LPBIND lpBind, int StS
 	SQLSetCursorName(pCon->hScrollStmt, (SQLCHAR*) &(pCon->szCursorName[0]), SQL_NTS);
 
 	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_CURSOR_TYPE, (SQLPOINTER) SQL_CURSOR_KEYSET_DRIVEN, 0);
-	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER) StSize, 0);
-	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROW_ARRAY_SIZE,(SQLPOINTER) Rowset, 0);
+	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROW_BIND_TYPE, (SQLPOINTER)(SQLULEN) StSize, 0);
+	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROW_ARRAY_SIZE,(SQLPOINTER)(SQLULEN) Rowset, 0);
 	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROW_STATUS_PTR, RowStatusArray, 0);
 	SQLSetStmtAttr(pCon->hScrollStmt, SQL_ATTR_ROWS_FETCHED_PTR, &m_NumRowsFetched, 0);
 
@@ -1702,7 +1702,7 @@ BOOL	CDB::DeleteRecordInCursor(LPDBCON pCon)
 // 바이너리로 저장하기 
 // 인자는 커넥션 포인터, 쿼리문, 저장할 데이터의 사이즈, 저장에 필요한 파라메터를 담은 포인터,그 포인터 내용의 길이, 실제 저장할 값을 담은 포인터
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-BOOL CDB::SaveDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pPara, long nBuffersize, LPVOID pSettingData)
+BOOL CDB::SaveDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pPara, SQLLEN nBuffersize, LPVOID pSettingData)
 {
 	if (pCon == NULL)
 		return FALSE;
@@ -1790,7 +1790,7 @@ BOOL CDB::LoadDataByPtr( LPDBCON pCon, char* szQuery, int nSize, LPVOID pData)
 		}
 	}
 
-	long	IndPtr;
+	SQLLEN	IndPtr;
 
 	retCode = SQLExecDirect(pCon->hStmt, (UCHAR *)szQuery, SQL_NTS);
 

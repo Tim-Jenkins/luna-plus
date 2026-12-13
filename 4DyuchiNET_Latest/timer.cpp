@@ -34,7 +34,7 @@ CRITICAL_SECTION	g_csTimer;
 UINT WINAPI TimerThread(LPVOID lpVoid)
 {
 	
-	DWORD	dwTimerIndex = (DWORD)lpVoid;
+	DWORD	dwTimerIndex = (DWORD)(DWORD_PTR)lpVoid;
 	
 	
 	HANDLE*	hEventArray = TimerHandle[dwTimerIndex].hAwakeEvent;
@@ -122,9 +122,9 @@ DWORD AddTimer(DWORD dwPerioedTime,HANDLE hEvent,DWORD dwTimerIndex)
 	TimerHandle[dwTimerIndex].hEvent = hEvent;
 	TimerHandle[dwTimerIndex].hCompleteAction = CreateEvent(NULL,FALSE,FALSE,NULL);
 	TimerHandle[dwTimerIndex].hCompletetCreate = CreateEvent(NULL,FALSE,FALSE,NULL);
-	TimerHandle[dwTimerIndex].hTimerThread = (HANDLE)_beginthreadex(NULL,NULL,TimerThread,(LPVOID)dwTimerIndex,NULL,&ThreadID);
+	TimerHandle[dwTimerIndex].hTimerThread = (HANDLE)_beginthreadex(NULL,NULL,TimerThread,(LPVOID)(DWORD_PTR)dwTimerIndex,NULL,&ThreadID);
 
-	if (0xffffffff == (DWORD)TimerHandle[dwTimerIndex].hTimerThread)
+	if (INVALID_HANDLE_VALUE == TimerHandle[dwTimerIndex].hTimerThread)
 	{
 		MessageBox(NULL,"Timer Index already used","Error",MB_OK);
 		goto lb_exit;

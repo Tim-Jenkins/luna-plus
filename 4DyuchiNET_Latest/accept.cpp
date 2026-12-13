@@ -17,7 +17,7 @@ BOOL StartAcceptThread( CNetwork* pNetwork )
 
 	HANDLE hAcceptHandle = (HANDLE)_beginthreadex(NULL,NULL,AcceptThread,(LPVOID)pNetwork,NULL,&ThreadID);
 
-	if (0xffffffff == (DWORD)hAcceptHandle)
+	if (INVALID_HANDLE_VALUE == hAcceptHandle)
 	{
 		MessageBox(GetActiveWindow(),"Fail to Create Accept Thread","Error",MB_OK);
 		pNetwork->SetAcceptTHreadHandle( NULL );

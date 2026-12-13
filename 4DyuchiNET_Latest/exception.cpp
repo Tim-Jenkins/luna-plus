@@ -9,31 +9,44 @@ BOOL DumpException(LPEXCEPTION_POINTERS lpExcep,char* szOutMsg)
 	SYSTEMTIME time;
 	FILE*		fp = NULL;
 
-	DWORD		dwExceptionAddress = (DWORD)lpExcep->ExceptionRecord->ExceptionAddress;
+	DWORD_PTR	dwExceptionAddress = (DWORD_PTR)lpExcep->ExceptionRecord->ExceptionAddress;
 	DWORD		dwExceptionCode = lpExcep->ExceptionRecord->ExceptionCode;
 	DWORD		dwExceptionFlags = lpExcep->ExceptionRecord->ExceptionFlags;
 	DWORD		dwNumberParameters = lpExcep->ExceptionRecord->NumberParameters;
-	DWORD		dwDr0 = lpExcep->ContextRecord->Dr0;
-	DWORD		dwDr1 = lpExcep->ContextRecord->Dr1;
-	DWORD		dwDr2 = lpExcep->ContextRecord->Dr2;
-	DWORD		dwDr3 = lpExcep->ContextRecord->Dr3;
-	DWORD		dwDr6 = lpExcep->ContextRecord->Dr6;
-	DWORD		dwDr7 = lpExcep->ContextRecord->Dr7;
+	DWORD_PTR	dwDr0 = (DWORD_PTR)lpExcep->ContextRecord->Dr0;
+	DWORD_PTR	dwDr1 = (DWORD_PTR)lpExcep->ContextRecord->Dr1;
+	DWORD_PTR	dwDr2 = (DWORD_PTR)lpExcep->ContextRecord->Dr2;
+	DWORD_PTR	dwDr3 = (DWORD_PTR)lpExcep->ContextRecord->Dr3;
+	DWORD_PTR	dwDr6 = (DWORD_PTR)lpExcep->ContextRecord->Dr6;
+	DWORD_PTR	dwDr7 = (DWORD_PTR)lpExcep->ContextRecord->Dr7;
 	DWORD		dwSegGs = lpExcep->ContextRecord->SegGs;
 	DWORD		dwSegFs = lpExcep->ContextRecord->SegFs;
 	DWORD		dwSegEs = lpExcep->ContextRecord->SegEs;
 	DWORD		dwEFlags = lpExcep->ContextRecord->EFlags;
 
-	DWORD		dwEsi = lpExcep->ContextRecord->Esi;
-	DWORD		dwEdi = lpExcep->ContextRecord->Edi;
-	DWORD		dwEbp = lpExcep->ContextRecord->Ebp;
-	DWORD		dwEsp = lpExcep->ContextRecord->Esp;
-	DWORD		dwEip = lpExcep->ContextRecord->Eip;
+#ifdef _WIN64
+	DWORD_PTR	dwEsi = lpExcep->ContextRecord->Rsi;
+	DWORD_PTR	dwEdi = lpExcep->ContextRecord->Rdi;
+	DWORD_PTR	dwEbp = lpExcep->ContextRecord->Rbp;
+	DWORD_PTR	dwEsp = lpExcep->ContextRecord->Rsp;
+	DWORD_PTR	dwEip = lpExcep->ContextRecord->Rip;
 
-	DWORD		dwEax = lpExcep->ContextRecord->Eax;
-	DWORD		dwEbx = lpExcep->ContextRecord->Ebx;
-	DWORD		dwEcx = lpExcep->ContextRecord->Ecx;
-	DWORD		dwEdx = lpExcep->ContextRecord->Edx;
+	DWORD_PTR	dwEax = lpExcep->ContextRecord->Rax;
+	DWORD_PTR	dwEbx = lpExcep->ContextRecord->Rbx;
+	DWORD_PTR	dwEcx = lpExcep->ContextRecord->Rcx;
+	DWORD_PTR	dwEdx = lpExcep->ContextRecord->Rdx;
+#else
+	DWORD_PTR	dwEsi = lpExcep->ContextRecord->Esi;
+	DWORD_PTR	dwEdi = lpExcep->ContextRecord->Edi;
+	DWORD_PTR	dwEbp = lpExcep->ContextRecord->Ebp;
+	DWORD_PTR	dwEsp = lpExcep->ContextRecord->Esp;
+	DWORD_PTR	dwEip = lpExcep->ContextRecord->Eip;
+
+	DWORD_PTR	dwEax = lpExcep->ContextRecord->Eax;
+	DWORD_PTR	dwEbx = lpExcep->ContextRecord->Ebx;
+	DWORD_PTR	dwEcx = lpExcep->ContextRecord->Ecx;
+	DWORD_PTR	dwEdx = lpExcep->ContextRecord->Edx;
+#endif
 	
 
 	GetLocalTime(&time);
@@ -43,33 +56,33 @@ BOOL DumpException(LPEXCEPTION_POINTERS lpExcep,char* szOutMsg)
 		time.wYear,time.wMonth,time.wDay,time.wHour,time.wMinute,time.wSecond);
 	
 	fprintf(fp,"%s\n",szOutMsg);
-	fprintf(fp,"Crashed address %xh \n",dwExceptionAddress);
+	fprintf(fp,"Crashed address %Ixh \n",dwExceptionAddress);
 	fprintf(fp,"Exception Code %u \n",dwExceptionCode);
 	fprintf(fp,"Exception Flag %xh \n",dwExceptionFlags);
 	fprintf(fp,"NumberParameters %d \n",dwNumberParameters);
-	fprintf(fp,"Dr0 %xh \n",dwDr0);
-	fprintf(fp,"Dr1 %xh \n",dwDr1);
-	fprintf(fp,"Dr2 %xh \n",dwDr2);
-	fprintf(fp,"Dr3 %xh \n",dwDr3);
-	fprintf(fp,"Dr6 %xh \n",dwDr6);
-	fprintf(fp,"Dr7 %xh \n",dwDr7);
+	fprintf(fp,"Dr0 %Ixh \n",dwDr0);
+	fprintf(fp,"Dr1 %Ixh \n",dwDr1);
+	fprintf(fp,"Dr2 %Ixh \n",dwDr2);
+	fprintf(fp,"Dr3 %Ixh \n",dwDr3);
+	fprintf(fp,"Dr6 %Ixh \n",dwDr6);
+	fprintf(fp,"Dr7 %Ixh \n",dwDr7);
 	
 	fprintf(fp,"SegGs %xh \n",dwSegGs);
 	fprintf(fp,"SegFs %xh \n",dwSegFs);
 	fprintf(fp,"SegEs %xh \n",dwSegEs);
 	fprintf(fp,"EFlags %xh \n",dwEFlags);
 	
-	fprintf(fp,"Esi %xh \n",dwEsi);
-	fprintf(fp,"Edi %xh \n",dwEdi);
-	fprintf(fp,"Ebp %xh \n",dwEbp);
-	fprintf(fp,"Esp %xh \n",dwEsp);
-	fprintf(fp,"Eip %xh \n",dwEip);
+	fprintf(fp,"Esi %Ixh \n",dwEsi);
+	fprintf(fp,"Edi %Ixh \n",dwEdi);
+	fprintf(fp,"Ebp %Ixh \n",dwEbp);
+	fprintf(fp,"Esp %Ixh \n",dwEsp);
+	fprintf(fp,"Eip %Ixh \n",dwEip);
 	
 
-	fprintf(fp,"Eax %xh \n",dwEax);
-	fprintf(fp,"Ebx %xh \n",dwEbx);
-	fprintf(fp,"Ecx %xh \n",dwEcx);
-	fprintf(fp,"Edx %xh \n",dwEdx);
+	fprintf(fp,"Eax %Ixh \n",dwEax);
+	fprintf(fp,"Ebx %Ixh \n",dwEbx);
+	fprintf(fp,"Ecx %Ixh \n",dwEcx);
+	fprintf(fp,"Edx %Ixh \n",dwEdx);
 
 	fprintf(fp,"\n\n");
 

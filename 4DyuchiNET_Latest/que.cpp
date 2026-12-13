@@ -3,6 +3,7 @@
 #include "../4DyuchiNET_Common/stdafx.h"
 #include "que.h"
 #include "define.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 CRITICAL_SECTION g_csWrite;
 
@@ -35,6 +36,7 @@ MSG_CONTAINER* GetMsgContainer(CMsgQue* pMsgQue)
 //	DWORD					m_dwMaxBufferSize;		// 최대 버퍼 사이즈
 
 	MSG_CONTAINER*	pContainer;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		mov			ebx,dword ptr[pMsgQue]
@@ -50,6 +52,10 @@ MSG_CONTAINER* GetMsgContainer(CMsgQue* pMsgQue)
 
 		mov			dword ptr[pContainer],eax
 	}
+#else
+	pContainer = (MSG_CONTAINER*)(pMsgQue->m_pBuffer + pMsgQue->m_dwOffset);
+	pMsgQue->m_dwOffset += pContainer->m_dwMsgLength + SIZE_MSG_CONTAINER;
+#endif
 	return pContainer;
 
 //	*ppmc = (MSG_CONTAINER*)(m_pBuffer+m_dwOffset);
@@ -87,6 +93,7 @@ BOOL PushMsg(CMsgQue* pMsgQue,DWORD dwHeader,WSABUF* pBuf,DWORD dwBufNum,DWORD d
 	BOOL	bResult;
 	CRITICAL_SECTION* pcs;
 
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		xor			ecx,ecx
@@ -217,6 +224,45 @@ lb_return_true:
 		inc			dword ptr[bResult]
 
 	}
+#else
+	bResult = FALSE;
+	dwSize = SIZE_MSG_CONTAINER*dwBufNum + dwTotalMsgSize;
+	pcs = &g_csWrite;
+	EnterCriticalSection(pcs);
+
+	// Signed, as in the assembly: the message must end before the end of the buffer.
+	if ((int)(pMsgQue->m_dwBufferPosition + dwSize) >= (int)pMsgQue->m_dwMaxBufferSize)
+	{
+		LeaveCriticalSection(pcs);
+		goto lb_return;
+	}
+	pEntry = pMsgQue->m_pBuffer + pMsgQue->m_dwBufferPosition;
+	pMsgQue->m_dwBufferPosition += dwSize;
+	pMsgQue->m_dwMsgNum += dwBufNum;
+	*pdwMsgNum = pMsgQue->m_dwMsgNum;
+	LeaveCriticalSection(pcs);
+
+	pDest = pEntry;
+	do
+	{
+		MSG_CONTAINER*	pContainer = (MSG_CONTAINER*)pDest;
+		pContainer->m_dwReserved = dwFlag;
+		pContainer->m_dwHeader.m_dwHeader = dwHeader;
+		pContainer->m_dwSize = SIZE_MSG_CONTAINER;
+		pContainer->m_dwMsgLength = 0;
+
+		if (!pBuf)		// a disconnect event: one empty container
+			break;
+
+		pContainer->m_dwMsgLength = pBuf->len;
+		memcpy(pContainer->m_pMsg, pBuf->buf, pBuf->len);
+		pDest += SIZE_MSG_CONTAINER + pBuf->len;
+		pBuf++;
+	}
+	while (--dwBufNum);
+
+	bResult = TRUE;
+#endif
 lb_return:
 	return bResult;
 

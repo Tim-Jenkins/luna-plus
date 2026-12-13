@@ -16,6 +16,16 @@
 #include "log.h"
 #include <process.h>
 
+// GetQueuedCompletionStatus, for a completion key that holds a HEADER. The key is pointer-sized;
+// the network only ever puts a DWORD in it. As before, a call that dequeues nothing leaves the header.
+static BOOL GetQueuedHeader(HANDLE hPort,LPDWORD pdwBytes,HEADER* pHeader,LPOVERLAPPED* ppOverlapped,DWORD dwMilliseconds)
+{
+	ULONG_PTR	key = pHeader->m_dwHeader;
+	BOOL		bResult = GetQueuedCompletionStatus(hPort,pdwBytes,&key,ppOverlapped,dwMilliseconds);
+	pHeader->m_dwHeader = (DWORD)key;
+	return bResult;
+}
+
 HANDLE g_hCompletionPort = NULL;	// 컴플리션 포트의 핸들
 
 DWORD dwWorkThreadNum = 0;			// recv,send처리를 담당할 복수의 스레드 갯수.worker스레드라 부른다.
@@ -88,12 +98,12 @@ BOOL InitCompletionIO(DWORD size,HANDLE hMsgHandle)
 		memset(g_pWsaBuf[i],0,sizeof(WSABUF)*MAX_DETECTABLE_MSG_NUM);
 
 		if (g_pLogManager)
-			g_hWorkerThread[i] = (HANDLE)_beginthreadex(NULL,NULL,ServerWorkerThreadLog,(LPVOID)i,NULL,&ThreadID);
+			g_hWorkerThread[i] = (HANDLE)_beginthreadex(NULL,NULL,ServerWorkerThreadLog,(LPVOID)(DWORD_PTR)i,NULL,&ThreadID);
 		else 
-			g_hWorkerThread[i] = (HANDLE)_beginthreadex(NULL,NULL,ServerWorkerThread,(LPVOID)i,NULL,&ThreadID);
+			g_hWorkerThread[i] = (HANDLE)_beginthreadex(NULL,NULL,ServerWorkerThread,(LPVOID)(DWORD_PTR)i,NULL,&ThreadID);
 
 
-		if (0xffffffff == (DWORD)g_hWorkerThread[i])
+		if (INVALID_HANDLE_VALUE == g_hWorkerThread[i])
 		{
 			MessageBox(NULL,"Fail to Create WorkerThread","Error",MB_OK);
 			return FALSE;
@@ -117,7 +127,7 @@ UINT WINAPI ServerWorkerThread(LPVOID lpVoid)
 	// 여기 선언된 변수들은 이 스레드의 스택에 선언된 변수들이므로 thread safe하다.
 	DWORD			dwTotalMsgNum = 0;
 	DWORD			dwTotalMsgBytes = 0;
-	DWORD			dwWorkIndex = (DWORD)lpVoid;	// 이 스레드 고유의 인덱스.인자로 넘겨준다.
+	DWORD			dwWorkIndex = (DWORD)(DWORD_PTR)lpVoid;	// 이 스레드 고유의 인덱스.인자로 넘겨준다.
 	WSABUF*			pBuf = g_pWsaBuf[dwWorkIndex];
 	BOOL			bResult = FALSE;
 	DWORD			BytesTransferred = 0;			// 전송된 바이트 사이즈를 담을 변수
@@ -133,7 +143,7 @@ UINT WINAPI ServerWorkerThread(LPVOID lpVoid)
   	{
 
 		
-		if (!GetQueuedCompletionStatus(g_hCompletionPort, &BytesTransferred,(LPDWORD)&dwHeader, (LPOVERLAPPED *)&pIO, INFINITE))
+		if (!GetQueuedHeader(g_hCompletionPort, &BytesTransferred,&dwHeader, (LPOVERLAPPED *)&pIO, INFINITE))
 		{
 			if (GetLastError() != ERROR_NETNAME_DELETED)
 				goto seg_lp;
@@ -246,7 +256,7 @@ UINT WINAPI ServerWorkerThreadLog(LPVOID lpVoid)
 	// 여기 선언된 변수들은 이 스레드의 스택에 선언된 변수들이므로 thread safe하다.
 	DWORD			dwTotalMsgNum = 0;
 	DWORD			dwTotalMsgBytes = 0;
-	DWORD			dwWorkIndex = (DWORD)lpVoid;	// 이 스레드 고유의 인덱스.인자로 넘겨준다.
+	DWORD			dwWorkIndex = (DWORD)(DWORD_PTR)lpVoid;	// 이 스레드 고유의 인덱스.인자로 넘겨준다.
 	WSABUF*			pBuf = g_pWsaBuf[dwWorkIndex];
 	BOOL			bResult = FALSE;
 	DWORD			BytesTransferred = 0;			// 전송된 바이트 사이즈를 담을 변수
@@ -263,7 +273,7 @@ UINT WINAPI ServerWorkerThreadLog(LPVOID lpVoid)
   	{
 
 		
-		if (!GetQueuedCompletionStatus(g_hCompletionPort, &BytesTransferred,(LPDWORD)&dwHeader, (LPOVERLAPPED *)&pIO, INFINITE))
+		if (!GetQueuedHeader(g_hCompletionPort, &BytesTransferred,&dwHeader, (LPOVERLAPPED *)&pIO, INFINITE))
 		{
 			if (GetLastError() != ERROR_NETNAME_DELETED)
 				goto seg_lp;

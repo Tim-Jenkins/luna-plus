@@ -114,7 +114,7 @@ BOOL StartMainThread(DWORD dwFlag)
 	g_hMainThread = (HANDLE)_beginthreadex(NULL,NULL,ProcessMsgThread,NULL,NULL,&ThreadID);
 	
 
-	if (0xffffffff == (DWORD)g_hMainThread)
+	if (INVALID_HANDLE_VALUE == g_hMainThread)
 	{
 		MessageBox(NULL,"Fail to Create MainThread","Error",MB_OK);
 		return FALSE;

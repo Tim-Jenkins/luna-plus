@@ -1,4 +1,5 @@
 #include "read_memory_handle.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 CReadMemoryHandle::CReadMemoryHandle()
 {
@@ -32,8 +33,11 @@ void CReadMemoryHandle::OnRead(DWORD dwSize,WSABUF* pBuf,DWORD dwBufNum,DWORD* p
 //	char*					m_pReadPtr;
 //	DWORD					m_dwReservedBytes;
 //  DWORD					m_dwUsageBytes	
+#if LUNA_INLINE_ASM
 	DWORD const64[2] = {0x00000001,00000000};
+#endif
 
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		pxor			mm0,mm0								; 모은 메시지 카운트할 레지스터
@@ -104,6 +108,34 @@ lb_end:
 		emms
 
 	}
+#else
+	// Each message is a 2-byte length then the bytes. Hand out as many whole messages as fit in pBuf.
+	DWORD	dwTotalBytes = 0;
+	DWORD	dwMsgNum = 0;
+
+	m_pWritePtr += dwSize;
+	m_dwReservedBytes -= dwSize;
+	m_dwUsageBytes += dwSize;
+
+	while (dwBufNum && m_dwUsageBytes > MSG_LENGTH_SIZE)
+	{
+		DWORD	dwLength = *(WORD*)m_pReadPtr;
+		if (m_dwUsageBytes - MSG_LENGTH_SIZE < dwLength)
+			break;
+
+		pBuf->len = dwLength;
+		pBuf->buf = m_pReadPtr + MSG_LENGTH_SIZE;
+		pBuf++;
+
+		m_pReadPtr += MSG_LENGTH_SIZE + dwLength;
+		m_dwUsageBytes -= MSG_LENGTH_SIZE + dwLength;
+		dwTotalBytes += dwLength;
+		dwMsgNum++;
+		dwBufNum--;
+	}
+	*pdwTotalMsgBytes = dwTotalBytes;
+	*pdwTotalMsgNum = dwMsgNum;
+#endif
 }
 
 void CReadMemoryHandle::OnReadC(DWORD dwSize,WSABUF* pBuf,DWORD dwBufNum,DWORD* pdwTotalMsgBytes,DWORD* pdwTotalMsgNum)

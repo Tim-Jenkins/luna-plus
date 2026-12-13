@@ -3,6 +3,7 @@
 #include "switch_que.h"
 #include "quemanager.h"
 #include <process.h>
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 // Added by chan78 at 2002/07/22
 HANDLE	g_hSwitchQueueThread = NULL;
@@ -32,7 +33,7 @@ BOOL StartSwitchQueThread(HANDLE hMsgHandle,DWORD dwWorkerThreadNum)
 
 	g_hSwitchQueueThread = (HANDLE)_beginthreadex(NULL,NULL,SwitchQueThread,(LPVOID)hMsgHandle,NULL,&ThreadID);
 
-	if (0xffffffff == (DWORD)g_hSwitchQueueThread)
+	if (INVALID_HANDLE_VALUE == g_hSwitchQueueThread)
 	{
 		MessageBox(NULL,"Fail to Create SwitchThread","Error",NULL);
 		return FALSE;
@@ -77,6 +78,7 @@ UINT WINAPI SwitchQueThread(LPVOID lpVoid)
 	DWORD	count;
 
 	
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		mov			edx,offset dword ptr[g_hEventMustSwitch]
@@ -155,6 +157,35 @@ lb_leave_count:
 		jz			lb_loop
 lb_return:
 	}
+#else
+	// Wait for a request to switch the queues (event 0) or to stop (event 1).
+	while (WaitForMultipleObjects(2, g_hEventMustSwitch, FALSE, INFINITE) == WAIT_OBJECT_0)
+	{
+		// Hold every worker's lock while switching.
+		pcsSwitchQue = g_csSwitchQue;
+		for (count = g_dwSwitchQueCSNum; count; count--)
+			EnterCriticalSection(pcsSwitchQue++);
+
+		dwMsgNum = g_pQueManager->m_pWritableQue->GetMsgNum();
+		if (dwMsgNum)
+		{
+			CMsgQue*	pQue = g_pQueManager->m_pWritableQue;
+			g_pQueManager->m_pWritableQue = g_pQueManager->m_pReadableQue;
+			g_pQueManager->m_pReadableQue = pQue;
+		}
+
+		for (count = g_dwSwitchQueCSNum; count; count--)
+			LeaveCriticalSection(--pcsSwitchQue);
+
+		if (!dwMsgNum)
+			continue;
+
+		// Tell the main thread, and wait until it has processed the messages.
+		SetEvent(g_hSwitchHandle);
+		if (WaitForSingleObject(g_hProcessComplete, INFINITE) != WAIT_OBJECT_0)
+			break;
+	}
+#endif
 	_endthreadex(0);
 	return 0;
 }

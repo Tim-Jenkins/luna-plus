@@ -1,4 +1,5 @@
 #include "write_memory_handle.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 CWriteMemoryHandle::CWriteMemoryHandle()
 {
@@ -38,6 +39,7 @@ BOOL CWriteMemoryHandle::Push(char* msg,DWORD len)
 //	BYTE				m_bWritePosition;
 //	char				m_pBuffer[MEMORY_BLOCK_SIZE];
 	
+#if LUNA_INLINE_ASM
 	__asm
 	{
 
@@ -115,10 +117,39 @@ lb_cpy_end:
 lb_true:
 		mov			dword ptr[ebx+12],edx				; write m_pMemObjWrite
 	}
+#else
+	if (len > m_dwReservedBytes)
+		return FALSE;
+
+	m_dwReservedBytes -= len;
+	m_dwUsageBytes += len;
+
+	// Fill the free space of each object in turn, from the last one written.
+	MEMORY_OBJECT*	pObj = m_pMemObjWrite;
+	for (;;)
+	{
+		DWORD	dwCopy = len;
+		if (dwCopy > pObj->m_bReservedBytes)
+			dwCopy = pObj->m_bReservedBytes;
+
+		memcpy(pObj->m_pBuffer + pObj->m_bWritePosition, msg, dwCopy);
+		pObj->m_bReservedBytes -= (BYTE)dwCopy;
+		pObj->m_bUsageBytes += (BYTE)dwCopy;
+		pObj->m_bWritePosition += (BYTE)dwCopy;
+		msg += dwCopy;
+		len -= dwCopy;
+		if (!len)
+			break;
+		pObj = pObj->m_pNext;
+	}
+	m_pMemObjWrite = pObj;
+#endif
 	return TRUE;
 
+#if LUNA_INLINE_ASM
 lb_false:
 		return FALSE;
+#endif
 }
 void CWriteMemoryHandle::OnWrite(DWORD dwSize)
 {
@@ -141,6 +172,7 @@ void CWriteMemoryHandle::OnWrite(DWORD dwSize)
 //	BYTE				m_bReadPosition;		// WSABUF에 넣을때 사용할 엔트리 포지션 인덱스.메모리 오브젝트 헤드만 해당.
 //	BYTE				m_bWritePosition;
 //	char				m_pBuffer[MEMORY_BLOCK_SIZE];
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		
@@ -197,6 +229,42 @@ lb_end:
 		emms
 		
 	}
+#else
+	// dwSize bytes were sent: free the objects at the head that are now empty, moving them to the tail.
+	MEMORY_OBJECT*	pHead = m_pMemObjHead;
+	MEMORY_OBJECT*	pTail = m_pMemObjTail;
+
+	m_dwUsageBytes -= dwSize;
+
+	while (dwSize >= pHead->m_bUsageBytes)
+	{
+		DWORD			dwUsage = pHead->m_bUsageBytes;
+		MEMORY_OBJECT*	pNext = pHead->m_pNext;
+
+		m_dwReservedBytes += pHead->m_bWritePosition;
+		pHead->m_bReservedBytes = MEMORY_BLOCK_SIZE;
+		pHead->m_bUsageBytes = 0;
+		pHead->m_bReadPosition = 0;
+		pHead->m_bWritePosition = 0;
+		pTail->m_pNext = pHead;
+		pHead->m_pPrv = pTail;
+		pHead->m_pNext = NULL;
+		pNext->m_pPrv = NULL;
+
+		pTail = pHead;
+		pHead = pNext;
+		dwSize -= dwUsage;
+		if (!dwSize)
+			break;
+	}
+	pHead->m_bReadPosition += (BYTE)dwSize;
+	pHead->m_bUsageBytes -= (BYTE)dwSize;
+
+	m_pMemObjHead = pHead;
+	m_pMemObjTail = pTail;
+	if (!m_dwUsageBytes)
+		m_pMemObjWrite = pHead;
+#endif
 }
 
 // virtula send

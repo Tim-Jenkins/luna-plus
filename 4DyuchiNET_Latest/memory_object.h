@@ -38,4 +38,9 @@ struct MEMORY_OBJECT
 
 
 
-#define SIZE_MEMORY_OBJECT	76
+#ifdef _WIN64
+#define SIZE_MEMORY_OBJECT	sizeof(MEMORY_OBJECT)
+#else
+#define SIZE_MEMORY_OBJECT	76		// a literal, for the assembly
+static_assert(sizeof(MEMORY_OBJECT) == SIZE_MEMORY_OBJECT, "the assembly assumes a MEMORY_OBJECT is 76 bytes");
+#endif

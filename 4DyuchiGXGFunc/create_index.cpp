@@ -3,6 +3,7 @@
 #endif
 
 #include "global.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 #include "create_index.h"
 
@@ -44,6 +45,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall ICGetIndexNum(INDEXCR_HANDLE pIC)
 GLOBAL_FUNC_DLL DWORD __stdcall ICAllocIndex(INDEXCR_HANDLE pIC)
 {
 	DWORD	dwResult;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		xor			eax,eax
@@ -76,9 +78,25 @@ lb_skip:
 lb_return:
 		mov			dword ptr[dwResult],eax
 	}
+#else
+	CIndexCreator*	pIndexCR = (CIndexCreator*)pIC;
+	INDEX_DESC*		pDesc = pIndexCR->m_pBaseDesc;
+
+	dwResult = 0;
+	if (pDesc)
+	{
+		dwResult = pDesc->m_dwIndex;
+		pIndexCR->m_pBaseDesc = pDesc->m_pNext;
+		if (!pIndexCR->m_pBaseDesc)
+			pIndexCR->m_pTailDesc = NULL;
+
+		pIndexCR->m_ppIndexDescTable[dwResult] = pDesc;
+		pIndexCR->m_dwIndexNum++;
+	}
+#endif
 #ifdef _DEBUG
 	if (dwResult > ((CIndexCreator*)pIC)->m_dwMaxIndexNum)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	return dwResult;
@@ -88,8 +106,9 @@ GLOBAL_FUNC_DLL void __stdcall ICFreeIndex(INDEXCR_HANDLE  pIC,DWORD dwIndex)
 {
 #ifdef _DEBUG
 	if (dwIndex > ((CIndexCreator*)pIC)->m_dwMaxIndexNum)
-		__asm int 3
+		__debugbreak();
 #endif
+#if LUNA_INLINE_ASM
 	__asm
 	{
 
@@ -128,6 +147,27 @@ lb_end:
 lb_return:
 
 	}
+#else
+	CIndexCreator*	pIndexCR = (CIndexCreator*)pIC;
+	INDEX_DESC*		pDesc = pIndexCR->m_ppIndexDescTable[dwIndex];
+
+	if (pDesc)
+	{
+		pIndexCR->m_ppIndexDescTable[dwIndex] = NULL;
+		pDesc->m_pNext = NULL;
+		if (!pIndexCR->m_pTailDesc)
+		{
+			pIndexCR->m_pBaseDesc = pDesc;
+			pIndexCR->m_pTailDesc = pDesc;
+		}
+		else
+		{
+			pIndexCR->m_pTailDesc->m_pNext = pDesc;
+			pIndexCR->m_pTailDesc = pDesc;
+		}
+		pIndexCR->m_dwIndexNum--;
+	}
+#endif
 }
 GLOBAL_FUNC_DLL void __stdcall ICRelease(INDEXCR_HANDLE pIC)
 {
@@ -150,6 +190,7 @@ CIndexCreator::~CIndexCreator()
 
 }
 
+#if LUNA_INLINE_ASM
 void __declspec(naked) InitializeIndexDesc(void* pEntry,DWORD dwNum)
 {
 	__asm
@@ -193,3 +234,16 @@ lb_loop:
 	}
 
 }
+#else
+// Links the descriptors into a free list holding the indexes 1 .. dwNum.
+void InitializeIndexDesc(void* pEntry,DWORD dwNum)
+{
+	INDEX_DESC*	pDesc = (INDEX_DESC*)pEntry;
+
+	for (DWORD i = 0; i < dwNum; i++)
+	{
+		pDesc[i].m_dwIndex = i + 1;
+		pDesc[i].m_pNext = (i + 1 < dwNum ? pDesc + i + 1 : NULL);
+	}
+}
+#endif

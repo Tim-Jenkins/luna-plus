@@ -6,6 +6,10 @@
 #include "global.h"
 #include "ItemQueue.h"
 
+#ifndef _WIN64
+// This API passes pointers as DWORD handles, so it only works in 32-bit builds. Nothing
+// in the repo calls it (#10).
+
 
 CItemQueue::CItemQueue()
 {
@@ -155,3 +159,5 @@ GLOBAL_FUNC_DLL void __stdcall Clear(ITEMQ_HANDLE pQ)
 	for (DWORD i=0; i<((CItemQueue*)pQ)->m_dwMaxTypeNum; i++)
 		((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwIndexNum = 0;
 }
+
+#endif // _WIN64

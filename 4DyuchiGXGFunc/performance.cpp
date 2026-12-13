@@ -3,6 +3,7 @@
 #endif
 
 #include "global.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 /*
 struct PERFORMANCE_CONTEXT
@@ -17,6 +18,7 @@ struct PERFORMANCE_CONTEXT
 
 GLOBAL_FUNC_DLL void BeginAnalyze(PERFORMANCE_CONTEXT* pCtx)
 {
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		rdtsc
@@ -24,6 +26,12 @@ GLOBAL_FUNC_DLL void BeginAnalyze(PERFORMANCE_CONTEXT* pCtx)
 		mov			dword ptr[esi],eax
 		mov			dword ptr[esi+4],edx
 	}
+#else
+	const unsigned __int64	clock = __rdtsc();
+
+	pCtx->dwClock.dwLO = DWORD(clock);
+	pCtx->dwClock.dwHI = DWORD(clock >> 32);
+#endif
 
 	
 }
@@ -35,6 +43,7 @@ GLOBAL_FUNC_DLL BOOL EndAnalyze(PERFORMANCE_CONTEXT* pCtx)
 //	DWORD			dwAvgFrame;			// 24
 
 	BOOL			bResult = FALSE;
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		rdtsc		
@@ -68,5 +77,27 @@ lb_inc_frame:
 
 lb_return:
 	}
+#else
+	// As the assembly: the clocks used (each half subtracted on its own), then once a second
+	// the frames counted in it.
+	const unsigned __int64	clock = __rdtsc();
+	DWORD					dwTick;
+
+	pCtx->dwUsagedClock.dwLO = DWORD(clock) - pCtx->dwClock.dwLO;
+	pCtx->dwUsagedClock.dwHI = DWORD(clock >> 32) - pCtx->dwClock.dwHI;
+
+	dwTick = GetTickCount();
+	if ((int)(dwTick - pCtx->dwPrvTick) >= 1000)
+	{
+		pCtx->dwPrvTick = dwTick;
+		pCtx->dwAvgFrame = pCtx->dwFrameCount;
+		pCtx->dwFrameCount = 0;
+		bResult = TRUE;
+	}
+	else
+	{
+		pCtx->dwFrameCount++;
+	}
+#endif
 	return bResult;
 }

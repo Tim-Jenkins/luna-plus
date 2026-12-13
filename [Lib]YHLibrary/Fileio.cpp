@@ -24,7 +24,7 @@ CFileIO::CFileIO(LPCTSTR lpszFileName, UINT nOpenFlags)
 
 CFileIO::~CFileIO()
 {
-    if (m_hFile != (UINT)hFileNull && m_bCloseOnDelete)
+    if (m_hFile != (UINT_PTR)hFileNull && m_bCloseOnDelete)
         Close();
 }
 
@@ -38,7 +38,7 @@ CFileIO* CFileIO::Duplicate() const
         delete pFile;
         return NULL;
     }
-    pFile->m_hFile = (UINT)hFile;
+    pFile->m_hFile = (UINT_PTR)hFile;
     pFile->m_bCloseOnDelete = m_bCloseOnDelete;
     return pFile;
 }
@@ -49,7 +49,7 @@ BOOL CFileIO::Open(LPCTSTR lpszFileName, UINT nOpenFlags)
     nOpenFlags &= ~(UINT)typeBinary;
 
     m_bCloseOnDelete = FALSE;
-    m_hFile = (UINT)hFileNull;
+    m_hFile = (UINT_PTR)hFileNull;
 
     // map read/write mode
     DWORD dwAccess;
@@ -108,7 +108,7 @@ BOOL CFileIO::Open(LPCTSTR lpszFileName, UINT nOpenFlags)
         bError = TRUE;
         return FALSE;
     }
-    m_hFile = (HFILE)hFile;
+    m_hFile = (UINT_PTR)hFile;
     m_bCloseOnDelete = TRUE;
     return TRUE;
 }
@@ -172,7 +172,7 @@ DWORD CFileIO::GetPosition() const
 
 void CFileIO::Flush()
 {
-    if (m_hFile == (UINT)hFileNull)
+    if (m_hFile == (UINT_PTR)hFileNull)
         return;
 
     if (!::FlushFileBuffers((HANDLE)m_hFile))
@@ -185,7 +185,7 @@ void CFileIO::Flush()
 void CFileIO::Close()
 {
     bError = FALSE;
-    if (m_hFile != (UINT)hFileNull)
+    if (m_hFile != (UINT_PTR)hFileNull)
         bError = ::CloseHandle((HANDLE)m_hFile);
 
     m_hFile = hFileNull;
@@ -194,11 +194,11 @@ void CFileIO::Close()
 
 void CFileIO::Abort()
 {
-    if (m_hFile != (UINT)hFileNull)
+    if (m_hFile != (UINT_PTR)hFileNull)
     {
         // close but ignore errors
         ::CloseHandle((HANDLE)m_hFile);
-        m_hFile = (UINT)hFileNull;
+        m_hFile = (UINT_PTR)hFileNull;
     }
 }
 

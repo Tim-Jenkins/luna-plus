@@ -8,6 +8,12 @@
 
 #include "global.h"
 #include "DPCQ.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
+
+#if LUNA_INLINE_ASM
+// DPCQ calls __stdcall functions with a list of DWORD arguments, which needs assembly and
+// cuts pointers in 64-bit builds; only the 32-bit client engine uses it.
+// Port it when the client moves to 64-bit (#10).
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -241,3 +247,5 @@ CDPCQ::~CDPCQ()
 	}
 
 }
+
+#endif // LUNA_INLINE_ASM

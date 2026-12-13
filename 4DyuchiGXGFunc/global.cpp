@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "global.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 GLOBAL_FUNC_DLL BOOL __stdcall IsValidTri(VECTOR3* pv3Point_0,VECTOR3* pv3Point_1,VECTOR3* pv3Point_2)
 {
@@ -27,6 +28,7 @@ lb_return:
 GLOBAL_FUNC_DLL BOOL __stdcall IsValidFloat(float f)
 {
 	BOOL		bResult;
+#if LUNA_INLINE_ASM
 	__asm 
 	{
 		xor		eax,eax
@@ -40,12 +42,17 @@ GLOBAL_FUNC_DLL BOOL __stdcall IsValidFloat(float f)
 lb_return:	
 		mov		dword ptr[bResult],eax
 	}
+#else
+	// FALSE only for the one NaN pattern the engine marks invalid floats with.
+	bResult = (*(DWORD*)&f != 0xffc00000);
+#endif
 	return bResult;
 
 }
 GLOBAL_FUNC_DLL BOOL __stdcall IsValidVector3(VECTOR3* pv3,DWORD dwNum)
 {
 	BOOL		bResult;
+#if LUNA_INLINE_ASM
 	__asm 
 	{
 		
@@ -71,6 +78,21 @@ lb_loop:
 lb_return:
 		mov		dword ptr[bResult],eax
 	}
+#else
+	// Checks every float. (The assembly reloads the pointer in its loop, so it only ever checks
+	// the first one.)
+	const DWORD*	pdw = (const DWORD*)pv3;
+
+	bResult = TRUE;
+	for (DWORD i = 0; i < dwNum * 3; i++)
+	{
+		if (pdw[i] == 0xffc00000)
+		{
+			bResult = FALSE;
+			break;
+		}
+	}
+#endif
 	return bResult;
 
 }	
@@ -1788,10 +1810,10 @@ GLOBAL_FUNC_DLL BOOL __stdcall ComparePlane(PLANE* pTarget,PLANE* pSrc)
 #ifdef _DEBUG
 	float len = VECTOR3Length(&pTarget->v3Up);
 	if (len < 0.99f)
-		__asm int 3
+		__debugbreak();
 
 	if (len > 1.01f)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	cosang = DotProduct(&pTarget->v3Up,&pSrc->v3Up);
@@ -2669,7 +2691,7 @@ GLOBAL_FUNC_DLL	void __stdcall PhysiqueTransform(BYTE* pVertexResult,PHYSIQUE_VE
 		for (j=0; j<pPhyVertex[i].bBonesNum; j++)
 		{
 
-			pBoneMatrix = pMatrixEntry + (DWORD)pPhyVertex[i].pBoneList[j].pBone;
+			pBoneMatrix = pMatrixEntry + (DWORD_PTR)pPhyVertex[i].pBoneList[j].pBone;	// an index in a pointer field
 			
 			v3.x = 
 				pPhyVertex[i].pBoneList[j].v3Offset.x*pBoneMatrix->_11 + 
@@ -2714,7 +2736,7 @@ GLOBAL_FUNC_DLL	void __stdcall PhysiqueTransformPosAndWriteUV(BYTE* pVertexResul
 		for (j=0; j<pPhyVertex[i].bBonesNum; j++)
 		{
 
-			pBoneMatrix = pMatrixEntry + (DWORD)pPhyVertex[i].pBoneList[j].pBone;
+			pBoneMatrix = pMatrixEntry + (DWORD_PTR)pPhyVertex[i].pBoneList[j].pBone;	// an index in a pointer field
 			
 			v3.x = 
 				pPhyVertex[i].pBoneList[j].v3Offset.x*pBoneMatrix->_11 + 
@@ -2770,7 +2792,7 @@ GLOBAL_FUNC_DLL	void __stdcall PhysiqueTransformPosAndNormal(BYTE* pVertexResult
 
 		for (j=0; j<pPhyVertex[i].bBonesNum; j++)
 		{
-			pBoneMatrix = pMatrixEntry + (DWORD)pPhyVertex[i].pBoneList[j].pBone;
+			pBoneMatrix = pMatrixEntry + (DWORD_PTR)pPhyVertex[i].pBoneList[j].pBone;	// an index in a pointer field
 
 			
 			v3.x = 
@@ -2875,7 +2897,7 @@ void __stdcall PhysiqueTransformPosAndNormalAndUV(BYTE* pVertexResult,PHYSIQUE_V
 
 		for (j=0; j<pPhyVertex[i].bBonesNum; j++)
 		{
-			pBoneMatrix = pMatrixEntry + (DWORD)pPhyVertex[i].pBoneList[j].pBone;
+			pBoneMatrix = pMatrixEntry + (DWORD_PTR)pPhyVertex[i].pBoneList[j].pBone;	// an index in a pointer field
 
 			
 			v3.x = 
@@ -3269,7 +3291,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall IntersectTriangle(VECTOR3* pv3IntersectPoint,VECT
 		CalcPlaneEquation(&plane,v3Tri);
 		CalcIntersectPointLineAndPlane(pv3IntersectPoint,&plane,orig,&v3To,&t);*/
 	//	if (pv3IntersectPoint->y == 0.0f)
-	//		__asm nop
+	//		__nop();
 	}
 
     return TRUE;
@@ -3744,7 +3766,7 @@ GLOBAL_FUNC_DLL void __stdcall BuildFaceList(TRI_FACE* pFacesEntry,VECTOR3* pv3,
 		CalcPlaneEquation(&pFacesEntry[i].plane,v3Tri);
 		
 //		if (!IsValidTri(&v3Tri[0],&v3Tri[1],&v3Tri[2]))
-//			__asm int 3
+//			__debugbreak();
 		VECTOR3_ADD_VECTOR3(&center,v3Tri+0,v3Tri+1);
 		VECTOR3_ADDEQU_VECTOR3(&center,v3Tri+2);
 		VECTOR3_DIV_FLOAT(&pFacesEntry[i].v3Point,&center,3.0f);
@@ -4014,7 +4036,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall ClipRenderObjectWithViewVolume(VIEW_VOLUME* pVolu
 			}
 			goto lb_return;
 	Label1:
-			_asm nop
+			__nop();
 	}
 lb_exit:
 
@@ -4246,7 +4268,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall ClipBoundingBoxWithViewProjMatrix(MATRIX4* pMatVi
 	}
 	else
 	{
-		__asm nop
+		__nop();
 	}
 	return bResult;
 }
@@ -4452,7 +4474,7 @@ GLOBAL_FUNC_DLL void __stdcall ConvertFromTo2YPR(VECTOR3* pVEC, VECTOR3* pOutYPR
 	// 완전히 위를 보고 있거나 완전히 아래를 보고 있는 예외상황을 집어낸다.
 	if( To.y > 0.999f || To.y < -0.999f)
 	{
-		_asm int 3;		// 절대 생겨선 안된다.
+		__debugbreak();		// 절대 생겨선 안된다.
 	}
 #endif
 	if( To.y > 0.999f)
@@ -4539,7 +4561,7 @@ lbRotateYaw:
 	VECTOR3_ADD_VECTOR3( pOutPos, pPivot, &ToFrom);
 
 	// 함수 끝내다.
-	_asm nop;
+	__nop();
 }
 GLOBAL_FUNC_DLL	float	__stdcall DistanceFromSphereAndPlane( BOUNDING_SPHERE* pSphere, PLANE* pPlane)
 {
@@ -4796,6 +4818,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall WriteTGA(char* szFileName,char* pSrc,DWORD dwWidt
 	return TRUE;
 }
 
+#if LUNA_INLINE_ASM
 GLOBAL_FUNC_DLL __declspec(naked) void __stdcall GetEIP(DWORD* pdwEIP)
 {
 	__asm
@@ -4813,10 +4836,18 @@ GLOBAL_FUNC_DLL __declspec(naked) void __stdcall GetEIP(DWORD* pdwEIP)
 	}
 
 }
+#else
+// The address GetEIP returns to, for debugging. Cut to 32 bits in 64-bit builds.
+GLOBAL_FUNC_DLL __declspec(noinline) void __stdcall GetEIP(DWORD* pdwEIP)
+{
+	*pdwEIP = (DWORD)(DWORD_PTR)_ReturnAddress();
+}
+#endif
 
 
 GLOBAL_FUNC_DLL void __stdcall CharToSmallASCII(char* szDest,char* szStr,DWORD dwLen)
 {
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		mov		esi,dword ptr[szStr]	
@@ -4848,10 +4879,22 @@ lb_skip:
 		loop	lb_replace
 lb_exit:
 	}
+#else
+	// As the assembly: lowers each 'A'..'Z' into szDest and leaves szDest's other bytes alone.
+	// Bytes from 0x80 up count as below 'A' (a signed compare).
+	for (DWORD i = 0; i < dwLen; i++)
+	{
+		const signed char	c = (signed char)szStr[i];
+
+		if (c >= 'A' && c <= 'Z')
+			szDest[i] = char(c + 32);
+	}
+#endif
 
 }
 GLOBAL_FUNC_DLL void __stdcall CharToSmallASCIILen(char* szDest,char* szStr)
 {
+#if LUNA_INLINE_ASM
 	__asm
 	{
 		mov		esi,dword ptr[szStr]	
@@ -4883,9 +4926,23 @@ lb_exit:
 
 		
 	}
+#else
+	// As the assembly: lowers each 'A'..'Z' into szDest and leaves szDest's other bytes alone.
+	// Bytes from 0x80 up count as below 'A' (a signed compare).
+	for (DWORD i = 0; szStr[i]; i++)
+	{
+		const signed char	c = (signed char)szStr[i];
+
+		if (c >= 'A' && c <= 'Z')
+			szDest[i] = char(c + 32);
+	}
+#endif
 
 }
 
+#if LUNA_INLINE_ASM
+// The 2-bit image functions only exist in assembly, and only the 32-bit client uses them (for
+// lightmaps). Port them when the client moves to 64-bit (#10).
 #define DIV_64_MASK	0xC0C0C0C0
 
 GLOBAL_FUNC_DLL void __stdcall Convert8BitTo2BitImage(char* p2Bits,char* p8Bits,DWORD dwWidth,DWORD dwHeight)
@@ -5226,6 +5283,8 @@ lb_not_overflow:
 	}
 }
 
+#endif // LUNA_INLINE_ASM
+
 GLOBAL_FUNC_DLL void __stdcall Create8BitsAttenuationMap(char* p8Bits,DWORD dwWidth,DWORD dwHeight,DWORD dwRS)
 {
 	BYTE*			p;
@@ -5368,7 +5427,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall SearchRoomWithCollisionMesh(PORTAL_ROOM** ppResu
 		
 
 lb_next_room:
-		__asm nop
+		__nop();
 	}
 lb_return:
 	return dwResultNum;
@@ -5531,7 +5590,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall CollisionTestBoxToBox(VECTOR3* pv3Quad,DWORD* pd
 	DWORD		dwAxisMask = 0;
 
 //	if (dwCollsionPointNum == 4)
-//		__asm nop
+//		__nop();
 
 	// 방향은 0 아님 1이다. 즉 합은 0아니면 4가 나와야 하고 4에 대한 나머지 값은 0이다.
 	DWORD	dwDirSum;
@@ -5546,7 +5605,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall CollisionTestBoxToBox(VECTOR3* pv3Quad,DWORD* pd
 			dwLineIndex++;
 		}
 		if (dwCollisionPointNum == 4)
-			__asm nop
+			__nop();
 
 		bAxis[i] &= ( ~(dwDirSum % 4) );
 
@@ -5555,7 +5614,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall CollisionTestBoxToBox(VECTOR3* pv3Quad,DWORD* pd
 	*pdwAxisMask = dwAxisMask;
 
 	if (dwCollisionPointNum == 4 && !dwAxisMask)
-		__asm nop
+		__nop();
 lb_return:
 	return dwCollisionPointNum;
 }
@@ -5595,7 +5654,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall IsIncludePortal(VIEW_VOLUME* pVV,PORTAL* pPortal)
 		goto lb_return;
 
 lb_next_plane:
-		__asm nop
+		__nop();
 	}
 	bResult = TRUE;
 

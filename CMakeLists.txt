@@ -5,8 +5,12 @@ project(LunaPlus LANGUAGES C CXX RC)
 if(NOT MSVC)
   message(FATAL_ERROR "LUNA builds with MSVC only for now (see docs/adr/0001).")
 endif()
-if(NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
-  message(FATAL_ERROR "LUNA builds as 32-bit (Win32) only for now. Configure with -A Win32 (see #10 for 64-bit).")
+# 64-bit builds (#10) are in progress: they build only the projects ported so far (see below).
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+  set(LUNA_64BIT ON)
+  message(STATUS "64-bit build: only the projects ported to 64-bit so far (#10)")
+else()
+  set(LUNA_64BIT OFF)
 endif()
 
 set(LUNA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -35,11 +39,17 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 # Libraries
+# Ported to 64-bit (#10).
 add_subdirectory("[Lib]YHLibrary")
+add_subdirectory("4DyuchiGXGFunc")
+
+if(LUNA_64BIT)
+  return()
+endif()
+
 add_subdirectory("[Lib]DBThread")
 add_subdirectory("[Lib]BaseNetwork")
 add_subdirectory("4DyuchiNET_Latest")
-add_subdirectory("4DyuchiGXGFunc")
 add_subdirectory("4DyuchiFileStorage")
 add_subdirectory("4DYUCHIGX_RENDER")
 add_subdirectory("4DyuchiGXGeometry")
@@ -57,3 +67,4 @@ add_subdirectory("[Client]LUNA")
 add_subdirectory("[Client]LogReporter")
 
 add_subdirectory("tools/wire-sizes")
+add_subdirectory("tools/asm-compare")

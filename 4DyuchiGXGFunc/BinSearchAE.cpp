@@ -229,7 +229,7 @@ lb_true:
 	
 lb_false:
 	if (!pNewContainer)
-		__asm int 3
+		__debugbreak();
 	return pNewContainer;
 }
 
@@ -251,7 +251,7 @@ void* CBinSearchAE::SearchItem(DWORD dwKey)
 		mov		dword ptr[dwSize],eax
 	}
 	if (dwSize != pNode->pItemContainer->dwKey)
-		__asm int 3*/
+		__debugbreak();*/
 lb_return:
 	return pItem;
 
@@ -315,7 +315,7 @@ BOOL CBinSearchAE::DeleteItem(ITEM_CONTAINER_AE*	pItemContainer)
 {
 #ifdef _DEBUG
 	if (!m_dwItemNum)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	void*	pItem = pItemContainer->pItem;
@@ -345,7 +345,7 @@ lb_find:
 
 	FreeItemContaiener(pCur);
 //	if (!pNode->dwRefCount)
-//		__asm int 3
+//		__debugbreak();
 		
 	pNode->dwRefCount--;
 	if(!pNode->dwRefCount)
@@ -445,7 +445,7 @@ BOOL CBinSearchAE::IsExist(void* pItem)
 	{
 		if (m_ppItemContainerTable[i]->pItem == pItem)
 		{
-			__asm int 3
+			__debugbreak();
 			bResult = TRUE;
 			goto lb_return;
 		}

@@ -6668,7 +6668,7 @@ void RHouseFurnitureLoad(LPQUERY pData, LPDBMESSAGE pMessage)
 		if(! pFurniture)
 		{
 			// 가구메모리 할당 실패했다!!
-			__asm int 3;
+			__debugbreak();
 		}
 
 		pFurniture->dwOwnerUserIndex = dwUserIndex;

@@ -689,7 +689,7 @@ void WriteAssertMsg(char* pStrFileName,int Line,char* pMsg)
 	{
 		wsprintf(_g_AssertErrorMessage, "ASSERT() file:%s,line:%d (%s) do you debug?", pStrFileName, Line, pMsg);
 		if(IDYES == MessageBox(NULL, _g_AssertErrorMessage, NULL, MB_YESNO|MB_TOPMOST))
-			__asm int 3;
+			__debugbreak();
 		return;
 	}
 	
@@ -744,9 +744,9 @@ void WriteAssertMsg(char* pStrFileName,int Line,char* pMsg)
 		HANDLE hFile;
 		OFSTRUCT data;
 
-		hFile = (HANDLE)::OpenFile(szFile,&data,OF_READ);
+		hFile = (HANDLE)(INT_PTR)::OpenFile(szFile,&data,OF_READ);
 
-		if((HFILE)hFile == 0xffffffff)
+		if((HFILE)(INT_PTR)hFile == HFILE_ERROR)
 		{
 			::CloseHandle(hFile);
 
@@ -791,7 +791,7 @@ void CriticalAssertMsg(char* pStrFileName,int Line,char* pMsg)
 {
 	wsprintf(_g_AssertErrorMessage, "ASSERT() file:%s,line:%d (%s) do you debug?", pStrFileName, Line, pMsg);
 	if(IDYES == MessageBox(NULL, _g_AssertErrorMessage, NULL, MB_YESNO|MB_TOPMOST))
-		__asm int 3;
+		__debugbreak();
 	return;
 }
 

@@ -51,7 +51,7 @@ void CPackedData::AddObject(CObject* pObject)
 		mData.Add( data, pObject->GetAgentNum() );
 	}
 
-	data->mIndexList.AddHead( LPVOID( pObject->GetID() ) );
+	data->mIndexList.AddHead( LPVOID( DWORD_PTR( pObject->GetID() ) ) );
 }
 
 void CPackedData::Send()
@@ -73,13 +73,13 @@ void CPackedData::Send()
 		LPSTR indexPosition = &m_SendData.Data[ m_SendData.wRealDataSize ];
 		PTRLISTPOS position = data->mIndexList.GetHeadPosition();
 
-		while(const DWORD objectIndex = DWORD(data->mIndexList.GetNext(position)))
+		while(const DWORD objectIndex = DWORD(DWORD_PTR(data->mIndexList.GetNext(position))))
 		{
 			memcpy( indexPosition, &objectIndex, sizeof( objectIndex ) );
 			indexPosition += sizeof( objectIndex );
 		}
 
-		const DWORD dataLength = sizeof(m_SendData) - sizeof(m_SendData.Data) + indexPosition - m_SendData.Data;
+		const DWORD dataLength = DWORD(sizeof(m_SendData) - sizeof(m_SendData.Data) + indexPosition - m_SendData.Data);
 		m_SendData.wReceiverNum = WORD( data->mIndexList.GetCount() );
 		g_Network.Send2Server(
 			data->mAgentNumber,

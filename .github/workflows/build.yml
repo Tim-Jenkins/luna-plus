@@ -118,6 +118,17 @@ jobs:
           name: asm-compare-win64
           path: asm-compare/
 
+      - name: Upload binaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: luna-win64-release
+          path: |
+            build/win64/bin/Release/
+            !build/win64/bin/Release/*.pdb
+            !build/win64/bin/Release/*Compare_c.exe
+          if-no-files-found: ignore
+
   # The 64-bit C versions must print what the 32-bit assembly prints.
   asm-compare:
     name: 64-bit C versions match the assembly

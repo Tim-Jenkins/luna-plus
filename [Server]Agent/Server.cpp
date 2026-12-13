@@ -79,7 +79,7 @@ char * GetCommandLineArg(int idx, char * szCommandLine)
 
 BOOL EnterServerApplication()
 {//taiyo
-    g_hMap = CreateFileMapping((HANDLE)0xFFFFFFFF, NULL, PAGE_READWRITE, 0, 1024, g_szMapName);
+    g_hMap = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 1024, g_szMapName);
     if(g_hMap != NULL && GetLastError() == ERROR_ALREADY_EXISTS) 
     { 
 		CloseHandle(g_hMap); 

@@ -17,7 +17,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | What the servers use | See "Inline assembly". |
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
 | `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
-| The servers | Not yet | After their libraries. |
+| `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. |
 | The client and the engine | No | Later, if at all. |
 
 ## Network messages
@@ -73,6 +73,19 @@ The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server ne
 - **ODBC lengths:** ODBC writes column lengths as `SQLLEN`, which is 8 bytes in 64-bit builds. The query structs and locals declared them as 4-byte `SDWORD` or `long`, so ODBC would have written past them; they're now `SQLLEN`.
 
 In 32-bit builds `DWORD_PTR` and `SQLLEN` are the same types as before, so nothing changes there. A 64-bit server also needs 64-bit ODBC data sources: the 32-bit and 64-bit ODBC administrators keep separate lists.
+
+## Servers
+
+Fixes in the servers and the code they share:
+- **Query callbacks:** some queries carry a callback function pointer in `dwMessageID` (`DBMESSAGE`, `DBQUERY`), and `DeletePointer` hands a result pointer back to DBThread to free. Both were `DWORD`s; they're now `DWORD_PTR`.
+- **`MAXMONEY`:** money (`MONEYTYPE`) is a 32-bit `DWORD`, but `MAXMONEY` was `MAXULONG_PTR`, which is 2^64-1 in 64-bit builds. It's now `0xffffffff`, as before.
+- **Shared memory:** `CreateFileMapping((HANDLE)0xFFFFFFFF, ...)` is now `INVALID_HANDLE_VALUE`. In a 64-bit build `0xFFFFFFFF` isn't `INVALID_HANDLE_VALUE`, so the call would have failed.
+- **Format strings:** `size_t` values passed to `%d` are cast to `int`. The build fails on a format mismatch (`/we4477`).
+- **Explicit casts:** IDs that are kept in pointer lists (`GuildWarehouse`, `PackedData`), and `OpenFile`'s `HFILE`.
+
+`[CC]Header/GameResourceManager.cpp` reads one field of the enchant level bonus table as the `strtok` pointer, not its number. That's an original bug in every build; it's kept as it was, with a comment.
+
+The narrowing warnings left are `size_t` lengths (`strlen`, container sizes) going into `int` or `DWORD`, all far below 4 GB.
 
 ## CIndexGenerator
 

@@ -178,7 +178,7 @@ public:
 
 		sprintf(pDebug, "******* MemoryPooltempl<%s>√ ±‚»≠******(%d, %d)\n", szTemplName, startBlockNum, blockNum);
 		OutputDebugString(pDebug);
-		sprintf(pDebug, "<%s>-Init	%d	%d	%d	%d	%d\n", szTemplName, startBlockNum, m_blockNum, m_typeCount, m_totalNum, sizeof(Type*)*m_totalNum);
+		sprintf(pDebug, "<%s>-Init	%d	%d	%d	%d	%d\n", szTemplName, startBlockNum, m_blockNum, m_typeCount, m_totalNum, int(sizeof(Type*)*m_totalNum));
 		OutputFile(pDebug);
 		
 	}
@@ -200,7 +200,7 @@ public:
 				sprintf(pDebug, "******* <%s>alloc Band ¥√æÓ≥≤(%u) (blockSize:%u, cnt:%u)\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount);
 				OutputDebugString(pDebug);
 				m_totalNum += m_blockNum;
-				sprintf(pDebug, "<%s>-Increse	%d	%d	%d	%d	%d\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount, m_totalNum, sizeof(Type*)*m_totalNum);
+				sprintf(pDebug, "<%s>-Increse	%d	%d	%d	%d	%d\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount, m_totalNum, int(sizeof(Type*)*m_totalNum));
 				OutputFile(pDebug);
 			}
 			else
@@ -210,7 +210,7 @@ public:
 				sprintf(pDebug, "******* <%s>alloc Band¡ŸæÓµÎ(%u) (blockSize:%u, cnt:%u)\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount);
 				OutputDebugString(pDebug);
 				m_totalNum -= m_blockNum;
-				sprintf(pDebug, "<%s>-Decrese	%d	%d	%d	%d	%d\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount, m_totalNum, sizeof(Type*)*m_totalNum);
+				sprintf(pDebug, "<%s>-Decrese	%d	%d	%d	%d	%d\n", szTemplName, m_dwBandNum, m_blockNum, m_typeCount, m_totalNum, int(sizeof(Type*)*m_totalNum));
 				OutputFile(pDebug);
 			}
 		

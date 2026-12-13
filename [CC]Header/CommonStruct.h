@@ -19,7 +19,7 @@ typedef DWORD ITEMPARAM;
 typedef int FAMETYPE;
 typedef DWORD MARKNAMETYPE;
 typedef DWORD MONEYTYPE;
-#define MAXMONEY MAXULONG_PTR // 0xffffffff(4294967295)
+#define MAXMONEY ((MONEYTYPE)0xffffffff) // 4294967295; not MAXULONG_PTR, which is 2^64-1 in 64-bit builds
 #define MAX_JOB_GRADE 6
 
 struct MSGROOT

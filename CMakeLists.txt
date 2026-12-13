@@ -46,6 +46,12 @@ add_subdirectory("4DyuchiNET_Latest")
 add_subdirectory("[Lib]DBThread")
 add_subdirectory("tools/asm-compare")
 
+# Servers. MapServer compiles [CC]Header/WireSizes.cpp, so a 64-bit build also checks the size of
+# every network message.
+add_subdirectory("[Server]Agent")
+add_subdirectory("[Server]Distribute")
+add_subdirectory("[Server]Map")
+
 if(LUNA_64BIT)
   return()
 endif()
@@ -57,10 +63,6 @@ add_subdirectory("4DyuchiGXGeometry")
 add_subdirectory("4DYUCHIGXEXECUTIVE")
 add_subdirectory("SoundLib")
 
-# Servers
-add_subdirectory("[Server]Agent")
-add_subdirectory("[Server]Distribute")
-add_subdirectory("[Server]Map")
 add_subdirectory("[Monitoring]Server")
 
 # Client

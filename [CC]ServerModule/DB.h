@@ -45,7 +45,7 @@
 #define MAX_MIDDLEROW_NUM 20 // ÇÑ¹ø Äõ¸®¿¡ ÃÖ´ë·Î ºÒ·¯¿À´Â ·¹ÄÚµå ¼ö 
 
 typedef struct {
-	DWORD				dwMessageID;		// ¸Þ¼¼Áö °íÀ¯¾ÆÀÌµð, ¸»ÇÏÀÚ¸é Ã³¸®¹øÈ£.
+	DWORD_PTR				dwMessageID;		// a g_DBMsgFunc index, or a callback pointer; ¸Þ¼¼Áö °íÀ¯¾ÆÀÌµð, ¸»ÇÏÀÚ¸é Ã³¸®¹øÈ£.
 	BOOL				bNotifyOnlyError;	// ÀÌ °ªÀÌ ÂüÀÌ¸é ÇØ´çÇÔ¼ö ½ÇÇàÈÄ¿¡ ¿¡·¯°¡ ¹ß»ýÇÒ °æ¿ì¿¡¸¸ °íÁö
 	LPVOID				pData;				// Ã³¸®¸¦ ¿øÇÏ´Â ÀÔ·Âµ¥ÀÌÅÍÀÇ Æ÷ÀÎÅÍ
 	BYTE				bFNNo;				// Æã¼Ç¹øÈ£..°á±¹ ÀÌ·± Ä¡Á¹ÇÑ º¡¹ýÀ» ¾²°Ô µÇ´Â±º..-_-;;

@@ -10,6 +10,8 @@
 #endif // _MSC_VER > 1000
 
 #include "../[Lib]YHLibrary/PtrList.h"
+#include <map>
+#include <string>
 
 #define SERVERLISTMGR USINGTON(CServerListManager)
 
@@ -32,6 +34,8 @@ class CServerListManager
 	SERVERINFO mBillingInfo;
 	cPtrList m_ServerInfoList;
 	PTRLISTPOS m_Pos;
+	// Optional seventh field of a serverlist.txt line, keyed by MAKELONG(number, kind)
+	std::map< DWORD, std::string > mPublicAddress;
 
 	void ConvertText(TCHAR*, const char*, size_t) const;
 
@@ -49,6 +53,9 @@ public:
 	SERVERINFO* GetServerInfoByNum(DWORD ServerKind,WORD ServerNum);
 	SERVERINFO* GetServerInfoByPort(DWORD ServerKind,WORD Port);
 	SERVERINFO* GetServerInfoByIp(DWORD ServerKind,LPCTSTR ip);
+	// The address clients are told to use for this server (an IPv4 address or a host name), or
+	// NULL to use its user address
+	const char* GetPublicAddress(WORD ServerKind, WORD ServerNum) const;
 	const SERVERINFO& GetBillingInfo() const { return mBillingInfo; }
 	void SetServerSetNum(int setnum) { m_ServerSetNum = setnum;	}
 	int GetServerSetNum() const { return m_ServerSetNum; }

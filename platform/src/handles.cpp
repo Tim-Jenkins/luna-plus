@@ -4,6 +4,7 @@
 // One lock and one condition variable serve every object. A wait sleeps until any object
 // changes, then checks its own again. Simple, and fast enough for the servers' few waits.
 #include <windows.h>
+#include "objects.h"
 #include <process.h>
 #include <chrono>
 #include <condition_variable>
@@ -20,13 +21,7 @@ namespace
 	std::mutex lock;
 	std::condition_variable changed;
 
-	struct Object
-	{
-		int references = 1;
-		virtual ~Object() {}
-		virtual bool IsSignaled() const = 0;
-		virtual void Consume() {}	// what a successful wait does to it
-	};
+	using luna_platform::Object;
 
 	struct Event : Object
 	{

@@ -202,6 +202,13 @@ BOOL CNetwork::StartServer(char* ip,WORD port)
 	//m_sckadrAdress.sin_addr.s_addr = htons(INADDR_ANY);
 
 	// 드디어 네트웍 디바이스에 바인딩한다.
+#ifndef _WIN32
+	// Windows lets a server listen on its port again while connections it closed wait out
+	// TIME_WAIT; Linux needs SO_REUSEADDR for that, or a restarted server can't bind for a minute.
+	// (On Linux it doesn't let two servers listen on the same port, as it would on Windows.)
+	int reuse = 1;
+	setsockopt(m_socketBase, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse));
+#endif
 	if(bind(m_socketBase, (struct sockaddr *)&m_sckadrAdress, sizeof(m_sckadrAdress)) < 0) 
 	{
 		closesocket(m_socketBase);

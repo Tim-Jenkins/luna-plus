@@ -1,5 +1,6 @@
 // Threads, process information and errors for the Linux server build (#12).
 #include <windows.h>
+#include <winsock2.h>
 #include <process.h>
 #include <errno.h>
 #include <unistd.h>
@@ -18,6 +19,16 @@ void SetLastError(DWORD error)
 		errno = 0;	// or GetLastError would report a stale errno
 }
 int WSAGetLastError(void) { return errno; }
+void WSASetLastError(int error) { errno = error; }
+
+void GetSystemInfo(LPSYSTEM_INFO info)
+{
+	memset(info, 0, sizeof(*info));
+	info->dwPageSize = DWORD(sysconf(_SC_PAGESIZE));
+	info->dwAllocationGranularity = 65536;
+	const long processors = sysconf(_SC_NPROCESSORS_ONLN);
+	info->dwNumberOfProcessors = processors > 0 ? DWORD(processors) : 1;
+}
 
 void OutputDebugStringA(LPCSTR text) { fputs(text, stderr); }
 

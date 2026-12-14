@@ -38,7 +38,7 @@ struct MEMORY_OBJECT
 
 
 
-#ifdef _WIN64
+#if defined(_WIN64) || defined(__LP64__)
 #define SIZE_MEMORY_OBJECT	sizeof(MEMORY_OBJECT)
 #else
 #define SIZE_MEMORY_OBJECT	76		// a literal, for the assembly

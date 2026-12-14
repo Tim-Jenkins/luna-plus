@@ -5,10 +5,11 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `platform/`: stand-ins for the Windows headers and calls the servers use, with a test.
 - `[Lib]YHLibrary`: the parts the servers use. `connection.cpp`, `MemoryPool.cpp`, `Strclass.cpp`, `Fileio.cpp` and `Encryptor.cpp` are left out; no server uses them.
 - `4DyuchiGXGFunc`: a static library here (a DLL on Windows), with the C versions of its x86 assembly from the 64-bit port.
+- `4DyuchiNET`: `libINetwork.so`, exporting only `Create4DyuchiNET`. Its completion port and overlapped socket calls come from `platform/src/iocp.cpp` (see below). `network_test` checks it through its interface. That test runs an echo server for many TCP clients at once, connects the network to itself, and checks timer events, messages split across reads, large messages, and disconnects from either end.
 - `[Lib]DBThread`: `libDBThread.so`, against unixODBC, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only.
-- `[Server]Distribute`: compiled, not linked yet. Linking needs `4DyuchiNET`, the network library, which is the next step; nothing else is missing.
+- `[Server]Distribute`: `DistributeServer`. It starts, listens and connects to the other servers. It can't reach the database yet (the next step: ODBC with Microsoft's driver), and without one it crashes during startup.
 
-Nothing runs yet. CI builds it on Ubuntu 24.04 (the `linux` job) and runs `platform_test`. It builds for x86-64 and for 64-bit ARM.
+The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 (the `linux` job) and runs `platform_test` and `network_test`. It builds for x86-64 and for 64-bit ARM.
 
 ## Building
 
@@ -17,7 +18,8 @@ On Linux with clang, lld, CMake, Ninja, and the unixODBC and curl headers (`unix
 ```sh
 cmake --preset linux
 cmake --build --preset linux-release
-build/linux/platform/platform_test
+build/linux/bin/platform_test
+build/linux/bin/network_test
 ```
 
 From macOS, the same commands run in a Docker container, for example an `ubuntu:24.04` image with `clang lld cmake ninja-build unixodbc-dev libcurl4-openssl-dev` installed, with the repo mounted.
@@ -43,7 +45,14 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **Crash dumps:** there are no minidumps on Linux (`MiniDumper` does nothing there). A crash leaves a core dump where the system allows one.
 - **Text:** `IsDBCSLeadByte` is always false. The servers handle English (single-byte) text only, as on an English Windows.
 - **Libraries named in the source:** `#pragma comment(lib, ...)` names Windows libraries. The build links with lld and tells it to ignore them.
-- **Shared libraries:** `4DyuchiNET` and `DBThread` will be shared libraries with hidden symbols, as DLLs are on Windows, because they define classes with the same names as the server code.
+- **Network I/O:** 4DyuchiNET works through a Windows I/O completion port. `platform/src/iocp.cpp` provides the calls it uses, on epoll:
+  - **Ports:** a completion port is a queue of completions.
+  - **Sockets:** a socket attached to one becomes non-blocking and is watched by one I/O thread.
+  - **Starting I/O:** `WSARecv` and `WSASend` try at once, and finish on the I/O thread if they have to wait. Either way they queue one completion, as on Windows.
+  - **Closing:** `closesocket` aborts what is still pending, which then completes with `ERROR_OPERATION_ABORTED`.
+- **Optimizer:** `-fno-delete-null-pointer-checks`, `-fno-strict-aliasing` and `-fwrapv` make clang optimize as MSVC does where the code relies on it. Some classes (`cPtrList`, `CPlex`, as in MFC) are called on null pointers and check `this` themselves.
+- **Listening ports:** the network sets `SO_REUSEADDR` on its listening sockets on Linux, so a restarted server can bind its port while old connections wait out TIME_WAIT, as on Windows.
+- **Shared libraries:** `4DyuchiNET` and `DBThread` are shared libraries with hidden symbols, as DLLs are on Windows, because they define classes with the same names as the server code.
 
 ## Adding to it
 

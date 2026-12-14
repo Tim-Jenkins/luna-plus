@@ -182,7 +182,7 @@ BOOL DBTH::Query(DBQUERY* pQuery)
 	return TRUE;
 }
 
-void DBTH::DeletePointer(LPDBMESSAGE pMessage,DWORD ret)
+void DBTH::DeletePointer(LPDBMESSAGE pMessage,DWORD_PTR ret)
 {			
 	m_pIDB->DeleteThisPointer(pMessage->bFNNo,(LPVOID)ret);
 	m_pIDB->FreeThisMemory(pMessage,pMessage->pData);
@@ -535,7 +535,7 @@ BOOL CDataBase::LoginMiddleQuery(void* pReturnFunc,DWORD ID,char* strQuery,...)
 	
 	DBQUERY* pQuery = m_QueryPool.Alloc();
 	ASSERT(pQuery);
-	pQuery->SetQuery(DBTH::eDBCON_LOGIN,eQueryType_FreeMiddleQuery,(DWORD)pReturnFunc,temp,ID);
+	pQuery->SetQuery(DBTH::eDBCON_LOGIN,eQueryType_FreeMiddleQuery,(DWORD_PTR)pReturnFunc,temp,ID);
 
 	AddQueryQueue(pQuery);
 	return TRUE;
@@ -582,7 +582,7 @@ BOOL CDataBase::LogMiddleQuery( void* pReturnFunc, DWORD ID, const char* strQuer
 
 	DBQUERY* pQuery = m_QueryPool.Alloc();
 	ASSERT(pQuery);
-	pQuery->SetQuery(DBTH::eDBCON_LOG,eQueryType_FreeMiddleQuery,(DWORD)pReturnFunc,temp,ID);
+	pQuery->SetQuery(DBTH::eDBCON_LOG,eQueryType_FreeMiddleQuery,(DWORD_PTR)pReturnFunc,temp,ID);
 
 	AddQueryQueue(pQuery);
 	return TRUE;
@@ -620,7 +620,7 @@ BOOL CDataBase::FreeLargeQuery(void* pReturnFunc,DWORD ID,char* strQuery,...)
 	
 	DBQUERY* pQuery = m_QueryPool.Alloc();
 	ASSERT(pQuery);
-	pQuery->SetQuery(DBTH::eDBCON_ADMIN,eQueryType_FreeLargeQuery,(DWORD)pReturnFunc,temp,ID);
+	pQuery->SetQuery(DBTH::eDBCON_ADMIN,eQueryType_FreeLargeQuery,(DWORD_PTR)pReturnFunc,temp,ID);
 	// 081118 LUJ, 인자에 따라 처리할 스레드가 정해지도록 한다
 	AddQueryQueue(pQuery, ID);
 	return TRUE;
@@ -638,7 +638,7 @@ BOOL CDataBase::FreeMiddleQuery(void* pReturnFunc,DWORD ID,char* strQuery,...)
 	
 	DBQUERY* pQuery = m_QueryPool.Alloc();
 	ASSERT(pQuery);
-	pQuery->SetQuery(DBTH::eDBCON_ADMIN,eQueryType_FreeMiddleQuery,(DWORD)pReturnFunc,temp,ID);
+	pQuery->SetQuery(DBTH::eDBCON_ADMIN,eQueryType_FreeMiddleQuery,(DWORD_PTR)pReturnFunc,temp,ID);
 	// 081118 LUJ, 인자에 따라 처리할 스레드가 정해지도록 한다
 	AddQueryQueue(pQuery, ID);
 	return TRUE;

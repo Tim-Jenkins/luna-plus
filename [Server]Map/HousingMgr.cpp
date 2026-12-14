@@ -3356,7 +3356,7 @@ void HousingMgr::AddFurnitureToHouse(stFurniture* pFurniture, stHouse* pHouse)
 			if(0 != pHouse->dwCurDoorIndex)
 			{
 				// 헉!! 문이 두개닷!!!
-				__asm int 3;
+				__debugbreak();
 			}
 
 			pHouse->dwCurDoorIndex = pFurniture->dwObjectIndex;
@@ -3480,7 +3480,7 @@ void HousingMgr::RemoveFurniture(DWORD dwObjectIndex, stHouse* pHouse, BOOL bExt
 		if(pNotDeleteFurniture)
 		{
 			// 지워지면 안되는 가구!!
-			__asm int 3;
+			__debugbreak();
 		}
 	}
 

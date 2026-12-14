@@ -576,7 +576,7 @@ namespace Trigger
 						name,
 						"condition,%s,%d",	/*action과 구분하자*/
 						triggerDesc.mName,
-						triggerDesc.mConditionList.size());
+						int(triggerDesc.mConditionList.size()));
 				}
 
 				const DWORD index = GetHashCode(name);
@@ -610,7 +610,7 @@ namespace Trigger
 						name,
 						"action,%s,%d",	/*condition과 구분하자*/
 						triggerDesc.mName,
-						triggerDesc.mActionList.size());
+						int(triggerDesc.mActionList.size()));
 				}
 
 				const DWORD index = GetHashCode(name);

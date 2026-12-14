@@ -39,7 +39,7 @@ enum
 
 struct DBQUERY
 {
-	DWORD dwMessageID;
+	DWORD_PTR dwMessageID;	// a g_DBMsgFunc index, or a callback pointer
 	DWORD dwID;
 	BYTE dbcontype;
 	BYTE QueryType;
@@ -55,7 +55,7 @@ struct DBQUERY
 		strncpy( strQuery, pSrc->strQuery, MAX_LENGTH_QUERY-1 );
 		strQuery[MAX_LENGTH_QUERY-1] = 0;		
 	}
-	void SetQuery(BYTE dbcontype,BYTE QueryType,DWORD dwMessageID,char* strQuery,DWORD ID)
+	void SetQuery(BYTE dbcontype,BYTE QueryType,DWORD_PTR dwMessageID,char* strQuery,DWORD ID)
 	{
 		this->dwMessageID	= dwMessageID;
 		this->dwID			= ID;
@@ -95,7 +95,7 @@ struct DBTH
 	void Release();
 
 	BOOL Query(DBQUERY* pQuery);
-	void DeletePointer(LPDBMESSAGE pMessage,DWORD ret);
+	void DeletePointer(LPDBMESSAGE pMessage,DWORD_PTR ret);
 };
 
 class CDataBase  

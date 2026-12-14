@@ -35,7 +35,7 @@ void CGuildWarehouse::AddWarehousePlayer(DWORD PlayerID, BYTE TabNum)
 	PTRLISTPOS pos = m_WarehousePlayerList[TabNum].GetHeadPosition();
 	while(pos)
 	{
-		DWORD PID = (DWORD)m_WarehousePlayerList[TabNum].GetAt(pos);
+		DWORD PID = (DWORD)(DWORD_PTR)m_WarehousePlayerList[TabNum].GetAt(pos);
 		if(PID == PlayerID)
 		{
 			return;
@@ -44,7 +44,7 @@ void CGuildWarehouse::AddWarehousePlayer(DWORD PlayerID, BYTE TabNum)
 		m_WarehousePlayerList[TabNum].GetNext(pos);
 	}
 
-	m_WarehousePlayerList[TabNum].AddTail((void*)PlayerID);	
+	m_WarehousePlayerList[TabNum].AddTail((void*)(DWORD_PTR)PlayerID);	
 }
 
 void CGuildWarehouse::RemoveWarehousePlayer(DWORD PlayerID, BYTE TabNum)
@@ -52,7 +52,7 @@ void CGuildWarehouse::RemoveWarehousePlayer(DWORD PlayerID, BYTE TabNum)
 	PTRLISTPOS pos = m_WarehousePlayerList[TabNum].GetHeadPosition();
 	while(pos)
 	{
-		DWORD PID = (DWORD)m_WarehousePlayerList[TabNum].GetAt(pos);
+		DWORD PID = (DWORD)(DWORD_PTR)m_WarehousePlayerList[TabNum].GetAt(pos);
 		if(PID == PlayerID)
 		{
 			m_WarehousePlayerList[TabNum].RemoveAt(pos);
@@ -69,7 +69,7 @@ void CGuildWarehouse::SendtoWarehousePlayer(BYTE TabNum, MSGBASE* msg, int size,
 	PTRLISTPOS pos = m_WarehousePlayerList[TabNum].GetHeadPosition();
 	while(pos)
 	{
-		DWORD PlayerID = (DWORD)m_WarehousePlayerList[TabNum].GetAt(pos);
+		DWORD PlayerID = (DWORD)(DWORD_PTR)m_WarehousePlayerList[TabNum].GetAt(pos);
 		CPlayer* pPlayer = (CPlayer*)g_pUserTable->FindUser(PlayerID);
 		if(!pPlayer)
 			m_WarehousePlayerList[TabNum].RemoveAt(pos);

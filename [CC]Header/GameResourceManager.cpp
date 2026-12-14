@@ -2658,7 +2658,7 @@ void CGameResourceManager::LoadHousing_FurnitureList()
 				sprintf(MsgBuf,"Invalid Funiture Index : %d" ,pInfo->dwFurnitureIndex );
 				MessageBox(NULL, MsgBuf , "Error",  MB_OK);
 				#endif
-				__asm int 3;
+				__debugbreak();
 			}
 			SafeStrCpy( pInfo->szModelFileName , pName , 256 );	//@@모델파일이름 
 			//090325 pdy
@@ -4067,7 +4067,9 @@ void CGameResourceManager::LoadEnchantScript()
 		case TypeLvBonusRate:
 			{
 				const LEVELTYPE minimumLevel = LEVELTYPE(atoi(token));
-				const LEVELTYPE maxmiumLevel = LEVELTYPE(strtok(0, separator));
+				// The original casts the token's pointer, not its number (atoi), so the key is a pointer's low
+				// bits. Kept as it was; the DWORD_PTR makes the cast explicit for 64-bit builds.
+				const LEVELTYPE maxmiumLevel = LEVELTYPE(DWORD_PTR(strtok(0, separator)));
 
 				stEnchantLvBonusRate& bonus = m_EnchantLvBonusInfoList[BYTE(maxmiumLevel)];
 				bonus.minLevel = minimumLevel;

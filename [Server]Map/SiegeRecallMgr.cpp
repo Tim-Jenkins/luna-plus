@@ -976,7 +976,7 @@ void CSiegeRecallMgr::Check_ObjectDie(CObject* pKiller, DWORD dwObjectID, BYTE I
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckBefor[1024] = {0, } ;
-		sprintf( szCheckBefor, "Befor Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckBefor, "Befor Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckBefor ) ;
 	}
 
@@ -1141,7 +1141,7 @@ void CSiegeRecallMgr::Check_ObjectDie(CObject* pKiller, DWORD dwObjectID, BYTE I
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckAfter[1024] = {0, } ;
-		sprintf( szCheckAfter, "After Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckAfter, "After Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckAfter ) ;
 	}
 
@@ -1439,7 +1439,7 @@ void CSiegeRecallMgr::Remove_AllMapAllObj( void* pMsg )
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckBefor[1024] = {0, } ;
-		sprintf( szCheckBefor, "Befor Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckBefor, "Befor Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckBefor ) ;
 	}
 
@@ -1496,7 +1496,7 @@ void CSiegeRecallMgr::Remove_AllMapAllObj( void* pMsg )
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckAfter[1024] = {0, } ;
-		sprintf( szCheckAfter, "After Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckAfter, "After Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckAfter ) ;
 	}
 }
@@ -2074,7 +2074,7 @@ void CSiegeRecallMgr::Cheat_ExcuteNextStep( void* pMsg )
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckBefor[1024] = {0, } ;
-		sprintf( szCheckBefor, "Befor Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckBefor, "Befor Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckBefor ) ;
 	}
 
@@ -2148,7 +2148,7 @@ void CSiegeRecallMgr::Cheat_ExcuteNextStep( void* pMsg )
 	if( IsSiegeWarfareZone )
 	{
 		char szCheckAfter[1024] = {0, } ;
-		sprintf( szCheckAfter, "After Count - %d\n", m_mAddObj.size() ) ;
+		sprintf( szCheckAfter, "After Count - %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szCheckAfter ) ;
 	}
 }
@@ -2165,7 +2165,7 @@ void CSiegeRecallMgr::Clear_RecallInfo()
 	// 081028 LYW --- SiegeRecallMgr : 
 	if( IsSiegeWarfareZone )
 	{
-		sprintf( szLog, "Currnet Recall Count : %d\n", m_mAddObj.size() ) ;
+		sprintf( szLog, "Currnet Recall Count : %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szLog ) ;
 	}
 
@@ -2182,7 +2182,7 @@ void CSiegeRecallMgr::Clear_RecallInfo()
 
 	if( IsSiegeWarfareZone )
 	{
-		sprintf( szLog, "After clear recall info : %d\n", m_mAddObj.size() ) ;
+		sprintf( szLog, "After clear recall info : %d\n", int(m_mAddObj.size()) ) ;
 		WriteCatapultLog( szLog ) ;
 	}
 

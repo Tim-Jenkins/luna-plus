@@ -1,0 +1,286 @@
+// Win32 kernel objects for the Linux server build (#12): events, semaphores and threads behind
+// HANDLEs, with WaitForSingleObject, WaitForMultipleObjects and CloseHandle.
+//
+// One lock and one condition variable serve every object. A wait sleeps until any object
+// changes, then checks its own again. Simple, and fast enough for the servers' few waits.
+#include <windows.h>
+#include <process.h>
+#include <chrono>
+#include <condition_variable>
+#include <mutex>
+#include <pthread.h>
+
+namespace
+{
+	std::mutex lock;
+	std::condition_variable changed;
+
+	struct Object
+	{
+		int references = 1;
+		virtual ~Object() {}
+		virtual bool IsSignaled() const = 0;
+		virtual void Consume() {}	// what a successful wait does to it
+	};
+
+	struct Event : Object
+	{
+		bool manualReset;
+		bool signaled;
+		Event(bool manual, bool initial) : manualReset(manual), signaled(initial) {}
+		bool IsSignaled() const override { return signaled; }
+		void Consume() override { if (!manualReset) signaled = false; }
+	};
+
+	struct Semaphore : Object
+	{
+		LONG count;
+		LONG maximum;
+		Semaphore(LONG initial, LONG max) : count(initial), maximum(max) {}
+		bool IsSignaled() const override { return count > 0; }
+		void Consume() override { --count; }
+	};
+
+	struct Thread : Object
+	{
+		bool finished = false;
+		DWORD exitCode = STILL_ACTIVE;
+		unsigned (*start)(void*) = nullptr;
+		void* arg = nullptr;
+		bool IsSignaled() const override { return finished; }
+	};
+
+	Object* ToObject(HANDLE handle)
+	{
+		return handle && handle != INVALID_HANDLE_VALUE ? static_cast<Object*>(handle) : nullptr;
+	}
+
+	void Release(Object* object)	// with the lock held
+	{
+		if (--object->references == 0)
+			delete object;
+	}
+
+	void* RunThread(void* p)
+	{
+		Thread* thread = static_cast<Thread*>(p);
+		const unsigned code = thread->start(thread->arg);
+		std::lock_guard<std::mutex> hold(lock);
+		thread->finished = true;
+		thread->exitCode = code;
+		changed.notify_all();
+		Release(thread);
+		return nullptr;
+	}
+
+	// Waits until wanted() is true or the timeout passes; returns false on timeout.
+	template<class Wanted>
+	bool WaitUntil(std::unique_lock<std::mutex>& held, DWORD milliseconds, Wanted wanted)
+	{
+		if (milliseconds == INFINITE)
+		{
+			changed.wait(held, wanted);
+			return true;
+		}
+		return changed.wait_for(held, std::chrono::milliseconds(milliseconds), wanted);
+	}
+}
+
+HANDLE CreateEventA(LPSECURITY_ATTRIBUTES, BOOL manualReset, BOOL initialState, LPCSTR)
+{
+	return new Event(manualReset != FALSE, initialState != FALSE);
+}
+
+BOOL SetEvent(HANDLE handle)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	Event* event = dynamic_cast<Event*>(ToObject(handle));
+	if (!event)
+		return FALSE;
+	event->signaled = true;
+	changed.notify_all();
+	return TRUE;
+}
+
+BOOL ResetEvent(HANDLE handle)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	Event* event = dynamic_cast<Event*>(ToObject(handle));
+	if (!event)
+		return FALSE;
+	event->signaled = false;
+	return TRUE;
+}
+
+HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES, LONG initialCount, LONG maximumCount, LPCSTR)
+{
+	return new Semaphore(initialCount, maximumCount);
+}
+
+BOOL ReleaseSemaphore(HANDLE handle, LONG releaseCount, LPLONG previousCount)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	Semaphore* semaphore = dynamic_cast<Semaphore*>(ToObject(handle));
+	if (!semaphore || releaseCount <= 0 || semaphore->count + releaseCount > semaphore->maximum)
+		return FALSE;
+	if (previousCount)
+		*previousCount = semaphore->count;
+	semaphore->count += releaseCount;
+	changed.notify_all();
+	return TRUE;
+}
+
+BOOL CloseHandle(HANDLE handle)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	Object* object = ToObject(handle);
+	if (!object)
+		return FALSE;
+	Release(object);
+	return TRUE;
+}
+
+DWORD WaitForSingleObject(HANDLE handle, DWORD milliseconds)
+{
+	std::unique_lock<std::mutex> held(lock);
+	Object* object = ToObject(handle);
+	if (!object)
+		return WAIT_FAILED;
+	if (!WaitUntil(held, milliseconds, [object] { return object->IsSignaled(); }))
+		return WAIT_TIMEOUT;
+	object->Consume();
+	return WAIT_OBJECT_0;
+}
+
+DWORD WaitForMultipleObjects(DWORD count, const HANDLE* handles, BOOL waitAll, DWORD milliseconds)
+{
+	std::unique_lock<std::mutex> held(lock);
+	for (DWORD i = 0; i < count; ++i)
+		if (!ToObject(handles[i]))
+			return WAIT_FAILED;
+	DWORD first = 0;
+	auto ready = [&] {
+		if (waitAll)
+		{
+			for (DWORD i = 0; i < count; ++i)
+				if (!ToObject(handles[i])->IsSignaled())
+					return false;
+			return true;
+		}
+		for (DWORD i = 0; i < count; ++i)
+			if (ToObject(handles[i])->IsSignaled())
+			{
+				first = i;	// the lowest index wins, as on Windows
+				return true;
+			}
+		return false;
+	};
+	if (!WaitUntil(held, milliseconds, ready))
+		return WAIT_TIMEOUT;
+	if (waitAll)
+	{
+		for (DWORD i = 0; i < count; ++i)
+			ToObject(handles[i])->Consume();
+		return WAIT_OBJECT_0;
+	}
+	ToObject(handles[first])->Consume();
+	return WAIT_OBJECT_0 + first;
+}
+
+// The handle is the thread object; the new thread holds its own reference until it ends.
+// CREATE_SUSPENDED isn't supported.
+uintptr_t _beginthreadex(void*, unsigned stackSize, unsigned (*start)(void*), void* arg, unsigned, unsigned* threadId)
+{
+	Thread* thread = new Thread;
+	thread->start = start;
+	thread->arg = arg;
+	thread->references = 2;
+
+	pthread_attr_t attributes;
+	pthread_attr_init(&attributes);
+	pthread_attr_setdetachstate(&attributes, PTHREAD_CREATE_DETACHED);
+	if (stackSize)
+		pthread_attr_setstacksize(&attributes, stackSize);
+	pthread_t id;
+	const int result = pthread_create(&id, &attributes, RunThread, thread);
+	pthread_attr_destroy(&attributes);
+	if (result)
+	{
+		delete thread;
+		return 0;
+	}
+	if (threadId)
+		*threadId = unsigned(uintptr_t(id));
+	return uintptr_t(static_cast<HANDLE>(static_cast<Object*>(thread)));
+}
+
+void _endthreadex(unsigned code)
+{
+	// Only the thread's own function returning is supported, so the object gets its exit code.
+	(void)code;
+	abort();
+}
+
+namespace
+{
+	struct PlainStart
+	{
+		void (*start)(void*);
+		void* arg;
+	};
+
+	unsigned RunPlain(void* p)
+	{
+		PlainStart start = *static_cast<PlainStart*>(p);
+		delete static_cast<PlainStart*>(p);
+		start.start(start.arg);
+		return 0;
+	}
+
+	struct ApiStart
+	{
+		LPTHREAD_START_ROUTINE start;
+		void* arg;
+	};
+
+	unsigned RunApi(void* p)
+	{
+		ApiStart start = *static_cast<ApiStart*>(p);
+		delete static_cast<ApiStart*>(p);
+		return unsigned(start.start(start.arg));
+	}
+}
+
+// _beginthread's handle closes itself when the thread ends, as on Windows.
+uintptr_t _beginthread(void (*start)(void*), unsigned stackSize, void* arg)
+{
+	const uintptr_t handle = _beginthreadex(nullptr, stackSize, RunPlain, new PlainStart{ start, arg }, 0, nullptr);
+	if (!handle)
+		return uintptr_t(-1);
+	CloseHandle(HANDLE(handle));
+	return handle;
+}
+
+void _endthread(void)
+{
+	abort();
+}
+
+HANDLE CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T stackSize, LPTHREAD_START_ROUTINE start, LPVOID arg, DWORD, LPDWORD threadId)
+{
+	unsigned id = 0;
+	const uintptr_t handle = _beginthreadex(nullptr, unsigned(stackSize), RunApi, new ApiStart{ start, arg }, 0, &id);
+	if (threadId)
+		*threadId = id;
+	return HANDLE(handle);
+}
+
+BOOL GetExitCodeThread(HANDLE handle, LPDWORD exitCode)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	Thread* thread = dynamic_cast<Thread*>(ToObject(handle));
+	if (!thread)
+		return FALSE;
+	*exitCode = thread->exitCode;
+	return TRUE;
+}

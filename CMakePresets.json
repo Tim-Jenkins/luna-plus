@@ -22,12 +22,43 @@
       "cacheVariables": {
         "VCPKG_TARGET_TRIPLET": "x64-windows-static"
       }
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux 64-bit (clang, Ninja): the server code ported so far (#12)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/linux",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
     }
   ],
   "buildPresets": [
-    { "name": "win32-release", "configurePreset": "win32", "configuration": "Release" },
-    { "name": "win32-debug", "configurePreset": "win32", "configuration": "Debug" },
-    { "name": "win64-release", "configurePreset": "win64", "configuration": "Release" },
-    { "name": "win64-debug", "configurePreset": "win64", "configuration": "Debug" }
+    {
+      "name": "win32-release",
+      "configurePreset": "win32",
+      "configuration": "Release"
+    },
+    {
+      "name": "win32-debug",
+      "configurePreset": "win32",
+      "configuration": "Debug"
+    },
+    {
+      "name": "win64-release",
+      "configurePreset": "win64",
+      "configuration": "Release"
+    },
+    {
+      "name": "win64-debug",
+      "configurePreset": "win64",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-release",
+      "configurePreset": "linux"
+    }
   ]
 }

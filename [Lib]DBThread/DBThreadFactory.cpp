@@ -90,6 +90,9 @@ STDMETHODIMP DBThreadFactory::LockServer(BOOL)
 }
 
 // Exported (dbthreaddll.def): creates the DB thread object without COM registration (#12).
+#ifndef _WIN32
+__attribute__((visibility("default")))	// the Linux shared library's only export
+#endif
 extern "C" HRESULT CreateDBThread(REFIID riid, void** ppv)
 {
 	DBThreadFactory factory;

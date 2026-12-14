@@ -882,7 +882,7 @@ BOOL	CDB::Login(LPDBCON pCon, LPSTR szTableName, LPSTR pColID, LPSTR pColPW, LPS
 		if (retCode == SQL_SUCCESS)
 		{
 			retCode = SQLGetData(pCon->hStmt, 1, sqlType, pRetValue, iLength, &cbValue);
-			if (retCode == SQL_SUCCESS && pRetValue> 0)
+			if (retCode == SQL_SUCCESS && pRetValue != NULL)
 			{
 				SQLFreeStmt(pCon->hStmt,SQL_CLOSE);
 				return 1;
@@ -939,7 +939,7 @@ BOOL	CDB::SimpleLogin(LPDBCON pCon,LPSTR pID, LPSTR pPW, LPVOID pRetValue)
 		if (retCode == SQL_SUCCESS)
 		{
 			retCode = SQLGetData(pCon->hStmt, 1, SQL_C_UBIGINT, pRetValue, 4, &cbValue);
-			if (retCode == SQL_SUCCESS && pRetValue> 0)
+			if (retCode == SQL_SUCCESS && pRetValue != NULL)
 			{
 				SQLFreeStmt(pCon->hStmt,SQL_CLOSE);
 				return 1;

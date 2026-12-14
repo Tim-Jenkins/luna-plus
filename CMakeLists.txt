@@ -1,10 +1,22 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(LunaPlus LANGUAGES C CXX RC)
+project(LunaPlus LANGUAGES C CXX)
+
+set(LUNA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
+list(APPEND CMAKE_MODULE_PATH "${LUNA_ROOT}/cmake")
+
+# Linux builds the servers only, a piece at a time (#12; docs/linux.md).
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  include(LunaLinux)
+  add_subdirectory("[Lib]YHLibrary")
+  add_subdirectory("[Lib]DBThread")
+  return()
+endif()
 
 if(NOT MSVC)
-  message(FATAL_ERROR "LUNA builds with MSVC only for now (see docs/adr/0001).")
+  message(FATAL_ERROR "LUNA builds with MSVC, or on Linux with clang (docs/adr/0001, docs/linux.md).")
 endif()
+enable_language(RC)
 # 64-bit builds (#10) are in progress: they build only the projects ported so far (see below).
 if(CMAKE_SIZEOF_VOID_P EQUAL 8)
   set(LUNA_64BIT ON)
@@ -13,8 +25,6 @@ else()
   set(LUNA_64BIT OFF)
 endif()
 
-set(LUNA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}")
-list(APPEND CMAKE_MODULE_PATH "${LUNA_ROOT}/cmake")
 include(LunaLegacy)
 
 # Static CRT everywhere; see docs/adr/0001.

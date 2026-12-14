@@ -72,3 +72,11 @@ CF4DyuchiNET::~CF4DyuchiNET()
 	
 //	MessageBox(NULL,"destoryed factory","hoho",NULL);
 }
+// Exported (I4DyuchiNET.def): creates the network object without COM registration (#12).
+extern "C" HRESULT Create4DyuchiNET(REFIID riid, void** ppv)
+{
+	CF4DyuchiNET factory;
+	factory.AddRef();	// on the stack: keep Release from deleting it
+
+	return factory.CreateInstance(NULL, riid, ppv);
+}

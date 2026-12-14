@@ -4,7 +4,7 @@ How to run the Distribute, Agent and Map servers against a local database, and p
 
 The setup this was written for is a Mac running SQL Server in Docker, plus a Windows 11 ARM VM in UTM that runs the servers and client. The steps are the same on a Windows PC: just run SQL Server wherever is convenient.
 
-On a Mac with Apple Silicon, use an ARM (aarch64) Windows VM, not an emulated x86 one. The servers and client are 32-bit x86, and Windows on ARM runs them with its own x86 emulation, while the rest of Windows runs natively. In an emulated x86 VM (QEMU emulating the whole machine) everything is slow: the client takes about 5 minutes to show the login screen and about 6 minutes to load a map. On an ARM VM those take about 30 seconds and 1 minute. Nothing in these steps changes for ARM: the 32-bit ODBC admin and `regsvr32` are in `C:\Windows\SysWOW64`, and the 32-bit "SQL Server" ODBC driver comes with Windows.
+On a Mac with Apple Silicon, use an ARM (aarch64) Windows VM, not an emulated x86 one. The servers and client are 32-bit x86, and Windows on ARM runs them with its own x86 emulation, while the rest of Windows runs natively. In an emulated x86 VM (QEMU emulating the whole machine) everything is slow: the client takes about 5 minutes to show the login screen and about 6 minutes to load a map. On an ARM VM those take about 30 seconds and 1 minute. Nothing in these steps changes for ARM: the 32-bit ODBC admin is in `C:\Windows\SysWOW64`, and the 32-bit "SQL Server" ODBC driver comes with Windows.
 
 ## 1. Binaries
 
@@ -70,19 +70,13 @@ Run all three servers from one folder. Each server reads its config relative to 
    - **Minimal data.** Run `python3 tools/build_minimal_data.py`. This is the hand-written set from `data/minimal/` (#21): map 20 only, a few NPCs and monsters, no items or quests.
 
    Copy the contents of `build/data/` into the folder. Copy `System/Map/<map>.ttb` for each map you run (`20.ttb` at least) from the client install into `System\Map\` if the data didn't include it.
-4. Register the two COM DLLs from an administrator prompt, using the 32-bit `regsvr32`:
-   ```powershell
-   C:\Windows\SysWOW64\regsvr32.exe C:\luna\server\DBThread.dll
-   C:\Windows\SysWOW64\regsvr32.exe C:\luna\server\INetwork.dll
-   ```
-   `INetwork.dll` is the `4DyuchiNET_Latest` network library. Without this step, the servers fail with "unregistered Component". (Servers built before #24 also needed `MHConsole.dll` from the original server package, registered the same way. The console window is now part of each server.)
+4. Keep `INetwork.dll` (the `4DyuchiNET_Latest` network library) and `DBThread.dll` next to the server executables. The servers load them like any other DLL; they no longer need registering with `regsvr32` (#12). Servers built before #12 created them through COM and failed with "unregistered Component" unless both were registered with `C:\Windows\SysWOW64\regsvr32.exe`. (Servers built before #24 also needed `MHConsole.dll` from the original server package. The console window is now part of each server.)
 
 ### 64-bit servers (optional)
 
 CI also builds 64-bit servers (`luna-win64-release`: the three servers, `INetwork.dll`, `DBThread.dll` and `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). They work with the same 32-bit client and data. To run them:
 1. Make a second folder, e.g. `C:\luna\server64`, set up as above, with the 64-bit binaries in place of the 32-bit ones.
-2. Register its two COM DLLs with the 64-bit `regsvr32`, `C:\Windows\System32\regsvr32.exe`. 32-bit and 64-bit registrations are kept apart, so both sets of servers stay registered.
-3. Add the same three DSNs in the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe`. It keeps its own list.
+2. Add the same three DSNs in the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe`. It keeps its own list.
 
 ## 5. Start the servers
 

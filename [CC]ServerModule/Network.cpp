@@ -36,7 +36,7 @@ void CNetwork::Init(DESC_NETWORK * desc)
 	if(!g_pServerTable) return;
 	
 	HRESULT hr;
-	hr = CoCreateInstance( CLSID_4DyuchiNET, NULL, CLSCTX_INPROC_SERVER, IID_4DyuchiNET, (void**)&m_pINet);
+	hr = Create4DyuchiNET( IID_4DyuchiNET, (void**)&m_pINet);
 	if (FAILED(hr))
 		return;
 	// 080813 LUJ, 수정된 inetwork.dll은 4개의 인자 값을 받는다

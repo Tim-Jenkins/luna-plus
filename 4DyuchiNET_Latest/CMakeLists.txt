@@ -1,5 +1,5 @@
-# Converted from I4DyuchiNET.vcproj (Release|Win32). In-process COM server (INetwork.dll);
-# the servers create it with CoCreateInstance, so it must be registered with regsvr32.
+# Converted from I4DyuchiNET.vcproj (Release|Win32). INetwork.dll. The servers link its import
+# library and call Create4DyuchiNET; the COM registration exports remain but aren't needed.
 add_library(4DyuchiNET SHARED
   "dynamic_memory.cpp"
   "memory_object.cpp"

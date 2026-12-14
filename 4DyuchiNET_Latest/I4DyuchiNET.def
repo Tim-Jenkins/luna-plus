@@ -1,5 +1,5 @@
 
-LIBRARY     4DYUCHI.NET
+LIBRARY     INetwork
 
 DESCRIPTION '4DYUCHI.NET NETWORK MODULE. 2000. yuchi'
 
@@ -8,3 +8,4 @@ EXPORTS
   DllCanUnloadNow PRIVATE
   DllRegisterServer PRIVATE
   DllUnregisterServer PRIVATE
+  Create4DyuchiNET

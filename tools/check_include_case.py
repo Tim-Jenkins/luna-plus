@@ -26,6 +26,7 @@ TARGETS = {
     "[Lib]YHLibrary": [],
     "4DyuchiNET_Latest": [],
     "[Lib]DBThread": [],
+    "4DyuchiGXGFunc": [],
     "[Server]Distribute": ["[Lib]YHLibrary", "4DyuchiGXGFunc"],
     "[Server]Agent": ["[Lib]YHLibrary", "4DyuchiGXGFunc"],
     "[Server]Map": ["[Lib]YHLibrary", "4DyuchiGXGFunc"],
@@ -81,6 +82,9 @@ def resolve(base, include):
     return os.path.normpath(path), "".join(out)
 
 
+SOURCE_PROBLEMS = []
+
+
 def target_info(target):
     text = open(os.path.join(ROOT, target, "CMakeLists.txt"), encoding="latin-1").read()
     here = os.path.join(ROOT, target)
@@ -90,6 +94,12 @@ def target_info(target):
         return os.path.normpath(p if os.path.isabs(p) else os.path.join(here, p))
 
     sources = [expand(s) for s in SOURCE_RE.findall(text)]
+    # A source path's case must match too: CMake on Linux can't find it otherwise.
+    for raw in SOURCE_RE.findall(text):
+        rel = raw.replace("${LUNA_ROOT}", os.path.relpath(ROOT, here)).replace("${CMAKE_CURRENT_SOURCE_DIR}", ".")
+        found = resolve(here if not os.path.isabs(rel) else "/", rel)
+        if found and found[1] != rel:
+            SOURCE_PROBLEMS.append(f"{target}/CMakeLists.txt: \"{raw}\" -> \"{found[1]}\"")
     dirs = [here]
     for block in re.findall(r"target_include_directories\([^)]*\)", text, re.S):
         dirs += [expand(d) for d in re.findall(r'"([^"]+)"', block)]
@@ -139,6 +149,11 @@ def check(fix):
             if os.path.isfile(src):
                 visit(src, [])
 
+    for line in sorted(set(SOURCE_PROBLEMS)):
+        print(line)
+    if SOURCE_PROBLEMS:
+        print("source paths in CMakeLists.txt don't match their file's case (fix by hand)")
+        return 1
     for line in sorted(conflicts):
         print(f"conflict: {line}")
     if conflicts:

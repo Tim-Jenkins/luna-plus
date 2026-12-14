@@ -45,7 +45,7 @@ add_executable(AgentServer WIN32
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"
   "../[CC]Header/TargetList/TargetListIterator.cpp"
-  "../[CC]Header/Aes/aes.cpp"
+  "../[CC]Header/AES/aes.cpp"
   "../hseos/Family/SHFamily.cpp"
   "../hseos/Family/SHFamilyManager.cpp"
   "../hseos/Group/SHGroup.cpp"

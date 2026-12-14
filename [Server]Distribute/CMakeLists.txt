@@ -34,7 +34,7 @@ set(DISTRIBUTE_SOURCES
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"
   "../[CC]Header/TargetList/TargetListIterator.cpp"
-  "../[CC]Header/Aes/aes.cpp"
+  "../[CC]Header/AES/aes.cpp"
   "../hseos/Debug/SHDebug.cpp"
 )
 if(WIN32)

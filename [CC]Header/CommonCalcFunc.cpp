@@ -47,6 +47,13 @@ DWORD GetBonusEnchantValue(const ITEM_INFO& info, const ITEM_OPTION& option, DWO
 	//
 	//				B																 C											D															E
 	//				(보너스상수1 * 인챈트 레벨 * (인챈트 레벨 + 1) / 보너스상수2) * { (인챈트 수치 * (인챈트 레벨 * 2 + 1 )) + (아이템 능력 * 인챈트 레벨 * (인챈트 레벨 + 1) * 0.0015) + (아이템 등급 * (인챈트 레벨 * 아이템 레벨 * 0.01 + 아이템 등급 + 1)) }	
+	// No #LevelBonusRate entry for this level (the 2008 data has none) means no bonus. Dividing by
+	// the empty entry's 0 made a NaN, which happened to convert to 0 (#70).
+	if( 0 == pEnchantLvBonusRate.fEnchantLvRate2 )
+	{
+		return 0;
+	}
+
 	const float b = pEnchantLvBonusRate.fEnchantLvRate1 * option.mEnchant.mLevel * (option.mEnchant.mLevel + 1) / pEnchantLvBonusRate.fEnchantLvRate2;
 	const float c = info.EnchantDeterm * (option.mEnchant.mLevel * 2.0f + 1.0f);
 	const float d = float( itemValue ) * option.mEnchant.mLevel * (option.mEnchant.mLevel + 1.0f) * 0.0015f;

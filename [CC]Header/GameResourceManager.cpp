@@ -4067,9 +4067,9 @@ void CGameResourceManager::LoadEnchantScript()
 		case TypeLvBonusRate:
 			{
 				const LEVELTYPE minimumLevel = LEVELTYPE(atoi(token));
-				// The original casts the token's pointer, not its number (atoi), so the key is a pointer's low
-				// bits. Kept as it was; the DWORD_PTR makes the cast explicit for 64-bit builds.
-				const LEVELTYPE maxmiumLevel = LEVELTYPE(DWORD_PTR(strtok(0, separator)));
+				// The original cast the token's pointer here, not its number, so entries were keyed by an
+				// address (#70).
+				const LEVELTYPE maxmiumLevel = LEVELTYPE(atoi(strtok(0, separator)));
 
 				stEnchantLvBonusRate& bonus = m_EnchantLvBonusInfoList[BYTE(maxmiumLevel)];
 				bonus.minLevel = minimumLevel;

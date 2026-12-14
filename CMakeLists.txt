@@ -9,6 +9,7 @@ list(APPEND CMAKE_MODULE_PATH "${LUNA_ROOT}/cmake")
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   include(LunaLinux)
   add_subdirectory("[Lib]YHLibrary")
+  add_subdirectory("[Lib]DBThread")
   return()
 endif()
 

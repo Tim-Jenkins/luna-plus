@@ -31,6 +31,8 @@ static inline bool operator!=(REFGUID a, REFGUID b) { return !(a == b); }
 #define STDMETHOD(method) virtual HRESULT method
 #define STDMETHOD_(type, method) virtual type method
 #define STDMETHODIMP HRESULT
+#define STDAPI extern "C" HRESULT
+#define STDAPI_(type) extern "C" type
 #define STDMETHODIMP_(type) type
 #define PURE = 0
 #define THIS_

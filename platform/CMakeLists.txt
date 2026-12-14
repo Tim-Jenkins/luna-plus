@@ -4,6 +4,8 @@ add_library(luna_platform STATIC
   "src/sync.cpp"
   "src/time.cpp"
   "src/process.cpp"
+  "src/handles.cpp"
+  "src/com.cpp"
 )
 target_include_directories(luna_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_options(luna_platform PRIVATE -include luna_compat.h -fms-extensions)

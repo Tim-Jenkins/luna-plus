@@ -213,6 +213,27 @@ void EnterCriticalSection(LPCRITICAL_SECTION section);
 BOOL TryEnterCriticalSection(LPCRITICAL_SECTION section);
 void LeaveCriticalSection(LPCRITICAL_SECTION section);
 
+// Kernel objects: events, semaphores and threads, closed with CloseHandle
+typedef struct _SECURITY_ATTRIBUTES {
+	DWORD nLength;
+	LPVOID lpSecurityDescriptor;
+	BOOL bInheritHandle;
+} SECURITY_ATTRIBUTES, *PSECURITY_ATTRIBUTES, *LPSECURITY_ATTRIBUTES;
+typedef DWORD (*LPTHREAD_START_ROUTINE)(LPVOID);
+#define STILL_ACTIVE 259
+HANDLE CreateEventA(LPSECURITY_ATTRIBUTES attributes, BOOL manualReset, BOOL initialState, LPCSTR name);
+#define CreateEvent CreateEventA
+BOOL SetEvent(HANDLE event);
+BOOL ResetEvent(HANDLE event);
+HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES attributes, LONG initialCount, LONG maximumCount, LPCSTR name);
+#define CreateSemaphore CreateSemaphoreA
+BOOL ReleaseSemaphore(HANDLE semaphore, LONG releaseCount, LPLONG previousCount);
+HANDLE CreateThread(LPSECURITY_ATTRIBUTES attributes, SIZE_T stackSize, LPTHREAD_START_ROUTINE start, LPVOID arg, DWORD flags, LPDWORD threadId);
+BOOL GetExitCodeThread(HANDLE thread, LPDWORD exitCode);
+BOOL CloseHandle(HANDLE handle);
+DWORD WaitForSingleObject(HANDLE handle, DWORD milliseconds);
+DWORD WaitForMultipleObjects(DWORD count, const HANDLE* handles, BOOL waitAll, DWORD milliseconds);
+
 // Time
 DWORD GetTickCount(void);
 ULONGLONG GetTickCount64(void);
@@ -251,6 +272,16 @@ void OutputDebugStringA(LPCSTR text);
 #define IDNO 7
 int MessageBoxA(HWND window, LPCSTR text, LPCSTR caption, UINT type);
 #define MessageBox MessageBoxA
+
+// Window messages: the servers have no windows here. Posting fails; DBThread's window-message
+// path isn't used (the servers take DB results through an event).
+#define WM_USER 0x0400
+static inline BOOL PostMessageA(HWND, UINT, WPARAM, LPARAM) { return FALSE; }
+#define PostMessage PostMessageA
+static inline HWND GetActiveWindow(void) { return 0; }
+
+#define wsprintf sprintf
+#define wsprintfA sprintf
 
 #ifdef __cplusplus
 }

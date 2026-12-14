@@ -4,7 +4,6 @@
 #include <process.h>
 #include <mmsystem.h>
 #include <tchar.h>
-#include <pthread.h>
 
 static int failures;
 
@@ -40,10 +39,45 @@ int main()
 		threads[i] = _beginthreadex(NULL, 0, Worker, NULL, 0, NULL);
 	for (int i = 0; i < 4; ++i)
 		CHECK(threads[i] != 0);
-	Sleep(10);
-	for (int i = 0; i < 4; ++i)
-		pthread_join(pthread_t(threads[i]), NULL);
+	CHECK(WaitForMultipleObjects(4, (HANDLE*)threads, TRUE, 10000) == WAIT_OBJECT_0);
 	CHECK(counter == 400000);
+	for (int i = 0; i < 4; ++i)
+		CHECK(CloseHandle(HANDLE(threads[i])));
+
+	// Events: auto-reset ones are consumed by a wait; manual-reset ones stay set
+	HANDLE autoEvent = CreateEvent(NULL, FALSE, FALSE, NULL);
+	HANDLE manualEvent = CreateEvent(NULL, TRUE, FALSE, NULL);
+	CHECK(WaitForSingleObject(autoEvent, 20) == WAIT_TIMEOUT);
+	CHECK(SetEvent(autoEvent) && WaitForSingleObject(autoEvent, 0) == WAIT_OBJECT_0);
+	CHECK(WaitForSingleObject(autoEvent, 0) == WAIT_TIMEOUT);
+	CHECK(SetEvent(manualEvent) && WaitForSingleObject(manualEvent, 0) == WAIT_OBJECT_0);
+	CHECK(WaitForSingleObject(manualEvent, 0) == WAIT_OBJECT_0);
+	CHECK(ResetEvent(manualEvent) && WaitForSingleObject(manualEvent, 0) == WAIT_TIMEOUT);
+	HANDLE both[2] = { autoEvent, manualEvent };
+	SetEvent(manualEvent);
+	CHECK(WaitForMultipleObjects(2, both, FALSE, 0) == WAIT_OBJECT_0 + 1);
+	SetEvent(autoEvent);
+	CHECK(WaitForMultipleObjects(2, both, FALSE, 0) == WAIT_OBJECT_0);
+	CHECK(CloseHandle(autoEvent) && CloseHandle(manualEvent));
+
+	// A thread waiting on an event set by another
+	static HANDLE ping;
+	ping = CreateEvent(NULL, FALSE, FALSE, NULL);
+	struct Setter { static unsigned Run(void*) { Sleep(30); SetEvent(ping); return 7; } };
+	HANDLE setter = HANDLE(_beginthreadex(NULL, 0, Setter::Run, NULL, 0, NULL));
+	CHECK(WaitForSingleObject(ping, 5000) == WAIT_OBJECT_0);
+	CHECK(WaitForSingleObject(setter, 5000) == WAIT_OBJECT_0);
+	DWORD exitCode = 0;
+	CHECK(GetExitCodeThread(setter, &exitCode) && exitCode == 7);
+	CHECK(CloseHandle(setter) && CloseHandle(ping));
+
+	// Semaphores
+	HANDLE semaphore = CreateSemaphore(NULL, 1, 2, NULL);
+	CHECK(WaitForSingleObject(semaphore, 0) == WAIT_OBJECT_0 && WaitForSingleObject(semaphore, 0) == WAIT_TIMEOUT);
+	LONG previous = -1;
+	CHECK(ReleaseSemaphore(semaphore, 2, &previous) && previous == 0);
+	CHECK(!ReleaseSemaphore(semaphore, 1, NULL));
+	CHECK(CloseHandle(semaphore));
 	DeleteCriticalSection(&section);
 
 	// Interlocked: Increment and Decrement return the new value, the others the old one

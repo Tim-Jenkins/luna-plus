@@ -118,7 +118,11 @@ extern char _g_AssertErrorMessage[255];		// exist in ErrorMsg.cpp
 typedef unsigned int	UINT;
 
 //taiyo
+// Not on Linux (#12): the C++ library there uses max() as a name, and platform's windows.h
+// already has a max() function that does this.
+#ifdef _WIN32
 #define max( x, y) (((x) > (y)) ? (x) : (y))
+#endif
 #define abs( x ) (((x) < 0) ? -(x) : (x))
 #define sign( x ) ((x) > 0 ? 1 : ((x) == 0 ? 0: (-1)))
 

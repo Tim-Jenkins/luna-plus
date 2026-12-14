@@ -4,13 +4,15 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 
 - `platform/`: stand-ins for the Windows headers and calls the servers use, with a test.
 - `[Lib]YHLibrary`: the parts the servers use. `connection.cpp`, `MemoryPool.cpp`, `Strclass.cpp`, `Fileio.cpp` and `Encryptor.cpp` are left out; no server uses them.
+- `4DyuchiGXGFunc`: a static library here (a DLL on Windows), with the C versions of its x86 assembly from the 64-bit port.
 - `[Lib]DBThread`: `libDBThread.so`, against unixODBC, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only.
+- `[Server]Distribute`: compiled, not linked yet. Linking needs `4DyuchiNET`, the network library, which is the next step; nothing else is missing.
 
 Nothing runs yet. CI builds it on Ubuntu 24.04 (the `linux` job) and runs `platform_test`. It builds for x86-64 and for 64-bit ARM.
 
 ## Building
 
-On Linux with clang, CMake, Ninja and the unixODBC headers (`unixodbc-dev`):
+On Linux with clang, lld, CMake, Ninja, and the unixODBC and curl headers (`unixodbc-dev`, `libcurl4-openssl-dev`):
 
 ```sh
 cmake --preset linux
@@ -18,7 +20,7 @@ cmake --build --preset linux-release
 build/linux/platform/platform_test
 ```
 
-From macOS, the same commands run in a Docker container, for example an `ubuntu:24.04` image with `clang lld cmake ninja-build unixodbc-dev` installed, with the repo mounted.
+From macOS, the same commands run in a Docker container, for example an `ubuntu:24.04` image with `clang lld cmake ninja-build unixodbc-dev libcurl4-openssl-dev` installed, with the repo mounted.
 
 ## How it works
 
@@ -30,6 +32,17 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **`min` and `max`:** they're functions in the global namespace, not macros, so the C++ library's `std::min` and `std::max` still work.
 - **Case in file names:** Linux file names are case-sensitive, so every `#include` must name its file with the right case. `tools/check_include_case.py` checks this and CI runs it. Windows SDK headers are included in lowercase (`windows.h`, `winsock2.h`).
 - **ODBC:** `platform/include` wraps unixODBC's `sql.h`, `sqlext.h` and `sqltypes.h`. Each wrapper sets `ALREADY_HAVE_WINDOWS_TYPE` and supplies the ODBC types at Windows' sizes; otherwise unixODBC would define `DWORD` as a 64-bit `unsigned long`. `SQLLEN` is 64-bit, as in the 64-bit Windows build.
+- **`stdext::hash_map` and `hash_set`:** `platform/include` has `<hash_map>` and `<hash_set>`, which make them `std::unordered_map` and `std::unordered_set`.
+- **The console:** on Windows each server shows a console window (`[CC]ServerModule/Console.cpp`). On Linux, `ConsoleTerminal.cpp` takes its place:
+  - **Log lines:** they go to standard output.
+  - **Commands:** each line typed on standard input is a command. `menu` lists the window's menu items, and `menu N` runs one.
+  - **Closing:** `exit`, Ctrl+C or SIGTERM (`docker stop`) close the server.
+  - **Windows:** there are none. `GetActiveWindow()` names the console, and messages posted to it go into one queue, which the console reads. That is how a server's own `SendMessage(g_hWnd, WM_CLOSE, ...)` still closes it.
+- **Starting:** the servers start at `WinMain`. The `luna_winmain` library has a `main()` that calls it with the command line.
+- **One copy per server:** each server makes a named file mapping to see whether another copy is running. On Linux that is a lock on a file in `/tmp`.
+- **Crash dumps:** there are no minidumps on Linux (`MiniDumper` does nothing there). A crash leaves a core dump where the system allows one.
+- **Text:** `IsDBCSLeadByte` is always false. The servers handle English (single-byte) text only, as on an English Windows.
+- **Libraries named in the source:** `#pragma comment(lib, ...)` names Windows libraries. The build links with lld and tells it to ignore them.
 - **Shared libraries:** `4DyuchiNET` and `DBThread` will be shared libraries with hidden symbols, as DLLs are on Windows, because they define classes with the same names as the server code.
 
 ## Adding to it

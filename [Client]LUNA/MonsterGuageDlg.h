@@ -20,7 +20,7 @@ class CStatusIconDlg;
 class cCheckBox;
 class cMonsterTargetDlg;
 class cCharacterTargetDlg;
-enum EObjectKind;
+enum EObjectKind : int;
 
 // 070109 LYW --- Add enum for popup menu type.
 enum PopupMenu_Style

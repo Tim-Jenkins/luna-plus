@@ -4,7 +4,7 @@
 
 #define TRIGGERMGR (&Trigger::CManager::GetInstance())
 
-enum EObjectKind;
+enum EObjectKind : int;
 class CPlayer;
 
 namespace Trigger

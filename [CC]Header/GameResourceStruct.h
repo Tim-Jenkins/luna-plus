@@ -2,7 +2,7 @@
 #define __GAMERESOURCESTRUCT_H__
 
 class cActiveSkillInfo;
-enum EObjectKind;
+enum EObjectKind : int;
 
 class RECALLINFO
 {

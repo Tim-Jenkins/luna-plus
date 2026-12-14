@@ -1,6 +1,6 @@
 #pragma once
 
-enum EObjectKind;
+enum EObjectKind : int;
 class cMultiLineText;
 
 class COBalloonName  

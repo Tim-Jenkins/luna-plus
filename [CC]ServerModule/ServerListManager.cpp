@@ -164,7 +164,7 @@ BOOL CServerListManager::LoadFromText(const char* pFileName)
 		LPCTSTR seperator = _T("\\/");
 
 		for(LPCTSTR token = _tcstok(textDirectory, seperator);
-			0 < token;
+			0 != token;
 			token = _tcstok(0, seperator))
 		{
 			m_ServerSetNum = _ttoi(

@@ -9,6 +9,7 @@
 */
 #pragma once
 #include <queue>
+#include <curl/curl.h>
 
 class CBillConnector
 {
@@ -18,7 +19,7 @@ private:
 	DWORD mConnectTryCount;
 	LPCTSTR mCompanyCode;
 	char mGameServerName[32];
-	LPVOID mCurl;
+	CURL* mCurl;
 	SOCKET mSocket;
 
 	typedef DWORD UserIndex;

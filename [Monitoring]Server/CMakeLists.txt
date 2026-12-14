@@ -30,4 +30,4 @@ target_include_directories(MonitoringServer PRIVATE
 )
 luna_legacy_target(MonitoringServer MBCS)
 target_compile_definitions(MonitoringServer PRIVATE _MONITORINGSERVER _AES_FILE_)
-target_link_libraries(MonitoringServer PRIVATE YHLibrary ws2_32)
+target_link_libraries(MonitoringServer PRIVATE YHLibrary ws2_32 DBThread)

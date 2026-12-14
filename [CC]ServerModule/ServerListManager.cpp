@@ -73,6 +73,15 @@ void CServerListManager::Clear()
 	PTRLISTSEARCHEND
 
 	m_ServerInfoList.RemoveAll();
+	mPublicAddress.clear();
+}
+
+const char* CServerListManager::GetPublicAddress(WORD ServerKind, WORD ServerNum) const
+{
+	const std::map< DWORD, std::string >::const_iterator it = mPublicAddress.find(
+		MAKELONG(ServerNum, ServerKind));
+
+	return mPublicAddress.end() == it ? NULL : it->second.c_str();
 }
 
 BOOL CServerListManager::Add(SERVERINFO* pInfo)
@@ -257,6 +266,9 @@ BOOL CServerListManager::LoadFromText(const char* pFileName)
 		const char* const textUserPort = strtok(
 			0,
 			textSeperator);
+		const char* const textPublicAddress = strtok(
+			0,
+			textSeperator);
 
 		if(0 == textServerAddress)
 		{
@@ -294,6 +306,11 @@ BOOL CServerListManager::LoadFromText(const char* pFileName)
 
 		Add(
 			&info);
+
+		if(textPublicAddress)
+		{
+			mPublicAddress[MAKELONG(info.wServerNum, info.wServerKind)] = textPublicAddress;
+		}
 	}
 
 	return TRUE;

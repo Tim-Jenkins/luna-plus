@@ -10,6 +10,7 @@
 #include "BillConnector.h"
 #include "ChatRoomMgr.h"
 #include "ServerListManager.h"
+#include <WS2tcpip.h>
 
 extern int g_nServerSetNum;
 extern HWND g_hWnd;
@@ -456,6 +457,37 @@ void Userconn_Notify_UserLogIn_Ack(DWORD dwConnectionIndex, char* pMsg)
 		strcpy(msg.agentip,g_pServerSystem->GetFireWallIP());
 	else
 		strcpy(msg.agentip,pServerInfo->szIPForUser);
+
+	// A public address in serverlist.txt replaces the user address the Agent listens on. It may
+	// be a host name: look it up on every login, so a changed dynamic-DNS address is picked up.
+	if( const char* const publicAddress = SERVERLISTMGR->GetPublicAddress(
+		pServerInfo->wServerKind,
+		pServerInfo->wServerNum) )
+	{
+		addrinfo hints = {0};
+		hints.ai_family = AF_INET;
+		hints.ai_socktype = SOCK_STREAM;
+		addrinfo* result = NULL;
+
+		if( 0 == getaddrinfo(publicAddress, NULL, &hints, &result) && result )
+		{
+			const BYTE* const address = (const BYTE*)&((sockaddr_in*)result->ai_addr)->sin_addr;
+			_snprintf(
+				msg.agentip,
+				sizeof(msg.agentip) - 1,
+				"%u.%u.%u.%u",
+				address[0],
+				address[1],
+				address[2],
+				address[3]);
+			msg.agentip[sizeof(msg.agentip) - 1] = 0;
+			freeaddrinfo(result);
+		}
+		else
+		{
+			g_Console.LOG(4, "Can't resolve the public address %s; sending %s", publicAddress, msg.agentip);
+		}
+	}
 
 	msg.agentport = pServerInfo->wPortForUser;
 	g_Network.Send2User(pInfo->dwConnectionIndex,(char*)&msg, sizeof(msg));

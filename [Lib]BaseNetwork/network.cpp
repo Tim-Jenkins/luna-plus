@@ -6,6 +6,7 @@
 #include "accept.h"
 #include "switch_que.h"
 #include "connection.h"
+#include <WS2tcpip.h>
 
 CNetwork* g_pNetwork = NULL;
 void CNetwork::InitSocket()
@@ -236,6 +237,26 @@ DWORD CNetwork::ConnectToServer(char* szIP,WORD port)
 	addr.sin_family = AF_INET;
 	addr.sin_port   = htons(port);
 	addr.sin_addr.s_addr = inet_addr(szIP);
+
+	// Not a dotted IPv4 address: look it up as a host name (IPv4 only).
+	if(INADDR_NONE == addr.sin_addr.s_addr)
+	{
+		addrinfo hints = {0};
+		hints.ai_family = AF_INET;
+		hints.ai_socktype = SOCK_STREAM;
+		hints.ai_protocol = IPPROTO_TCP;
+
+		addrinfo* result = NULL;
+
+		if(0 != getaddrinfo(szIP, NULL, &hints, &result) || NULL == result)
+		{
+			closesocket(csock);
+			return NULL;
+		}
+
+		addr.sin_addr = ((sockaddr_in*)result->ai_addr)->sin_addr;
+		freeaddrinfo(result);
+	}
 	
 	if(connect(csock, (LPSOCKADDR)&addr, sizeof(addr)) < 0)
 	{

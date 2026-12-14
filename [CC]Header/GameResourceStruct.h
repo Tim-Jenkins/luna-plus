@@ -509,7 +509,8 @@ struct GAMEDESC_INI
 
 struct SEVERLIST
 {
-	char	DistributeIP[16];
+	// An IPv4 address or a host name. CMHFile::GetString reads up to its own 256-byte buffer.
+	char	DistributeIP[256];
 	WORD	DistributePort;
 	char	ServerName[64];
 	WORD	ServerNo;

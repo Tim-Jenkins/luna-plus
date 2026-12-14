@@ -1,5 +1,5 @@
-# Converted from DBThread.vcproj (Release|Win32). In-process COM server (DBThread.dll);
-# the servers create it with CoCreateInstance, so it must be registered with regsvr32.
+# Converted from DBThread.vcproj (Release|Win32). DBThread.dll. The servers link its import
+# library and call CreateDBThread; the COM registration exports remain but aren't needed.
 add_library(DBThread SHARED
   "CODB.CPP"
   "DB.cpp"

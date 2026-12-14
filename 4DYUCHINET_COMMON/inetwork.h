@@ -52,3 +52,7 @@ interface I4DyuchiNET : public IUnknown
 	virtual BOOL			__stdcall			SendToUser(DWORD dwConnectionIndex,PACKET_LIST* pList,DWORD flag) = 0;
 	virtual BOOL			__stdcall			GetMyAddress(char* szOutIP,DWORD dwMaxLen) = 0;
 };
+
+// Creates the network object, as the COM class factory does. The servers link INetwork.lib and
+// call this instead of CoCreateInstance, so INetwork.dll needn't be registered (#12).
+extern "C" HRESULT Create4DyuchiNET(REFIID riid, void** ppv);

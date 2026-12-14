@@ -38,3 +38,7 @@ interface IDBThread : public IUnknown
 	
 
 };
+
+// Creates the DB thread object, as the COM class factory does. The servers link DBThread.lib and
+// call this instead of CoCreateInstance, so DBThread.dll needn't be registered (#12).
+extern "C" HRESULT CreateDBThread(REFIID riid, void** ppv);

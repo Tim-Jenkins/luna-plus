@@ -68,10 +68,10 @@ extern HWND g_hWnd;
 
 BOOL DBTH::Init(DESC_DBTHREAD* pDesc,BOOL bUsingLoginDB)
 {
-	HRESULT hr = CoCreateInstance(CLSID_DBTHREAD_DLL, NULL, CLSCTX_INPROC_SERVER, IID_DBTHREAD_DLL, (void**)&m_pIDB);
+	HRESULT hr = CreateDBThread(IID_DBTHREAD_DLL, (void**)&m_pIDB);
 	if (FAILED(hr))
 	{
-		MessageBox(NULL,"Cannot create IID_DBTHREAD_DLL  : unregistered Component","Error",NULL);
+		MessageBox(NULL,"Cannot create the DBThread object","Error",NULL);
 		return FALSE;
 	}
 	

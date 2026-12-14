@@ -66,7 +66,7 @@ Other changes for 64-bit:
 
 - **Connect requests:** `CONNECT_ATOM_SIZE`, the bytes of a connect request copied into the pre-connect pool, was the literal 20: five pointer-sized fields in 32-bit builds. In a 64-bit build that left the callbacks out, and the first outgoing connection called a NULL pointer. It's now `offsetof(CONNECT_ITEM, addr)`, asserted to be 20 in 32-bit builds.
 
-The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server needs the 64-bit DLL registered with the 64-bit `regsvr32` (see [running-locally.md](running-locally.md)).
+A 64-bit server needs the 64-bit `INetwork.dll` and `DBThread.dll` beside it. The servers call each DLL's factory export, so neither is registered (see [running-locally.md](running-locally.md)).
 
 ## DBThread
 

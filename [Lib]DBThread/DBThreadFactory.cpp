@@ -88,3 +88,12 @@ STDMETHODIMP DBThreadFactory::LockServer(BOOL)
 {
 	return 0;
 }
+
+// Exported (dbthreaddll.def): creates the DB thread object without COM registration (#12).
+extern "C" HRESULT CreateDBThread(REFIID riid, void** ppv)
+{
+	DBThreadFactory factory;
+	factory.AddRef();	// on the stack: keep Release from deleting it
+
+	return factory.CreateInstance(NULL, riid, ppv);
+}

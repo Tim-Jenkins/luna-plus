@@ -2,8 +2,8 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "db.h"
-#include "dbclass.h"
+#include "DB.h"
+#include "DBclass.h"
 #include "DBThreadFactory.h"
 static long g_ComponentCount = 0;
 

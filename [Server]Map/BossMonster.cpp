@@ -4,7 +4,7 @@
 #include "BossMonsterInfo.h"
 #include "CharMove.h"
 #include "PackedData.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "CharacterCalcManager.h"
 #include "MHError.h"
 #include "..\[CC]Header\GameResourceManager.h"
@@ -14,7 +14,7 @@
 #include "UserTable.h"
 #include "GridSystem.h"
 #include "StateMachinen.h"
-#include "../[cc]skill/server/info/ActiveSkillInfo.h"
+#include "../[CC]Skill/Server/Info/ActiveSkillInfo.h"
 
 CBossMonster::CBossMonster()
 {

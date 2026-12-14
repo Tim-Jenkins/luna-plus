@@ -1,18 +1,18 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "CharacterCalcManager.h"
 #include "Player.h"
 #include "CharMove.h"
 #include "BossMonster.h"
 #include "WeatherManager.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "ItemManager.h"
 #include "MHFile.h"
 #include "FishingManager.h"
-#include "pet.h"
+#include "Pet.h"
 #include "MapDBMsgParser.h"
-#include "..\[cc]header\GameResourceManager.h"
+#include "..\[CC]Header\GameResourceManager.h"
 #include "UserTable.h"
-#include "petmanager.h"
+#include "PetManager.h"
 
 // 070410 LYW --- CCharacterCalcManager : Add struct for hp mp determination.
 struct HPMP_DETERMINATE

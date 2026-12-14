@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "Consignmentmgr.h"
+#include "StdAfx.h"
+#include "ConsignmentMgr.h"
 #include "Protocol.h"
 #include "ItemManager.h"
 #include "Player.h"

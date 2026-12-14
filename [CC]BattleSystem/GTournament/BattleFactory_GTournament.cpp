@@ -2,13 +2,13 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BattleFactory_GTournament.h"
 #include "Battle_GTournament.h"
 
 #ifdef _MAPSERVER_
 #include "Battle_GTournament.h"
-#include "BattleSystem_server.h"
+#include "BattleSystem_Server.h"
 #include "GridSystem.h"
 #include "TileManager.h"
 #endif

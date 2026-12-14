@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SummonGroup.h"
 #include "MHFile.h"
 #include "RecallManager.h"

@@ -1,11 +1,11 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SkillTreeManager.h"
 #include "MapDBMsgParser.h"
 #include "Player.h"
 #include "UserTable.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
-#include "../[cc]skill/server/info/activeskillinfo.h"
-#include "../[cc]skill/Server/Tree/SkillTree.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Info/ActiveSkillInfo.h"
+#include "../[CC]Skill/Server/Tree/SkillTree.h"
 
 CSkillTreeManager::CSkillTreeManager()
 {

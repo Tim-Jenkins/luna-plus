@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "CheckRoutine.h"
 #include "CharMove.h"
 #include "Player.h"

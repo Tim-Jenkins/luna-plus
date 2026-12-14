@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\cdebuffskillunit.h"
+#include "StdAfx.h"
+#include ".\cDeBuffSkillUnit.h"
 #include "..\Object\ActiveSkillObject.h"
 #include "../Object/BuffSkillObject.h"
 #include "../Target/Target.h"

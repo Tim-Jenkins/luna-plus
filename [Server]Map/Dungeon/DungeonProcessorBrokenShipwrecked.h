@@ -1,5 +1,5 @@
 #pragma once
-#include "dungeonprocessorbase.h"
+#include "DungeonProcessorBase.h"
 
 #define Switch_for_FallingRock	0
 #define Switch_for_FallenRock	1

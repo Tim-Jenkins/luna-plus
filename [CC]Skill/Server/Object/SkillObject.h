@@ -1,5 +1,5 @@
 #pragma once
-#include "object.h"
+#include "Object.h"
 
 /// 스킬의 상태
 enum SKILL_STATE

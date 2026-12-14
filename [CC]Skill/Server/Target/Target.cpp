@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Target.h"
 #include "UserTable.h"
 #include "Object.h"

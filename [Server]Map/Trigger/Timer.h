@@ -1,7 +1,7 @@
 #pragma once
 #include "Pool.h"
 #include "common.h"
-#include "../[cc]Header/CommonGameDefine.h"
+#include "../[CC]Header/CommonGameDefine.h"
 
 namespace Trigger
 {

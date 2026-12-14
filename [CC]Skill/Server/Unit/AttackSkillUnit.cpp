@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\attackskillunit.h"
+#include "StdAfx.h"
+#include ".\AttackSkillUnit.h"
 
 #include "../Target/Target.h"
 #include "../Object/ActiveSkillObject.h"

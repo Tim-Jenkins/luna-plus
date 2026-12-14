@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MHFile.h"
 #include "SHDateManager.h"
 
@@ -28,7 +28,7 @@
 	#include "../ResidentRegist/SHResidentRegistManager.h"
 	#include "PartyManager.h"
 	#include "../DateMatchingDlg.h"
-	#include "mhMap.h"
+	#include "MHMap.h"
 	#include "cStatic.h"
 	#include "SHChallengeZoneClearNo1Dlg.h"
 	#include "SHChallengeZoneListDlg.h"

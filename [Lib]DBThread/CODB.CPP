@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "DB.h"
-#include "dbclass.h"
-#include "memorypool.h"
+#include "DBclass.h"
+#include "MemoryPool.h"
 
 
 CODB::CODB()

@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ServerSystem.h"
 #include "Console.h"
 #include "Network.h"
@@ -10,8 +10,8 @@
 #include "DistributeNetworkMsgParser.h"
 #include "DistributeDBMsgParser.h"
 #include "BillConnector.h"
-#include "Usertable.h"
-#include "Servertable.h"
+#include "UserTable.h"
+#include "ServerTable.h"
 #include <MemoryPoolTempl.h>
 #include "BootManager.h"
 #include "UserManager.h"

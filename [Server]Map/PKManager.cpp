@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "PKManager.h"
 #include "UserTable.h"
 #include "PackedData.h"

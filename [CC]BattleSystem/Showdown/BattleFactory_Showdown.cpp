@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BattleFactory_Showdown.h"
 #include "BattleTeam_Showdown.h"
 
 #ifdef _MAPSERVER_
-#include "BattleSystem_server.h"
+#include "BattleSystem_Server.h"
 #endif
 
 

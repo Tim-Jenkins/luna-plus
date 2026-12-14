@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include ".\dungeonprocessorbrokenshipwrecked.h"
+#include ".\DungeonProcessorBrokenShipwrecked.h"
 
 #include "..\[CC]Header\GameResourceManager.h"
 #include "..\Monster.h"

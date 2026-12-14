@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GuildUnion.h"
 #include "Guild.h"
 #include "GuildManager.h"

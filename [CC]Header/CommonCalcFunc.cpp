@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "CommonCalcFunc.h"
 #include "..\4DyuchiGRX_common\typedef.h"
 // 080324 LUJ, 에이전트와 디스트리뷰트에서 참조되지 않도록 전처리기 처리함

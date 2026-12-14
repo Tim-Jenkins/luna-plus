@@ -3,8 +3,8 @@
 #define _YHLIBRARY_H_
 
 
-#include "FileIO.h"
-#include "Connection.h"
+#include "Fileio.h"
+#include "connection.h"
 #include "MemoryPool.h"
 #include "Encryptor.h"
 #include "Array.h"

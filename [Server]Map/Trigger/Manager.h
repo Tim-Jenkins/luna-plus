@@ -1,6 +1,6 @@
 #pragma once
 #include "common.h"
-#include "message.h"
+#include "Message.h"
 
 #define TRIGGERMGR (&Trigger::CManager::GetInstance())
 

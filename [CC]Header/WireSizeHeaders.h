@@ -2,7 +2,7 @@
 // WireSizes.cpp and tools/wire-sizes/WireSizeDump (see docs/wire-format.md).
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "../hseos/Family/SHFamilyManager.h"
 #include "../hseos/Farm/SHCrop.h"
 #include "../hseos/Farm/SHFarmManager.h"

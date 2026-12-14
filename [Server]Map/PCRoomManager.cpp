@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include <sys/stat.h>
 #include <sys/types.h>
 #include "PCRoomManager.h"

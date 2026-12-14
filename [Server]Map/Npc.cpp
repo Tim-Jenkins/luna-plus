@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Npc.h"
 #include "ObjectStateManager.h"
 #include "AISystem.h"

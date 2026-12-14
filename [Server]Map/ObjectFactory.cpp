@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "Stdafx.h"
+#include "StdAfx.h"
 #include "ObjectFactory.h"
 #include "Player.h"
 #include "BossMonster.h"

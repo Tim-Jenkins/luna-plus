@@ -1,5 +1,5 @@
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "AgentNetworkMsgParser.h"
 #include "ServerTable.h"
 #include "Network.h"
@@ -29,7 +29,7 @@ extern BOOL g_bCloseWindow;
 DWORD g_dwAcceptUser2 = 0;
 
 
-#include ".\giftmanager.h"
+#include ".\GiftManager.h"
 
 // 080728 LYW --- AgentNetworkMsgParser : Include recall manager for siege war.
 #include "./SiegeRecallMgr.h"

@@ -1,4 +1,4 @@
-#include "stdafx.h"																// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
+#include "StdAfx.h"																// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
 #include "QuestString.h"														// 퀘스트 스트링 헤더를 불러온다.
 
 #include "cWindowDef.h"

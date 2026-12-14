@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 
 // {E8071308-5062-42ff-9744-93353053C435}

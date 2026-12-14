@@ -8,13 +8,13 @@
  *	Program: Lee Jon suk
  *
  ****************************************************************************/
-#include "stdafx.h"
+#include "StdAfx.h"
 //#include <windows.h>
 #include <atlbase.h>
 //#include <limits.h>
 //#include <tchar.h>
 #include "stdio.h"
-#include "strclass.h"
+#include "Strclass.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // static class data, special inlines

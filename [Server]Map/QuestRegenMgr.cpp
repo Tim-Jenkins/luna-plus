@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "QuestRegenMgr.h"
 #include "MHFile.h"
 #include "Player.h"

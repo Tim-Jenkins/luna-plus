@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "connection.h"
-#include "define.h"
+#include "DEFINE.H"
 
 ///////////////////////////////////////////////////////////////////////////
 #include <crtdbg.h>

@@ -3,7 +3,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "QuickManager.h"
 #include "MapDBMsgParser.h"
 #include "Player.h"

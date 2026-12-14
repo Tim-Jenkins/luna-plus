@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GuildTournamentMgr.h"
 #include "Guild.h"
 #include "MHFile.h"
@@ -18,7 +18,7 @@
 #include "QuestManager.h"
 #include "PartyManager.h"
 #include "ItemManager.h"
-#include "petmanager.h"
+#include "PetManager.h"
 
 
 #include "..\[CC]Header\GameResourceManager.h"

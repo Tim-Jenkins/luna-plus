@@ -8,7 +8,7 @@
 
  *********************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SHGroup.h"
 
 #if defined(_AGENTSERVER)

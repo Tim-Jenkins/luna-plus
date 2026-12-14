@@ -1,6 +1,6 @@
 #pragma once
 #include <memory>
-#include "skillobject.h"
+#include "SkillObject.h"
 
 class cBuffSkillObject;
 class cActiveSkillInfo;

@@ -12,8 +12,8 @@
 //-------------------------------------------------------------------------------------------------
 //		Include part.
 //-------------------------------------------------------------------------------------------------
-#include "stdafx.h"																						// An include file for standard system include files
-#include ".\siege_addobj.h"
+#include "StdAfx.h"																						// An include file for standard system include files
+#include ".\Siege_AddObj.h"
 
 
 

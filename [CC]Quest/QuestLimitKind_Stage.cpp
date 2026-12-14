@@ -3,8 +3,8 @@
 
 
 
-#include "stdafx.h"															// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
-#include ".\questlimitkind_stage.h"											// 퀘스트 리미트 종류 스테이지 헤더를 불러온다.
+#include "StdAfx.h"															// 표준 시스템과, 프로젝트가 지정한, 자주쓰는 해더들을 모은 해더파일을 불러온다.
+#include ".\QuestLimitKind_Stage.h"											// 퀘스트 리미트 종류 스테이지 헤더를 불러온다.
 
 #include "QuestScriptLoader.h"												// 퀘스트 스크립트 로더 헤더를 불러온다.
 

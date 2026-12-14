@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MunpaWareSlot.h"
 #include "ItemManager.h"
 #include "GuildManager.h"

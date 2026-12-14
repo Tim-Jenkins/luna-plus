@@ -1,7 +1,7 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 
-#include "purse.h"
-#include "player.h"
+#include "Purse.h"
+#include "Player.h"
 #include "MapDBMsgParser.h"
 
 CPurse::CPurse()

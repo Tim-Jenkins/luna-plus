@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BossMonsterManager.h"
 #include "BossMonster.h"
 #include "MHFile.h"

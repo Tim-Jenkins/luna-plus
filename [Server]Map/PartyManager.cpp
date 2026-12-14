@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "PartyManager.h"
 #include "Party.h"
 #include "MapDBMsgParser.h"

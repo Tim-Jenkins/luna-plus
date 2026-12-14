@@ -8,7 +8,7 @@
 
  *********************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SHMonstermeterManager.h"
 #include "MHFile.h"
 #include "ItemManager.h"

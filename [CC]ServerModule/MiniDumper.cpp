@@ -4,7 +4,7 @@
 /// \date 2003.11.18
 //////////////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MiniDumper.h"
 //#include "DebugRoutine.h"
 #include "ServerSystem.h"

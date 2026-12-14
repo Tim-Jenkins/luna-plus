@@ -1,5 +1,5 @@
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "DistributeNetworkMsgParser.h"
 #include "ServerTable.h"
 #include "Network.h"
@@ -10,7 +10,7 @@
 #include "BillConnector.h"
 #include "ChatRoomMgr.h"
 #include "ServerListManager.h"
-#include <WS2tcpip.h>
+#include <ws2tcpip.h>
 
 extern int g_nServerSetNum;
 extern HWND g_hWnd;

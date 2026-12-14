@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "CommonDBMsgParser.h"
 #include "AgentDBMsgParser.h"
 #include "DataBase.h"
@@ -29,7 +29,7 @@
 // 080822 LYW --- AgentDBMsgParser : Npc 소환 매니져 헤더 포함.
 #include "./NpcRecallMgr.h"
 
-#include ".\giftmanager.h"
+#include ".\GiftManager.h"
 
 //MSG_CHAT g_WisperTemp;
 //MSG_CHAT g_MunpaTemp;

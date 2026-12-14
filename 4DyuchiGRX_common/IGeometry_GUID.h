@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 // {235F6CBF-2D7A-454e-AEB5-D83D3F8E2E79}
 DEFINE_GUID(CLSID_4DyuchiGXGeometry, 

@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\quickslot.h"
+#include "StdAfx.h"
+#include ".\QuickSlot.h"
 #include "MapDBMsgParser.h"
 
 cQuickSlot::cQuickSlot(void)

@@ -5,7 +5,7 @@
 #include "CharMove.h"
 #include "AISystem.h"
 #include "PackedData.h"
-#include "../[cc]skill/server/info/activeskillinfo.h"
+#include "../[CC]Skill/Server/Info/ActiveSkillInfo.h"
 #include "AIGroupManager.h"
 #include "Player.h"
 #include "TileManager.h"

@@ -1,8 +1,8 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include <winsock.h>
-#include "define.h"
+#include "DEFINE.H"
 
 #define CONNECTION_CLOSED_BIT_MASK	0x00000008
 

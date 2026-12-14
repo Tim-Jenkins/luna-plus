@@ -2,11 +2,11 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "WeatherManager.h"
 #include "Player.h"
-#include "MhFile.h"
-#include "..\[cc]header\GameResourceManager.h"
+#include "MHFile.h"
+#include "..\[CC]Header\GameResourceManager.h"
 #include "UserTable.h"
 
 //////////////////////////////////////////////////////////////////////

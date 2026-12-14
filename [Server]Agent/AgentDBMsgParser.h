@@ -7,7 +7,7 @@
 #endif // _MSC_VER > 1000
 
 
-#include "db.h"
+#include "DB.h"
 
 class CSHFamily;
 

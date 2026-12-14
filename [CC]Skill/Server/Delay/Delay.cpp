@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\delay.h"
+#include "StdAfx.h"
+#include ".\Delay.h"
 
 cDelay::cDelay(void)
 {

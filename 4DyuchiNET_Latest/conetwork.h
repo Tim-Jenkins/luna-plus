@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../4DyuchiNET_Common/INetwork_GUID.h"
-#include "../4DyuchiNET_Common/INetwork.h"
+#include "../4DYUCHINET_COMMON/INetwork_GUID.h"
+#include "../4DYUCHINET_COMMON/inetwork.h"
 //#include "../4DyuchiNET_Common/typedef.h"
 
 

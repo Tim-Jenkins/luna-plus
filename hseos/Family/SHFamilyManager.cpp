@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MHFile.h"
 #include "SHFamilyManager.h"
 #include <io.h>
@@ -18,8 +18,8 @@
 	#include "../Farm/SHFarmManager.h"
 	#include "CharMove.h"
 	#include "../[CC]Skill/Server/Object/BuffSkillObject.h"
-	#include "../[cc]skill/Server/Info/ActiveSkillInfo.h"
-	#include "../[cc]skill/Server/Manager/SkillManager.h"
+	#include "../[CC]Skill/Server/Info/ActiveSkillInfo.h"
+	#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #else
 	#include "../[CC]Header/FilteringTable.h"
 	#include "Player.h"

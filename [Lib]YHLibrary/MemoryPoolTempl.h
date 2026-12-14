@@ -24,7 +24,7 @@
 #endif // _MSC_VER > 1000
 #include "windows.h"
 #include "assert.h"
-#include "HashTable.h"
+#include "hashtable.h"
 
 template<class Type>
 class CMemoryPoolTempl;

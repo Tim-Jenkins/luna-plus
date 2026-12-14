@@ -1,7 +1,7 @@
 #ifndef HASHTABLE_H
 #define HASHTABLE_H
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 typedef void* YHTPOSITION;
 

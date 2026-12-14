@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "voidlist.h"
+#include "Voidlist.h"
 
 
 //---------------------------------------------------------------------------

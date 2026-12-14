@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include <sql.h>
 #include <sqlext.h>
 #include <initguid.h>

@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\recoverskillunit.h"
+#include "StdAfx.h"
+#include ".\RecoverSkillUnit.h"
 
 #include "../Target/Target.h"
 #include "../Object/ActiveSkillObject.h"

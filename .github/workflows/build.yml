@@ -145,3 +145,11 @@ jobs:
             diff "$t-asm.txt" "$t-x64.txt" || exit 1
             echo "$t: the 64-bit C versions print the same as the assembly"
           done
+
+  include-case:
+    name: Server includes match file case
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the servers' includes name files with the right case (#12)
+        run: python3 tools/check_include_case.py

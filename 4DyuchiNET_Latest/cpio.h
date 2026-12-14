@@ -2,7 +2,7 @@
 #define MSG_PROC_H
 
 
-#include "../4DyuchiNET_Common/stdafx.h"
+#include "../4DYUCHINET_COMMON/stdafx.h"
 
 
 class CMsgQue;

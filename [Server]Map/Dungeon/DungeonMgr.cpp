@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "DungeonMgr.h"
 #include "..\[CC]BattleSystem\BattleSystem_Server.h"
 #include "..\[CC]Header\GameResourceManager.h"
@@ -20,9 +20,9 @@
 #include "DungeonProcessorTempleofGreed.h"
 #include "DungeonProcessorBrokenShipwrecked.h"
 #include "CharMove.h"
-#include "..\[cc]Skill\Server\Manager\SkillManager.h"
+#include "..\[CC]Skill\Server\Manager\SkillManager.h"
 #include "..\Player.h"
-#include "..\..\[cc]skill\Server\Info\BuffSkillInfo.h"
+#include "..\..\[CC]Skill\Server\Info\BuffSkillInfo.h"
 #include "CheckRoutine.h"
 #include "Finite State Machine/Machine.h"
 

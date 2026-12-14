@@ -1,7 +1,7 @@
 #pragma once
-#include "stdafx.h"
-#include "../[cc]Header/CommonGameDefine.h"
-#include "../[cc]Header/CommonStruct.h"
+#include "StdAfx.h"
+#include "../[CC]Header/CommonGameDefine.h"
+#include "../[CC]Header/CommonStruct.h"
 #include "Player.h"
 
 #define COOKMGR cCookManager::GetInstance()

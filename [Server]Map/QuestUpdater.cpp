@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Player.h"
 #include "QuestUpdater.h"
 #include "MapDBMsgParser.h"

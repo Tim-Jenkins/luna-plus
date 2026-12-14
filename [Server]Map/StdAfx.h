@@ -36,15 +36,15 @@
 #include <queue>
 #include <cstdlib>
  
-#include "..\[lib]yhlibrary\yhlibrary.h"
-#include "..\[lib]yhlibrary\HashTable.h"
-#include "..\[lib]yhlibrary\PtrList.h"
-#include "..\[lib]yhlibrary\cLooseLinkedList.h"
-#include "..\[lib]yhlibrary\cLinkedList.h"
-#include "..\[lib]yhlibrary\IndexGenerator.h"
-#include "..\[lib]yhlibrary\cConstLinkedList.h"
+#include "..\[Lib]YHLibrary\YHLibrary.h"
+#include "..\[Lib]YHLibrary\hashtable.h"
+#include "..\[Lib]YHLibrary\PtrList.h"
+#include "..\[Lib]YHLibrary\cLooseLinkedList.h"
+#include "..\[Lib]YHLibrary\cLinkedList.h"
+#include "..\[Lib]YHLibrary\IndexGenerator.h"
+#include "..\[Lib]YHLibrary\cConstLinkedList.h"
 #include "..\[CC]Header\vector.h"
-#include "..\[CC]Header\protocol.h"
+#include "..\[CC]Header\Protocol.h"
 #include "..\[CC]Header\CommonDefine.h"
 #include "..\[CC]Header\CommonGameDefine.h"
 #include "..\[CC]Header\ServerGameDefine.h"

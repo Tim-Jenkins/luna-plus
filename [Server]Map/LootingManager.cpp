@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "LootingManager.h"
 #include "LootingRoom.h"
 #include "Player.h"

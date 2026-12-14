@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include ".\dungeonprocessortempleofgreed.h"
+#include ".\DungeonProcessorTempleofGreed.h"
 #include "..\[CC]Header\GameResourceManager.h"
 #include "..\Monster.h"
 #include "..\RegenManager.h"

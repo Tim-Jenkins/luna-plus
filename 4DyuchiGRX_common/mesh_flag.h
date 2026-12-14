@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 // 0 bit - 7 bit /////////////////////////////////////////////
 enum SHADE_TYPE

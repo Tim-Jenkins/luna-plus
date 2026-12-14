@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "IGeometry_GUID.h"
 #include "IRenderer.h"
 #include "IFileStorage.h"

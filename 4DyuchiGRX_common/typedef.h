@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "math.inl"
 #include "mesh_flag.h"
 

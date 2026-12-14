@@ -7,7 +7,7 @@
 #include "ServerTable.h"
 #include "ServerListManager.h"
 #include "DistributeDBMsgParser.h"
-#include <WinSock2.h>
+#include <winsock2.h>
 #include "..\[CC]Header\curl\curl.h"
 
 #pragma comment(lib, "ws2_32.lib")

@@ -2,7 +2,7 @@
 090316 LUJ, Å»°Í Å¬·¡½º
 */
 #pragma once
-#include "monster.h"
+#include "Monster.h"
 
 class CVehicle : public CMonster
 {

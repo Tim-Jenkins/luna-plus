@@ -1,5 +1,5 @@
 #pragma once
-#include "skillobject.h"
+#include "SkillObject.h"
 
 class cBuffSkillInfo;
 class CTargetList;

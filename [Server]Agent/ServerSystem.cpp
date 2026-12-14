@@ -1,12 +1,12 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "ServerSystem.h"
 #include "Console.h"
 #include "Network.h"
 #include "DataBase.h"
 #include "AgentNetworkMsgParser.h"
 
-#include "Usertable.h"
-#include "Servertable.h"
+#include "UserTable.h"
+#include "ServerTable.h"
 
 #include <MemoryPoolTempl.h>
 
@@ -28,7 +28,7 @@
 #include "PunishManager.h"
 #include "./SiegeRecallMgr.h"
 #include "./NpcRecallMgr.h"
-#include ".\giftmanager.h"
+#include ".\GiftManager.h"
 
 
 

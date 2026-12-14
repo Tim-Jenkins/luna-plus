@@ -11,7 +11,7 @@
 
 #include "ServerTable.h"
 #include "UserTable.h"
-#include "..\4dyuchigxgfunc/global.h"
+#include "..\4DyuchiGXGFunc/global.h"
 
 //--- max user&server define ------
 #define MAX_USER_IN_A_AGENT		4000

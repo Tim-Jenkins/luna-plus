@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MHMap.h"
 #include "TileManager.h"
 #include "MHFile.h"

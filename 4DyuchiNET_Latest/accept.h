@@ -1,4 +1,4 @@
-#include "../4DyuchiNET_Common/stdafx.h"
+#include "../4DYUCHINET_COMMON/stdafx.h"
 
 
 class CNetwork;

@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "TileManager.h"
 #include "FixedTile.h"
 #include "FixedTileInfo.h"

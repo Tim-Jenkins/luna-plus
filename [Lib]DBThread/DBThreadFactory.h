@@ -5,7 +5,7 @@
 #pragma once
 
 #include "stdafx.h"
-#include "db.h"
+#include "DB.h"
 //#include "dbthreadguid.h"
 
 class DBThreadFactory : public IClassFactory  

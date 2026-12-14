@@ -2,7 +2,7 @@
 // 수신된 메시지를 처리하고 능동적으로 서버가 해야할 일을 관장하는 메인 스레드이다.
 // 이것은 메인 스레드와 이에 관련된 글로벌 함수의 소스이다.
 
-#include "../4DyuchiNET_Common/net_define.h"
+#include "../4DYUCHINET_COMMON/net_define.h"
 #include "cpio.h"
 #include "mainthread.h"
 #include "que.h"

@@ -11,7 +11,7 @@
 //-------------------------------------------------------------------------------------------------
 //		Include part.
 //-------------------------------------------------------------------------------------------------
-#include "stdafx.h"																						// An include file for standard system include files
+#include "StdAfx.h"																						// An include file for standard system include files
 
 #include "../[CC]ServerModule/Network.h"																// An include file for network.
 

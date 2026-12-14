@@ -1,6 +1,6 @@
 // Console.cpp: the server console window. See Console.h.
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Console.h"
 #include <stdio.h>
 #include <stdarg.h>

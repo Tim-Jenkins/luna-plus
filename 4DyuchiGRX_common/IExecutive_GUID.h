@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 // {C19EB253-F454-4a2d-8342-68D2FD33CCA0}
 DEFINE_GUID(CLSID_4DyuchiGXExecutive, 

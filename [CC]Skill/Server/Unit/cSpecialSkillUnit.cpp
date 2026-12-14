@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\cspecialskillunit.h"
+#include "StdAfx.h"
+#include ".\cSpecialSkillUnit.h"
 #include "../Target/Target.h"
 #include "Object.h"
 #include "Monster.h"

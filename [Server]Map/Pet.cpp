@@ -1,9 +1,9 @@
-#include "stdafx.h"
-#include ".\pet.h"
+#include "StdAfx.h"
+#include ".\Pet.h"
 #include "Player.h"
-#include "petmanager.h"
+#include "PetManager.h"
 #include "PackedData.h"
-#include "itemmanager.h"
+#include "ItemManager.h"
 #include "Monster.h"
 #include "StateMachinen.h"
 #include "CharMove.h"
@@ -12,7 +12,7 @@
 #include "MapDBMsgParser.h"
 #include "UserTable.h"
 #include "CharacterCalcManager.h"
-#include "..\[cc]header\GameResourceManager.h"
+#include "..\[CC]Header\GameResourceManager.h"
 #include "Trigger\Manager.h"
 
 CPet::CPet(void)

@@ -4,8 +4,8 @@
 #include "Trigger.h"
 #include "Manager.h"
 #include "..\UserTable.h"
-#include "..\..\[cc]skill\Server\Info\BuffSkillInfo.h"
-#include "..\..\[cc]skill\server\manager\skillmanager.h"
+#include "..\..\[CC]Skill\Server\Info\BuffSkillInfo.h"
+#include "..\..\[CC]Skill\Server\Manager\SkillManager.h"
 #include "..\..\[CC]Skill\Server\Object\BuffSkillObject.h"
 #include "./Dungeon/DungeonMgr.h"
 

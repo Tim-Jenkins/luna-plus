@@ -1,5 +1,5 @@
 #pragma once
-#include "dungeonprocessorbase.h"
+#include "DungeonProcessorBase.h"
 
 class CDungeonProcessorTempleofGreed :
 	public CDungeonProcessorEmpty

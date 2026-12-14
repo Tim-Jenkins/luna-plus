@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MurimGridTable.h"
 #include "Grid.h"
 #include "Object.h"

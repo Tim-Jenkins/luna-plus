@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 // 090102 LUJ, SkillScript.bin을 파싱하기 위해 참조
 #include <bitset>
 #include <limits>
@@ -11,14 +11,14 @@
 #ifdef _CLIENT_
 #include "./Audio/MHAudioManager.h"
 #include "UserData.h"
-#include "../[cc]skill/client/manager/skillmanager.h"
+#include "../[CC]Skill/Client/Manager/SkillManager.h"
 #include "CharSelect.h"
-#include "../[cc]skill/client/info/ActiveSkillInfo.h"
+#include "../[CC]Skill/Client/Info/ActiveSkillInfo.h"
 #include "./FadeDlg.h"
 #include "./GameIn.h"
 #include "DungeonMgr.h"
 #else
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "../[CC]Skill/Server/Object/ActiveSkillObject.h"
 #include "ItemDrop.h"
 #endif

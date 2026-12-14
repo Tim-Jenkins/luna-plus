@@ -11,9 +11,9 @@
 
 #include "stdafx.h"
 #include "DB.h"
-#include "dbclass.h"
+#include "DBclass.h"
 #include <process.h>
-#include "memorypool.h"
+#include "MemoryPool.h"
 
 
 //////////////////////////////////////////////////////////////////////

@@ -8,7 +8,7 @@
 
  *********************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "../Common/SHMath.h"
 #include "SHGarden.h"
 

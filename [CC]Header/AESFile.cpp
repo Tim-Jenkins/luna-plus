@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #ifdef _AES_FILE_
 #include "AESFile.h"
 #include "AES\aes.h"

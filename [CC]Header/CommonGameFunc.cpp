@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 
 #include <map>
 
@@ -13,8 +13,8 @@ char _g_AssertErrorMessage[255];
 #ifdef _CLIENT_
 #include "../ChatManager.h"
 #include "UserData.h"
-#include "../[cc]skill/client/manager/skillmanager.h"
-#include "../[Client]Luna/interface/cWindowDef.h"
+#include "../[CC]Skill/Client/Manager/SkillManager.h"
+#include "../[Client]LUNA/interface/cWindowDef.h"
 #endif
 
 DWORD DayOfMonth[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };

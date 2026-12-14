@@ -1,7 +1,7 @@
 #pragma once
 
 #include "IRenderer_GUID.h"
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "typedef.h"
 #include "IFileStorage.h"
 

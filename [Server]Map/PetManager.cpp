@@ -1,16 +1,16 @@
-#include "stdafx.h"
-#include ".\petmanager.h"
+#include "StdAfx.h"
+#include ".\PetManager.h"
 #include "MHFile.h"
 #include "Player.h"
-#include "charmove.h"
-#include "tilemanager.h"
+#include "CharMove.h"
+#include "TileManager.h"
 #include "Pet.h"
 #include "UserTable.h"
-#include "itemmanager.h"
+#include "ItemManager.h"
 #include "MapDBMsgParser.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "PackedData.h"
-#include "..\[cc]header\GameResourceManager.h"
+#include "..\[CC]Header\GameResourceManager.h"
 
 GLOBALTON(CPetManager);
 

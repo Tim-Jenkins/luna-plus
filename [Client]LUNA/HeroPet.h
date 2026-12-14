@@ -1,7 +1,7 @@
 #pragma once
-#include "pet.h"
+#include "Pet.h"
 #include "CAction.h"
-#include "../[cc]skill/client/delay/timedelay.h"
+#include "../[CC]Skill/Client/Delay/TimeDelay.h"
 
 class CHeroPet :
 	public CPet

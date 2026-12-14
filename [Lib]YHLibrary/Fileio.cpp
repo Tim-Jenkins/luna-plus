@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "fileio.h"
+#include "StdAfx.h"
+#include "Fileio.h"
 
 CFileIO::CFileIO()
 {

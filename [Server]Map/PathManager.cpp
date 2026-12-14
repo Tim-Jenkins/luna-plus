@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "PathManager.h"
 #include "..\[CC]Header\GameResourceManager.h"
 #include "STRPath.h"

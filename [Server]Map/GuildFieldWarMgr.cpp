@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GuildFieldWarMgr.h"
 #include "UserTable.h"
 #include "Player.h"

@@ -11,8 +11,8 @@
 #include "Party.h"
 #include "Player.h"
 #include "GuildManager.h"
-#include "pet.h"
-#include "petmanager.h"
+#include "Pet.h"
+#include "PetManager.h"
 
 #include "SiegeWarfareMgr.h"
 

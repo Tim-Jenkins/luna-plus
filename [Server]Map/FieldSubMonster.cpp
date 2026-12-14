@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "fieldsubmonster.h"
+#include "StdAfx.h"
+#include "FieldSubMonster.h"
 #include "PackedData.h"
 
 CFieldSubMonster::CFieldSubMonster(void)

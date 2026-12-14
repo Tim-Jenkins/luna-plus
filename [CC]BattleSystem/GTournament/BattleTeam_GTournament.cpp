@@ -2,14 +2,14 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BattleTeam_GTournament.h"
 #include "Guild.h"
 
 #include "Player.h"
 
 #ifdef _MAPSERVER_
-#include "objectstatemanager.h"
+#include "ObjectStateManager.h"
 #include "GuildTournamentMgr.h"
 #endif
 

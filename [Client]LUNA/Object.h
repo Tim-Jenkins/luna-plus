@@ -12,8 +12,8 @@
 #include "./Engine/EngineObject.h"
 #include "./Engine/EngineEffect.h"
 #include "Angle.h"
-#include "EFFECT/EffectManager.h"
-#include "../[cc]skill/client/delay/timedelay.h"
+#include "Effect/EffectManager.h"
+#include "../[CC]Skill/Client/Delay/TimeDelay.h"
 
 class CMOTIONDESC;
 class cSkillObject;

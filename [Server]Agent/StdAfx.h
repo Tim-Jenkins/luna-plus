@@ -30,11 +30,11 @@
 #include "DataBase.h"
 #include "Console.h"
  
-#include <yhlibrary.h>
+#include <YHLibrary.h>
 //#include "CommonHeader.h"
-#include "..\[lib]yhlibrary\IndexGenerator.h"
+#include "..\[Lib]YHLibrary\IndexGenerator.h"
 #include "vector.h"
-#include "protocol.h"
+#include "Protocol.h"
 #include "CommonDefine.h"
 #include "CommonGameDefine.h"
 #include "ServerGameDefine.h"

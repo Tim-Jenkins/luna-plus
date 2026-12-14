@@ -8,7 +8,7 @@
 
  *********************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SHMain.h"
 #include "Common/SHMath.h"
 #include "Debug/SHDebug.h"

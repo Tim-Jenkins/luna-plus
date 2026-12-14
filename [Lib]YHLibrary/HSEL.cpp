@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "windef.h"
 #include <mmsystem.h>
 #include <stdlib.h>

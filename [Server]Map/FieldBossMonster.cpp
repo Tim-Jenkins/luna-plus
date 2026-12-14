@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include "fieldbossmonster.h"
+#include "StdAfx.h"
+#include "FieldBossMonster.h"
 #include "PackedData.h"
 #include "ObjectStateManager.h"
 

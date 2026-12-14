@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "PlustimeMgr.h"
 #include "MHFile.h"
 #include "Network.h"

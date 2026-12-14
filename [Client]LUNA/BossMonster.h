@@ -10,7 +10,7 @@
 #endif // _MSC_VER > 1000
 
 #include "Monster.h"
-#include "../[cc]skill/client/delay/timedelay.h"
+#include "../[CC]Skill/Client/Delay/TimeDelay.h"
 
 class CBossMonster : public CMonster  
 {

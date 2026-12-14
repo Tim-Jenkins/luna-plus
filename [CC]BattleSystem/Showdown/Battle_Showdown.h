@@ -1,7 +1,7 @@
 #ifndef _BATTLE_SHOWDOWN_H
 #define _BATTLE_SHOWDOWN_H
 
-#include "battle.h"
+#include "Battle.h"
 #include "BattleTeam_Showdown.h"
 
 #ifndef _MAPSERVER_

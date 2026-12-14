@@ -19,7 +19,7 @@
 ---------------------------------------------------------------------------*/
 #define _DLLEXPORT_
 
-#include "../4DyuchiNET_Common/INetwork_GUID.h"
+#include "../4DYUCHINET_COMMON/INetwork_GUID.h"
 #include "factory.h"
 #include "conetwork.h"
 

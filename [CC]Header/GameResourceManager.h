@@ -12,7 +12,7 @@
 #include "GameResourceStruct.h"
 //#include "MapChange.h"
 class CMHFile;
-#include "ptrlist.h"
+#include "PtrList.h"
 #include <vector>
 
 

@@ -1,5 +1,5 @@
 #include "StdAfx.h"
-#include ".\dungeonprocessorbase.h"
+#include ".\DungeonProcessorBase.h"
 
 CDungeonProcessorBase::CDungeonProcessorBase(void)
 {

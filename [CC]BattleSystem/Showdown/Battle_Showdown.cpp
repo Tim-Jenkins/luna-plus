@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Battle_Showdown.h"
 #include "BattleTeam_Showdown.h"
 #include "Object.h"
@@ -6,14 +6,14 @@
 #include "PartyManager.h"
 #include "Party.h"
 #include "PKManager.h"
-#include "pet.h"
+#include "Pet.h"
 #ifdef _MAPSERVER_
 #include "ObjectStateManager.h"
 #include "UserTable.h"
 #include "Player.h"
 #include "PackedData.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
-#include "../[cc]skill/server/object/skillobject.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Object/SkillObject.h"
 #else
 #include "./interface/cWindowManager.h"
 #include "./Interface/cScriptManager.h"

@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\skillmanager.h"
+#include "StdAfx.h"
+#include ".\SkillManager.h"
 #include "../Info/ActiveSkillInfo.h"
 #include "../Info/BuffSkillInfo.h"
 #include "../Delay/Delay.h"
@@ -27,7 +27,7 @@
 #include "PartyManager.h"
 #include "Party.h"
 #include "..\hseos\Family\SHFamilyManager.h"
-#include "pet.h"
+#include "Pet.h"
 #include "MoveManager.h"
 #include "SiegeWarfareMgr.h"
 // 080821 KTH -- SIegeDungeonManager Include

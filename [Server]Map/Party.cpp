@@ -1,7 +1,7 @@
 // Party.cpp: implementation of the CParty class.
 //
 //////////////////////////////////////////////////////////////////////
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Party.h"
 #include "UserTable.h"
 #include "Network.h"

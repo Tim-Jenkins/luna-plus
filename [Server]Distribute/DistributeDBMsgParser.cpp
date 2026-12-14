@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "DistributeDBMsgParser.h"
 #include "DataBase.h"
 #include "CommonDBMsgParser.h"

@@ -10,7 +10,7 @@
 #endif // _MSC_VER > 1000
 
 #include <memory>
-#include "../4dyuchigxgfunc/global.h"
+#include "../4DyuchiGXGFunc/global.h"
 #include "UserTable.h"
 
 enum eNATION

@@ -3,7 +3,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "NPCMoveMgr.h"
 #include "MHFile.h"
 #include "Network.h"

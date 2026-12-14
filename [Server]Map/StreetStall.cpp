@@ -1,9 +1,9 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "StreetStall.h"
-#include "usertable.h"
+#include "UserTable.h"
 #include "Player.h"
-#include "objectstatemanager.h"
-#include "itemmanager.h"
+#include "ObjectStateManager.h"
+#include "ItemManager.h"
 
 
 cStreetStall::cStreetStall()

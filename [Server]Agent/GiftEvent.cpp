@@ -1,5 +1,5 @@
-#include ".\giftevent.h"
-#include ".\giftmanager.h"
+#include ".\GiftEvent.h"
+#include ".\GiftManager.h"
 #include "UserTable.h"
 #include "Network.h"
 

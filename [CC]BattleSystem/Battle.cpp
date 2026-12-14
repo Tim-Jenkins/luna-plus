@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Battle.h"
 
 #include "Player.h"
@@ -19,10 +19,10 @@
 
 #ifdef _MAPSERVER_
 #include "Monster.h"
-#include "pet.h"
+#include "Pet.h"
 #include "ItemDrop.h"
 #include "ItemManager.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "ChannelSystem.h"
 #include "..\[CC]Quest\QuestEvent.h"
 #include "QuestManager.h"

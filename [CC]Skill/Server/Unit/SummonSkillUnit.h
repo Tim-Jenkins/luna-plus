@@ -1,6 +1,6 @@
 #pragma once
 
-#include "skillunit.h"
+#include "SkillUnit.h"
 
 class cSummonSkillUnit :
 	public cSkillUnit

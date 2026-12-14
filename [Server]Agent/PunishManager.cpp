@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\punishmanager.h"
+#include "StdAfx.h"
+#include ".\PunishManager.h"
 
 
 CPunishUnit::CPunishUnit(void)

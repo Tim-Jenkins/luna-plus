@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\activeskillinfo.h"
+#include "StdAfx.h"
+#include ".\ActiveSkillInfo.h"
 #include "CharMove.h"
 #include "Battle.h"
 #include "Player.h"

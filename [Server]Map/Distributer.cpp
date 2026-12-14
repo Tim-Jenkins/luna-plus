@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Distributer.h"
 #include "UserTable.h"
 #include "PartyManager.h"
@@ -11,8 +11,8 @@
 #include "ItemDrop.h"
 #include "../hseos/Date/SHDateManager.h"
 #include "../hseos/Family/SHFamilyManager.h"
-#include "petmanager.h"
-#include "pet.h"
+#include "PetManager.h"
+#include "Pet.h"
 #include "MapDBMsgParser.h"
 #include "GameResourceManager.h"
 

@@ -2,7 +2,7 @@
 #ifndef __DISTRIBUTEDBMSGPARSER_H__
 #define __DISTRIBUTEDBMSGPARSER_H__
 
-#include "db.h"
+#include "DB.h"
 #include "CommonDBMsgParser.h"
 
 //-----------------------------------------------------------------------

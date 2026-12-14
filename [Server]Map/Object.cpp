@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Object.h"
 #include "CharMove.h"
 //#include "ServerSystem.h"
@@ -17,12 +17,12 @@
 #include "Player.h"
 
 #include "UserTable.h"
-#include "../[cc]skill/server/object/skillobject.h"
-#include "../[cc]skill/server/object/buffskillobject.h"
-#include "../[cc]skill/server/info/buffskillinfo.h"
-#include "../[cc]skill/server/Delay/Delay.h"
+#include "../[CC]Skill/Server/Object/SkillObject.h"
+#include "../[CC]Skill/Server/Object/BuffSkillObject.h"
+#include "../[CC]Skill/Server/Info/BuffSkillInfo.h"
+#include "../[CC]Skill/Server/Delay/Delay.h"
 // 080616 LUJ, 버프 중 이벤트 처리하기위해 참조
-#include "../[cc]skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 
 // 080806 LYW --- Object : 소환 매니져 헤더 포함.
 #include "./SiegeRecallMgr.h"

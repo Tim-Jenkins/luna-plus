@@ -1,13 +1,13 @@
 #pragma once
 
 #include "stdafx.h"
-#include "voidlist.h"
+#include "Voidlist.h"
 #include <sql.h>
 #include <sqlext.h>
-#include "db.h"
-#include "Dbthreadinterface.h"
+#include "DB.h"
+#include "DBThreadInterface.h"
 #include "dbthread_guid.h"
-#include "memorypool.h"
+#include "MemoryPool.h"
 
 
 class CDBProcess : public CVoidList

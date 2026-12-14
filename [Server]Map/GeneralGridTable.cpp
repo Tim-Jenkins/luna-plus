@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GeneralGridTable.h"
 #include "Grid.h"
 #include "PackedData.h"

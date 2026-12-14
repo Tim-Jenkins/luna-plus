@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\activeskillobject.h"
+#include "StdAfx.h"
+#include ".\ActiveSkillObject.h"
 #include "..\Delay\Delay.h"
 #include "..\Info\ActiveSkillInfo.h"
 #include "..\Info\BuffSkillInfo.h"
@@ -17,7 +17,7 @@
 #include "PackedData.h"
 #include "UserTable.h"
 #include "MapDBMsgParser.h"
-#include "pet.h"
+#include "Pet.h"
 #include "ItemManager.h"
 #include "Network.h"
 

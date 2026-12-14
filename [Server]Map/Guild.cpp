@@ -1,13 +1,13 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Guild.h"
 #include "Player.h"
 #include "UserTable.h"
 #include "GuildManager.h"
 #include "MapDBMsgParser.h"
-#include "NetWork.h"
+#include "Network.h"
 // 080417 LUJ, 길드 스킬위해 참조
-#include "../[cc]skill/server/manager/skillmanager.h"
-#include "../[cc]skill/Server/Info/SkillInfo.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Info/SkillInfo.h"
 
 
 CGuild::CGuild( const GUILDINFO& info, MONEYTYPE GuildMoney) :

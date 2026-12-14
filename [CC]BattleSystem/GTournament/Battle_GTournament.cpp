@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Battle_GTournament.h"
 #include "Object.h"
 #include "ObjectStateManager.h"
@@ -15,14 +15,14 @@
 
 #ifdef _MAPSERVER_
 #include "UserTable.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "CharMove.h"
 #include "PackedData.h"
 #else
 #include "MHMap.h"
 #include "TileManager.h"
 #include "../[Client]LUNA/ObjectManager.h"
-#include "../[Client]LUNA/Interface/cScriptManager.h"
+#include "../[Client]LUNA/interface/cScriptManager.h"
 #include "GameIn.h"
 #include "GTScoreInfoDialog.h"
 #include "GTResultDlg.h"

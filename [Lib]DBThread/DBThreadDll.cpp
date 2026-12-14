@@ -2,9 +2,9 @@
 
 #define _DLLEXPORT_
 
-#include "db.h"
-#include "dbclass.h"
-#include "dbthreadfactory.h"
+#include "DB.h"
+#include "DBclass.h"
+#include "DBThreadFactory.h"
 
 HINSTANCE g_hDllInst = NULL;
 

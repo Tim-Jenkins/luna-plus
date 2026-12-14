@@ -1,6 +1,6 @@
 #pragma once
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 // {B81F7817-A4C3-4244-95D5-7BA5F145F7C5}
 DEFINE_GUID(CLSID_4DyuchiGXRenderer, 

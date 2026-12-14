@@ -1,6 +1,6 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "Network.h"
-#include "Network_guid.h"
+#include "network_guid.h"
 
 #include "ServerTable.h"
 #ifdef _AGENTSERVER

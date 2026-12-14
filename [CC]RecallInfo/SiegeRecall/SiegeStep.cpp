@@ -12,7 +12,7 @@
 //-------------------------------------------------------------------------------------------------
 //		Include part.
 //-------------------------------------------------------------------------------------------------
-#include "stdafx.h"																						// An include file for standard system include files
+#include "StdAfx.h"																						// An include file for standard system include files
 
 #include "./SiegeStep.h"
 

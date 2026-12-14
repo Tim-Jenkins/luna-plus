@@ -1,7 +1,7 @@
 #pragma once
 
 
-#include "stdafx.h"
+#include "StdAfx.h"
 
 #define MAX_PACK_FILE_NUM	32
 

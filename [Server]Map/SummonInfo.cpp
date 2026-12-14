@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "SummonInfo.h"
 //#include "MHFile.h"
 #include "SummonGroup.h"

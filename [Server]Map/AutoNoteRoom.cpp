@@ -1,5 +1,5 @@
-#include "stdafx.h"
-#include ".\autonoteroom.h"
+#include "StdAfx.h"
+#include ".\AutoNoteRoom.h"
 #include "UserTable.h"
 #include "Player.h"
 #include "AutoNoteManager.h"

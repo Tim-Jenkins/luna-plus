@@ -9,8 +9,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#include "stdafx.h"
-#include "..\[cc]header\commonstruct.h"
+#include "StdAfx.h"
+#include "..\[CC]Header\CommonStruct.h"
 
 #define WEATHERMGR USINGTON(CWeatherManager)
 

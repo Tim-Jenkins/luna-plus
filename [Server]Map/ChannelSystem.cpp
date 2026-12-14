@@ -3,7 +3,7 @@
 #include "MHFile.h"
 #include "BattleSystem_Server.h"
 #include "Object.h"
-#include "NetWork.h"
+#include "Network.h"
 #include "QuestMapMgr.h"
 #include "../hseos/Date/SHDateManager.h"
 #include "HousingMgr.h"

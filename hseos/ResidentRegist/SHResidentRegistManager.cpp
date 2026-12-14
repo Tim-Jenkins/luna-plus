@@ -8,7 +8,7 @@
 
  *********************************************************************/
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "../../hseos/SHMain.h"
 #include "../../hseos/Common/SHMath.h"
 #include "SHResidentRegistManager.h"
@@ -22,13 +22,13 @@
 	#include "../../hseos/Date/SHDateManager.h"
 #elif defined(_MAPSERVER_)
 	#include "MapDBMsgParser.h"
-	#include "NetWork.h"
+	#include "Network.h"
 	#include "UserTable.h"
 	#include "Player.h"
 	#include "PackedData.h"
 	#include "Party.h"
 	#include "PartyManager.h"
-	#include "Itemmanager.h"
+	#include "ItemManager.h"
 #else
 	#include "ObjectManager.h"
 	#include "ObjectStateManager.h"

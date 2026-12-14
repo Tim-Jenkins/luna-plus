@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GuildUnionManager.h"
 #include "GuildUnion.h"
 #include "Guild.h"

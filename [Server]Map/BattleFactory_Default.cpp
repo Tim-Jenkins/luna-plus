@@ -2,7 +2,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BattleFactory_Default.h"
 #include "GridSystem.h"
 #include "TileManager.h"

@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "MapNetworkMsgParser.h"
 #include "Network.h"
 #include "MapDBMsgParser.h"
@@ -16,7 +16,7 @@
 #include "StorageManager.h"
 #include "BattleSystem_Server.h"
 #include "BootManager.h"
-#include "objectstatemanager.h"
+#include "ObjectStateManager.h"
 #include "PKManager.h"
 #include "Finite State Machine/Machine.h"
 #include "VehicleManager.h"
@@ -38,7 +38,7 @@
 // 081031 LUJ, 이동 처리 매니저 추가
 #include "MoveManager.h"
 #include "../[CC]Skill/Server/Tree/SkillTree.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "../hseos/Farm/SHFarmManager.h"
 #include "../hseos/Family/SHFamilyManager.h"
 #include "../hseos/Date/SHDateManager.h"

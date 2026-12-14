@@ -1,5 +1,5 @@
 #pragma once
-#include "skillinfo.h"
+#include "SkillInfo.h"
 
 class CHero;
 class CActionTarget;

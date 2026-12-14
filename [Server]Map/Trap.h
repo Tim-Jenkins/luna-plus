@@ -3,7 +3,7 @@
 			없을 경우 자동 소멸된다
 */
 #pragma once
-#include "monster.h"
+#include "Monster.h"
 
 class CTrap : public CMonster
 {

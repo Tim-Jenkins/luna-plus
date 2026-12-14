@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "GuildManager.h"
 #include "Guild.h"
 #include "GuildTournamentMgr.h"
@@ -22,8 +22,8 @@
 // 081031 LUJ, 길드원 소환위해 참조
 #include "MoveManager.h"
 // 080417 LUJ, 길드 스킬 획득위해 참조
-#include "../[cc]skill/Server/Manager/SkillManager.h"
-#include "../[cc]skill/Server/Info/ActiveSkillInfo.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Info/ActiveSkillInfo.h"
 #include "SiegeWarfareMgr.h"
 
 

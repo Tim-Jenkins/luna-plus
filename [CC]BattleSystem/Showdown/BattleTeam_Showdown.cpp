@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "BattleTeam_Showdown.h"
 #include "Player.h"
 

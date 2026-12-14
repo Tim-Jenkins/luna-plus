@@ -9,8 +9,8 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#include "../4dyuchiGRX_common/IExecutive.h"
-#include "../4dyuchiGRX_myself97_util/MouseLib.h"
+#include "../4DyuchiGRX_common/IExecutive.h"
+#include "../4DyuchiGRX_myself97_util/MouseLib.h"
 
 class CObjectBase;
 

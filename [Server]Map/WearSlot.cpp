@@ -1,4 +1,4 @@
-#include "stdafx.h"
+#include "StdAfx.h"
 #include "WearSlot.h"
 #include "CharacterCalcManager.h"
 #include "PackedData.h"

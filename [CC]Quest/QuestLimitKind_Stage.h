@@ -1,5 +1,5 @@
 #pragma once
-#include "questlimitkind.h"										// 퀘스트 리미트 종류 헤더를 불러온다.
+#include "QuestLimitKind.h"										// 퀘스트 리미트 종류 헤더를 불러온다.
 
 class CQuestLimitKind_Stage : public CQuestLimitKind			// 퀘스트 리미트 종류 클래스를 상속받은 퀘스트 리미트 종류 스테이지 클래스.
 {

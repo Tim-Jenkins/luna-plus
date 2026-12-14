@@ -1,7 +1,7 @@
 #include "StdAfx.h"
-#include "skilltree.h"
-#include "../[cc]skill/server/manager/skillmanager.h"
-#include "../[cc]skill/server/info/skillinfo.h"
+#include "SkillTree.h"
+#include "../[CC]Skill/Server/Manager/SkillManager.h"
+#include "../[CC]Skill/Server/Info/SkillInfo.h"
 #include "Player.h"
 #include "CharacterCalcManager.h"
 

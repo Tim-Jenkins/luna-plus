@@ -1,7 +1,7 @@
 #pragma once
 
-#include "../4DyuchiNET_Common/stdafx.h"
-#include "../4DyuchiNET_Common/icode.h"
+#include "../4DYUCHINET_COMMON/stdafx.h"
+#include "../4DYUCHINET_COMMON/icode.h"
 
 
 void ErrorMsg(char* pMsg);

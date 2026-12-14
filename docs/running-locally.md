@@ -77,6 +77,13 @@ Run all three servers from one folder. Each server reads its config relative to 
    ```
    `INetwork.dll` is the `4DyuchiNET_Latest` network library. Without this step, the servers fail with "unregistered Component". (Servers built before #24 also needed `MHConsole.dll` from the original server package, registered the same way. The console window is now part of each server.)
 
+### 64-bit servers (optional)
+
+CI also builds 64-bit servers (`luna-win64-release`: the three servers, `INetwork.dll`, `DBThread.dll` and `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). They work with the same 32-bit client and data. To run them:
+1. Make a second folder, e.g. `C:\luna\server64`, set up as above, with the 64-bit binaries in place of the 32-bit ones.
+2. Register its two COM DLLs with the 64-bit `regsvr32`, `C:\Windows\System32\regsvr32.exe`. 32-bit and 64-bit registrations are kept apart, so both sets of servers stay registered.
+3. Add the same three DSNs in the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe`. It keeps its own list.
+
 ## 5. Start the servers
 
 The servers' console windows stay blank, but each server writes logs under `Log\`, and the Map server writes `serverStart.txt`, which lists each startup step it reached. If it stops partway, the last line tells you where.

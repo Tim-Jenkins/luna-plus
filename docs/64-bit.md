@@ -17,7 +17,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | What the servers use | See "Inline assembly". |
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
 | `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
-| `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. |
+| `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. They work with the 32-bit client. |
 | The client and the engine | No | Later, if at all. |
 
 ## Network messages
@@ -64,7 +64,9 @@ Other changes for 64-bit:
 - **Thread handles:** `_beginthreadex` results were compared with `0xffffffff` through a `DWORD` cast; they're now compared with `INVALID_HANDLE_VALUE`, the same test without the cast.
 - **Exception dump:** `exception.cpp` writes the 64-bit registers in 64-bit builds.
 
-The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server needs the 64-bit DLL registered with the 64-bit `regsvr32`.
+- **Connect requests:** `CONNECT_ATOM_SIZE`, the bytes of a connect request copied into the pre-connect pool, was the literal 20: five pointer-sized fields in 32-bit builds. In a 64-bit build that left the callbacks out, and the first outgoing connection called a NULL pointer. It's now `offsetof(CONNECT_ITEM, addr)`, asserted to be 20 in 32-bit builds.
+
+The servers create `INetwork.dll` with `CoCreateInstance`, so a 64-bit server needs the 64-bit DLL registered with the 64-bit `regsvr32` (see [running-locally.md](running-locally.md)).
 
 ## DBThread
 

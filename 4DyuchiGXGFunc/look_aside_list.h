@@ -1,7 +1,7 @@
 #pragma once
 
 #include "type.h"
-#include "../4DyuchiGRX_Common/stdafx.h"
+#include "../4DyuchiGRX_common/StdAfx.h"
 
 struct MEMORY_DESC
 {

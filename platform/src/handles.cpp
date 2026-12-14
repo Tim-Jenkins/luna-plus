@@ -9,6 +9,11 @@
 #include <condition_variable>
 #include <mutex>
 #include <pthread.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <string>
+#include <sys/file.h>
+#include <unistd.h>
 
 namespace
 {
@@ -48,6 +53,15 @@ namespace
 		unsigned (*start)(void*) = nullptr;
 		void* arg = nullptr;
 		bool IsSignaled() const override { return finished; }
+	};
+
+	// A named file mapping, used only to keep a second copy of a server from starting: the lock
+	// on its file lasts as long as the descriptor stays open.
+	struct FileMapping : Object
+	{
+		int file = -1;
+		~FileMapping() override { if (file >= 0) close(file); }
+		bool IsSignaled() const override { return false; }
 	};
 
 	Object* ToObject(HANDLE handle)
@@ -128,6 +142,37 @@ BOOL ReleaseSemaphore(HANDLE handle, LONG releaseCount, LPLONG previousCount)
 	semaphore->count += releaseCount;
 	changed.notify_all();
 	return TRUE;
+}
+
+HANDLE CreateFileMappingA(HANDLE file, LPSECURITY_ATTRIBUTES, DWORD, DWORD, DWORD, LPCSTR name)
+{
+	if (file != INVALID_HANDLE_VALUE || !name || !*name)
+	{
+		SetLastError(ERROR_NOT_SUPPORTED);
+		return NULL;
+	}
+
+	std::string path = "/tmp/luna-";
+	for (const char* c = name; *c; ++c)
+		path += (*c == '/') ? '_' : *c;
+	path += ".lock";
+
+	const int descriptor = open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0666);
+	if (descriptor < 0)
+		return NULL;
+
+	FileMapping* mapping = new FileMapping;
+	if (flock(descriptor, LOCK_EX | LOCK_NB) == 0)
+	{
+		mapping->file = descriptor;
+		SetLastError(ERROR_SUCCESS);
+	}
+	else
+	{
+		close(descriptor);
+		SetLastError(ERROR_ALREADY_EXISTS);
+	}
+	return mapping;
 }
 
 BOOL CloseHandle(HANDLE handle)

@@ -3,7 +3,7 @@
 class CObject;
 class CMsgRouter;
 class CAIGroup;
-enum EObjectKind;
+enum EObjectKind : int;
 
 class CAISystem  
 {

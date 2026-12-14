@@ -33,7 +33,7 @@ enum eNATION
 };
 
 enum{ePET_FROM_DB, ePET_FROM_ITEM};		//DB로부터 펫생성, 소환아이템 첫사용으로 팻생성
-enum EObjectKind;
+enum EObjectKind : int;
 
 class CServerSystem  
 {

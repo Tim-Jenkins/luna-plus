@@ -11,7 +11,12 @@ DWORD GetCurrentProcessId(void) { return DWORD(getpid()); }
 // Windows keeps the last error per thread; errno already is.
 static thread_local DWORD lastError;
 DWORD GetLastError(void) { return lastError ? lastError : DWORD(errno); }
-void SetLastError(DWORD error) { lastError = error; }
+void SetLastError(DWORD error)
+{
+	lastError = error;
+	if (error == 0)
+		errno = 0;	// or GetLastError would report a stale errno
+}
 int WSAGetLastError(void) { return errno; }
 
 void OutputDebugStringA(LPCSTR text) { fputs(text, stderr); }

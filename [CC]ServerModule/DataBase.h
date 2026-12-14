@@ -98,6 +98,10 @@ struct DBTH
 	void DeletePointer(LPDBMESSAGE pMessage,DWORD_PTR ret);
 };
 
+// Declared here as well as a friend below: a friend declaration alone doesn't make the name
+// visible to DataBase.cpp, which MSVC allows but standard C++ (and clang) doesn't.
+void ReadDBResultMessage(int ThreadNum,DWORD_PTR ret, LPDBMESSAGE pMessage);
+
 class CDataBase  
 {
 	CPool<DBQUERY>	m_QueryPool;

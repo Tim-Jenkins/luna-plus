@@ -10,7 +10,7 @@
 #endif // _MSC_VER > 1000
 
 // __stdcall Àü¿ë
-#include "../4DyuchiGRX_Common/stdafx.h"
+#include "../4DyuchiGRX_common/StdAfx.h"
 
 struct DPC_ITEM
 {

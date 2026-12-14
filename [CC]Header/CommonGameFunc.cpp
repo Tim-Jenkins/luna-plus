@@ -738,47 +738,22 @@ void WriteAssertMsg(char* pStrFileName,int Line,char* pMsg)
 
 	if( bWrite == FALSE )
 	{
-		DWORD dwFileSize;
-		DWORD dwSizeLow;
-		DWORD dwSizeHigh;
-		HANDLE hFile;
-		OFSTRUCT data;
-
-		hFile = (HANDLE)(INT_PTR)::OpenFile(szFile,&data,OF_READ);
-
-		if((HFILE)(INT_PTR)hFile == HFILE_ERROR)
+		// Stops writing once the file passes 1 MB. (It used OpenFile and GetFileSize, which only
+		// Windows has.)
+		if(FILE* fp = fopen(szFile,"a+"))
 		{
-			::CloseHandle(hFile);
+			fseek(fp, 0, SEEK_END);
 
-			if(FILE* fp = fopen(szFile,"a+"))
+			if(ftell(fp) <= 1000000)
 			{
 				fprintf(fp,"%stime:%s\n",temp,GetCurTimeToString());
-
-				fclose(fp);
 			}
-
-			return ;
-		}
-
-		dwSizeLow = GetFileSize(hFile, &dwSizeHigh);
-		dwFileSize = dwSizeHigh << 16 | dwSizeLow;
-		::CloseHandle(hFile);
-
-
-		if(dwFileSize <= 1000000) //1M 보다 작다면 기록
-		{
-			FILE* fp = fopen(szFile,"a+");
-			if(fp)
+			else
 			{
-				fprintf(fp,"%stime:%s\n",temp,GetCurTimeToString());
-
-				fclose(fp);
+				bWrite = TRUE;
 			}
-		}
-		else
-		{
-			bWrite = TRUE;
-			
+
+			fclose(fp);
 		}
 
 		

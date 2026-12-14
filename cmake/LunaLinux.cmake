@@ -16,6 +16,10 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
+# Link with lld, which can be told to ignore the Windows libraries that #pragma comment(lib, ...)
+# names (see luna_legacy_target).
+add_link_options(-fuse-ld=lld)
+
 add_subdirectory("${LUNA_ROOT}/platform" "${CMAKE_BINARY_DIR}/platform")
 
 # luna_legacy_target(<target> [MBCS] [NO_MP]): the Linux counterpart of the one in LunaLegacy.cmake
@@ -32,5 +36,8 @@ function(luna_legacy_target target)
     -include luna_compat.h
     -Wno-everything       # the code predates these warnings; errors still stop the build
   )
+  # #pragma comment(lib, ...) names Windows libraries (winmm.lib and others): lld would look for
+  # them, so it's told to ignore them.
+  target_link_options(${target} PRIVATE -Wl,--no-dependent-libraries)
   target_link_libraries(${target} PRIVATE luna_platform)
 endfunction()

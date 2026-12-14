@@ -8,7 +8,7 @@ class cBuffSkillInfo;
 class CEvent;
 class cBuffSkillObject;
 
-enum EObjectKind
+enum EObjectKind : int
 {
 	// 080616 LUJ, 초기화용 값 추가
 	eObjectKind_None,

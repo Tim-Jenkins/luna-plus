@@ -8,7 +8,7 @@
 
 #include "StaticResourcePool.h"
 
-#ifndef _WIN64
+#if !defined(_WIN64) && !defined(__LP64__)
 // This API passes pointers as DWORD handles, so it only works in 32-bit builds. Nothing
 // in the repo calls it (#10).
 
@@ -149,4 +149,4 @@ CStaticResourcePool::~CStaticResourcePool()
 
 }
 
-#endif // _WIN64
+#endif // !_WIN64 && !__LP64__

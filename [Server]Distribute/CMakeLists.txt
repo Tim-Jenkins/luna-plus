@@ -1,9 +1,13 @@
 # Converted from DistributeServer.vcproj (Release|Win32).
-# The prebuilt VS2003 libcurl in [CC]Header/curl is replaced by curl from vcpkg;
-# BillConnector.cpp still includes the old 7.19 header by path, which is API-compatible.
-find_package(CURL CONFIG REQUIRED)
+# The prebuilt VS2003 libcurl that was in [CC]Header/curl is replaced by curl from vcpkg
+# (or the system curl on Linux).
+if(WIN32)
+  find_package(CURL CONFIG REQUIRED)
+else()
+  find_package(CURL REQUIRED)
+endif()
 
-add_executable(DistributeServer WIN32
+set(DISTRIBUTE_SOURCES
   "BillConnector.cpp"
   "Crypt.cpp"
   "DistributeDBMsgParser.cpp"
@@ -18,7 +22,6 @@ add_executable(DistributeServer WIN32
   "ChatRoomMgr.cpp"
   "../[CC]ServerModule/BootManager.cpp"
   "../[CC]ServerModule/CommonDBMsgParser.cpp"
-  "../[CC]ServerModule/Console.cpp"
   "../[CC]ServerModule/DataBase.cpp"
   "../[CC]ServerModule/MHFile.cpp"
   "../[CC]ServerModule/MiniDumper.cpp"
@@ -31,9 +34,16 @@ add_executable(DistributeServer WIN32
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"
   "../[CC]Header/TargetList/TargetListIterator.cpp"
-  "../[CC]Header/Aes/aes.cpp"
+  "../[CC]Header/AES/aes.cpp"
   "../hseos/Debug/SHDebug.cpp"
 )
+if(WIN32)
+  add_executable(DistributeServer WIN32 ${DISTRIBUTE_SOURCES} "../[CC]ServerModule/Console.cpp")
+else()
+  # Linux (#12): the console runs in the terminal. Until 4DyuchiNET builds there, the server is
+  # compiled but not linked.
+  add_library(DistributeServer OBJECT ${DISTRIBUTE_SOURCES} "../[CC]ServerModule/ConsoleTerminal.cpp")
+endif()
 target_include_directories(DistributeServer PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${LUNA_ROOT}/[Lib]YHLibrary"
@@ -42,4 +52,8 @@ target_include_directories(DistributeServer PRIVATE
 )
 luna_legacy_target(DistributeServer MBCS)
 target_compile_definitions(DistributeServer PRIVATE _DISTRIBUTESERVER_ _AES_FILE_)
-target_link_libraries(DistributeServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread CURL::libcurl ws2_32)
+if(WIN32)
+  target_link_libraries(DistributeServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread CURL::libcurl ws2_32)
+else()
+  target_link_libraries(DistributeServer PRIVATE CURL::libcurl)
+endif()

@@ -4,6 +4,11 @@
 #include <process.h>
 #include <mmsystem.h>
 #include <tchar.h>
+#include <objbase.h>
+#include <io.h>
+#include <hash_map>
+#include <hash_set>
+#include <unistd.h>
 
 static int failures;
 
@@ -112,6 +117,82 @@ int main()
 	strcpy(buffer, "MiXed");
 	CHECK(strcmp(_strupr(buffer), "MIXED") == 0 && strcmp(_strlwr(buffer), "mixed") == 0);
 	CHECK(_tcslen(_T("abc")) == 3 && _countof(buffer) == 40);
+
+	// Window messages: one queue, read in order; WM_QUIT ends GetMessage
+	HWND window = GetActiveWindow();
+	CHECK(window != NULL);
+	CHECK(PostMessage(window, WM_USER + 1, 7, 8));
+	SendMessage(window, WM_CLOSE, 0, 0);
+	PostQuitMessage(3);
+	MSG message;
+	CHECK(GetMessage(&message, NULL, 0, 0) && message.message == WM_USER + 1 && message.wParam == 7 && message.lParam == 8);
+	CHECK(GetMessage(&message, NULL, 0, 0) && message.message == WM_CLOSE);
+	CHECK(!GetMessage(&message, NULL, 0, 0) && message.message == WM_QUIT && message.wParam == 3);
+	SetWindowText(window, "Distribute Server_1");
+	char title[8];
+	CHECK(GetWindowText(window, title, sizeof(title)) == 7 && strcmp(title, "Distrib") == 0);
+
+	// A named file mapping keeps a second copy of a server out until the first closes it
+	char mappingName[64];
+	sprintf(mappingName, "platform_test_%u", unsigned(GetCurrentProcessId()));
+	HANDLE first = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 1024, mappingName);
+	CHECK(first != NULL && GetLastError() != ERROR_ALREADY_EXISTS);
+	HANDLE second = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 1024, mappingName);
+	CHECK(second != NULL && GetLastError() == ERROR_ALREADY_EXISTS);
+	CloseHandle(second);
+	CloseHandle(first);
+	HANDLE third = CreateFileMapping(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, 1024, mappingName);
+	CHECK(third != NULL && GetLastError() != ERROR_ALREADY_EXISTS);
+	CloseHandle(third);
+	char lockFile[96];
+	sprintf(lockFile, "/tmp/luna-%s.lock", mappingName);
+	unlink(lockFile);
+
+	// Files and paths
+	char directory[64];
+	sprintf(directory, "/tmp/platform_test_%u", unsigned(GetCurrentProcessId()));
+	CHECK(CreateDirectory(directory, NULL) && _access(directory, 0) == 0);
+	CHECK(!CreateDirectory(directory, NULL) && GetLastError() == ERROR_ALREADY_EXISTS);
+	rmdir(directory);
+	char path[_MAX_PATH];
+	CHECK(_fullpath(path, "/a/./b/../c//serverset/1/serverlist.txt", sizeof(path)) && strcmp(path, "/a/c/serverset/1/serverlist.txt") == 0);
+	char drive[_MAX_DRIVE], folder[_MAX_DIR], name[_MAX_FNAME], extension[_MAX_EXT];
+	_splitpath(path, drive, folder, name, extension);
+	CHECK(drive[0] == 0 && strcmp(folder, "/a/c/serverset/1/") == 0 && strcmp(name, "serverlist") == 0 && strcmp(extension, ".txt") == 0);
+	char cwd[_MAX_PATH], expected[_MAX_PATH + 16];
+	CHECK(getcwd(cwd, sizeof(cwd)) && _fullpath(path, "x.txt", sizeof(path)));
+	sprintf(expected, "%s/x.txt", strcmp(cwd, "/") ? cwd : "");
+	CHECK(strcmp(path, expected) == 0);
+
+	// Virtual memory: reserve, commit a part, use it, decommit, release
+	const SIZE_T reserved = 1 << 20;
+	char* memory = (char*)VirtualAlloc(NULL, reserved, MEM_RESERVE, PAGE_READWRITE);
+	CHECK(memory != NULL);
+	CHECK(VirtualAlloc(memory + 65536, 4096, MEM_COMMIT, PAGE_READWRITE) == memory + 65536);
+	memory[65536] = 1;
+	memory[65536 + 4095] = 2;
+	CHECK(memory[65536] == 1 && memory[65536 + 4095] == 2);
+	CHECK(VirtualFree(memory + 65536, 4096, MEM_DECOMMIT));
+	CHECK(VirtualFree(memory, 0, MEM_RELEASE));
+	CHECK(!VirtualFree(memory, 0, MEM_RELEASE));
+	char* committed = (char*)VirtualAlloc(NULL, 8192, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+	CHECK(committed != NULL);
+	committed[8191] = 3;
+	CHECK(VirtualFree(committed, 0, MEM_RELEASE));
+
+	// GUIDs are random, version 4
+	GUID a, b;
+	CHECK(CoCreateGuid(&a) == S_OK && CoCreateGuid(&b) == S_OK && a != b);
+	CHECK((a.Data3 >> 12) == 4 && (a.Data4[0] & 0xC0) == 0x80);
+
+	// stdext hash containers
+	stdext::hash_map<DWORD, int> map;
+	map[5] = 50;
+	stdext::hash_set<LONGLONG> set;
+	set.insert(9);
+	CHECK(map.find(5)->second == 50 && set.count(9) == 1 && set.count(8) == 0);
+
+	CHECK(_atoi64("-9000000000") == -9000000000LL && !IsDBCSLeadByte(0xB0));
 
 	// Message boxes don't block
 	CHECK(MessageBox(NULL, "platform_test: this message is expected", "test", MB_OK) == IDOK);

@@ -59,3 +59,6 @@ extern "C" const IID IID_IClassFactory;
 #endif
 static inline HRESULT CoInitialize(void* reserved) { (void)reserved; return S_OK; }
 static inline void CoUninitialize(void) {}
+static inline void CoFreeUnusedLibraries(void) {}
+// A random (version 4) GUID.
+HRESULT CoCreateGuid(GUID* guid);

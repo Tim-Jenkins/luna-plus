@@ -17,7 +17,7 @@ add_executable(MonitoringServer WIN32
   "../[CC]ServerModule/MHFile.cpp"
   "../[CC]ServerModule/ServerListManager.cpp"
   "../[CC]Header/AESFile.cpp"
-  "../[CC]Header/Aes/aes.cpp"
+  "../[CC]Header/AES/aes.cpp"
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"
   "../[CC]Header/TargetList/TargetListIterator.cpp"

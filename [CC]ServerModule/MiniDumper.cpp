@@ -8,6 +8,13 @@
 #include "MiniDumper.h"
 //#include "DebugRoutine.h"
 #include "ServerSystem.h"
+
+#ifndef _WIN32
+// Linux has no minidumps: a crash leaves a core dump instead, where the system allows it (#12).
+MiniDumper::MiniDumper(DumpLevel, bool) {}
+MiniDumper::~MiniDumper() {}
+#else
+
 #include <dbghelp.h>
 
 #define chDIMOF(Array) (sizeof(Array) / sizeof(Array[0]))
@@ -276,3 +283,5 @@ LPCTSTR MiniDumper::GetFaultReason(struct _EXCEPTION_POINTERS* pExPtrs)
 
 	return s_szFaultReason;
 }
+
+#endif // _WIN32

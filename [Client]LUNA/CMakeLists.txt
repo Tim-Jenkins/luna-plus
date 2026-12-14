@@ -372,7 +372,7 @@ add_executable(LUNAClient WIN32
   "../[CC]Header/TargetList/TargetData.cpp"
   "../[CC]Header/TargetList/TargetList.cpp"
   "../[CC]Header/TargetList/TargetListIterator.cpp"
-  "../[CC]Header/Aes/aes.cpp"
+  "../[CC]Header/AES/aes.cpp"
   "../[CC]Skill/Client/Delay/TimeDelay.cpp"
   "../[CC]Skill/Client/Effect/SkillEffect.cpp"
   "../[CC]Skill/Client/Info/ActiveSkillInfo.cpp"

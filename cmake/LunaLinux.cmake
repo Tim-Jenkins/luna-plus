@@ -28,6 +28,7 @@ function(luna_legacy_target target)
     -fms-compatibility    # backslashes in include paths, MSVC's lookup rules for templates
     -fms-extensions       # __int64, __declspec, anonymous structs and the like
     -fgnuc-version=4.2.1  # -fms-compatibility drops __GNUC__, which glibc's headers need
+    -fms-compatibility-version=19.40  # behave as VS2022, which has char16_t and char32_t
     -include luna_compat.h
     -Wno-everything       # the code predates these warnings; errors still stop the build
   )

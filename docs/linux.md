@@ -24,7 +24,7 @@ From macOS, the same commands run in a Docker container, for example an `ubuntu:
 
 The code stays as written for MSVC, and the build makes clang accept it:
 
-- **Compiler:** clang with `-fms-compatibility -fms-extensions`. It accepts backslashes in include paths and the MSVC language extensions the code uses. `-fgnuc-version=4.2.1` puts back the `__GNUC__` that MS-compatibility mode drops, which glibc's headers need. `luna_legacy_target()` sets these on Linux (`cmake/LunaLinux.cmake`).
+- **Compiler:** clang with `-fms-compatibility -fms-extensions`. It accepts backslashes in include paths and the MSVC language extensions the code uses. `-fgnuc-version=4.2.1` puts back the `__GNUC__` that MS-compatibility mode drops, which glibc's headers need. `-fms-compatibility-version=19.40` makes clang behave as VS2022, not as an MSVC from before `char16_t` and `char32_t`, which the C++ library's headers use. `luna_legacy_target()` sets these on Linux (`cmake/LunaLinux.cmake`).
 - **Windows headers:** `platform/include` has its own `windows.h`, `winsock2.h`, `process.h` and so on. They declare only what the servers use, and `platform/src` implements it (the `luna_platform` library). The types keep their Windows sizes: `DWORD` and `LONG` are 32-bit, although `long` is 64-bit on Linux, so structures sent over the network keep their layout. `static_assert`s check this.
 - **CRT names:** `luna_compat.h` is force-included in every file. It provides the MSVC runtime's names (`stricmp`, `_itoa`, `_countof`, the `_tcs*` functions and so on), which the code uses without including `windows.h`.
 - **`min` and `max`:** they're functions in the global namespace, not macros, so the C++ library's `std::min` and `std::max` still work.

@@ -16,6 +16,9 @@
 #include <ctype.h>
 #include <wchar.h>
 #include <signal.h>
+#include <limits.h>
+#include <stdarg.h>
+#include <time.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -28,6 +31,9 @@ extern "C" {
 #define __debugbreak() raise(SIGTRAP)
 #define _countof(a) (sizeof(a) / sizeof((a)[0]))
 #define _MAX_PATH 260
+
+// MSVC's <time.h> type for 64-bit times
+typedef int64_t __time64_t;
 #define _MAX_FNAME 256
 #define _MAX_EXT 256
 #define _MAX_DIR 256
@@ -65,6 +71,16 @@ static inline char* _ultoa(unsigned long value, char* buffer, int radix)
 	return _itoa((int)value, buffer, radix);
 }
 #define itoa _itoa
+#define _atoi64 atoll
+
+// <stdlib.h> path names. The drive is always empty here.
+#define _MAX_DRIVE 3
+#define _MAX_DIR 256
+#define _MAX_FNAME 256
+#define _MAX_EXT 256
+// The absolute form of path, with "." and ".." resolved; the file need not exist.
+char* _fullpath(char* absolutePath, const char* path, size_t size);
+void _splitpath(const char* path, char* drive, char* directory, char* fileName, char* extension);
 #define ltoa _ltoa
 #define ultoa _ultoa
 
@@ -97,6 +113,8 @@ static inline char* _ultoa(unsigned long value, char* buffer, int radix)
 #define _tcstoul strtoul
 #define _tcstod strtod
 #define _ttoi atoi
+#define _tfullpath _fullpath
+#define _tsplitpath _splitpath
 #define _ttol atol
 #define _tstoi atoi
 #define _tstof atof

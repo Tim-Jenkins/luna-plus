@@ -114,6 +114,10 @@ typedef LONG_PTR LPARAM;
 typedef LONG_PTR LRESULT;
 typedef WORD ATOM;
 typedef DWORD COLORREF;
+typedef struct HFONT__* HFONT;
+typedef struct HMENU__* HMENU;
+typedef struct HBRUSH__* HBRUSH;
+typedef struct tagLOGFONTA LOGFONTA, LOGFONT, *LPLOGFONTA, *LPLOGFONT;	// only pointed to
 
 typedef union _LARGE_INTEGER {
 	struct { DWORD LowPart; LONG HighPart; };
@@ -266,6 +270,7 @@ void OutputDebugStringA(LPCSTR text);
 #define MB_ICONSTOP MB_ICONERROR
 #define MB_ICONWARNING 0x00000030L
 #define MB_ICONINFORMATION 0x00000040L
+#define MB_TOPMOST 0x00040000L
 #define IDOK 1
 #define IDCANCEL 2
 #define IDYES 6
@@ -273,12 +278,81 @@ void OutputDebugStringA(LPCSTR text);
 int MessageBoxA(HWND window, LPCSTR text, LPCSTR caption, UINT type);
 #define MessageBox MessageBoxA
 
-// Window messages: the servers have no windows here. Posting fails; DBThread's window-message
-// path isn't used (the servers take DB results through an event).
+// Windows: there are none. GetActiveWindow() names the server's console, and messages posted or
+// sent to any window go into one queue, which the console reads with GetMessageA (see
+// [CC]ServerModule/ConsoleTerminal.cpp). Nothing is dispatched to a window procedure, so
+// SendMessageA only posts and returns 0. That covers what the servers do: post WM_CLOSE to quit.
+#define WM_DESTROY 0x0002
+#define WM_CLOSE 0x0010
+#define WM_QUIT 0x0012
 #define WM_USER 0x0400
-static inline BOOL PostMessageA(HWND, UINT, WPARAM, LPARAM) { return FALSE; }
+typedef struct tagMSG {
+	HWND hwnd;
+	UINT message;
+	WPARAM wParam;
+	LPARAM lParam;
+	DWORD time;
+	POINT pt;
+} MSG, *PMSG, *LPMSG;
+HWND GetActiveWindow(void);
+BOOL PostMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 #define PostMessage PostMessageA
-static inline HWND GetActiveWindow(void) { return 0; }
+LRESULT SendMessageA(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+#define SendMessage SendMessageA
+void PostQuitMessage(int exitCode);
+// Waits for the next message; returns FALSE for WM_QUIT.
+BOOL GetMessageA(LPMSG message, HWND window, UINT filterMin, UINT filterMax);
+#define GetMessage GetMessageA
+// Sets the terminal's title when the output is a terminal; GetWindowTextA reads it back.
+BOOL SetWindowTextA(HWND window, LPCSTR text);
+#define SetWindowText SetWindowTextA
+int GetWindowTextA(HWND window, LPSTR text, int size);
+#define GetWindowText GetWindowTextA
+
+// Debug consoles: the servers can open a console window for their debug output. Here that
+// output (OutputDebugString) always goes to stderr, so there is no console to open, and
+// GetStdHandle finds none to write to.
+#define STD_INPUT_HANDLE ((DWORD)-10)
+#define STD_OUTPUT_HANDLE ((DWORD)-11)
+#define STD_ERROR_HANDLE ((DWORD)-12)
+static inline BOOL AllocConsole(void) { return TRUE; }
+static inline BOOL FreeConsole(void) { return TRUE; }
+static inline BOOL SetConsoleTitleA(LPCSTR) { return TRUE; }
+#define SetConsoleTitle SetConsoleTitleA
+static inline HANDLE GetStdHandle(DWORD) { return NULL; }
+static inline BOOL WriteConsoleA(HANDLE, const void*, DWORD, LPDWORD, LPVOID) { return FALSE; }
+#define WriteConsole WriteConsoleA
+
+// Virtual memory: reserve, commit, decommit and release, as the memory pools use them
+#define MEM_COMMIT 0x00001000
+#define MEM_RESERVE 0x00002000
+#define MEM_DECOMMIT 0x00004000
+#define MEM_RELEASE 0x00008000
+#define PAGE_NOACCESS 0x01
+#define PAGE_READONLY 0x02
+LPVOID VirtualAlloc(LPVOID address, SIZE_T size, DWORD type, DWORD protect);
+BOOL VirtualFree(LPVOID address, SIZE_T size, DWORD type);
+
+// Files
+BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES attributes);
+#define CreateDirectory CreateDirectoryA
+
+// Named file mappings: the servers make one only to see whether another copy of the same
+// server is running. Here that is a lock on a file in /tmp, held until CloseHandle; the second
+// copy gets a handle and ERROR_ALREADY_EXISTS, as on Windows. The mapping has no memory.
+#define PAGE_READWRITE 0x04
+#define ERROR_SUCCESS 0L
+#define ERROR_NOT_SUPPORTED 50L
+#define ERROR_ALREADY_EXISTS 183L
+HANDLE CreateFileMappingA(HANDLE file, LPSECURITY_ATTRIBUTES attributes, DWORD protect,
+	DWORD maximumSizeHigh, DWORD maximumSizeLow, LPCSTR name);
+#define CreateFileMapping CreateFileMappingA
+
+// Text: the servers only handle English text (single-byte), as on an English Windows.
+static inline BOOL IsDBCSLeadByte(BYTE) { return FALSE; }
+
+// The entry point: platform's main() calls the server's WinMain with the command line.
+int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);
 
 #define wsprintf sprintf
 #define wsprintfA sprintf

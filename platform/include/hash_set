@@ -1,0 +1,16 @@
+// <hash_set> for the Linux server build (#12): stdext::hash_set as std::unordered_set.
+#pragma once
+#include <unordered_set>
+#include <list>
+#include <functional>
+
+namespace stdext
+{
+	template<class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>,
+		class Allocator = std::allocator<Key> >
+	using hash_set = std::unordered_set<Key, Hash, Equal, Allocator>;
+
+	template<class Key, class Hash = std::hash<Key>, class Equal = std::equal_to<Key>,
+		class Allocator = std::allocator<Key> >
+	using hash_multiset = std::unordered_multiset<Key, Hash, Equal, Allocator>;
+}

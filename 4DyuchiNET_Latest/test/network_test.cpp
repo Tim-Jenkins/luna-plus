@@ -241,6 +241,10 @@ int main()
 		CHECK(passed == clients);
 		CHECK(userMessages - messagesBefore == clients * messages);
 		CHECK(WaitFor(usersDisconnected, 2 + clients));
+		// The network counts a connection gone after its disconnect callback returns, so wait.
+		const DWORD start = GetTickCount();
+		while (network->GetConnectedUserNum() != 0 && GetTickCount() - start < 5000)
+			Sleep(10);
 		CHECK(network->GetConnectedUserNum() == 0);
 	}
 

@@ -59,7 +59,7 @@ void CGuildWar::UnregistGuildWar( DWORD dwEnemyGuildIdx )
 
 BOOL CGuildWar::IsEnemy( DWORD dwEnemyGuildIdx )
 {
-	return m_EnemyGuildTable.GetData( dwEnemyGuildIdx ) > 0;
+	return m_EnemyGuildTable.GetData( dwEnemyGuildIdx ) != 0;
 }
 
 

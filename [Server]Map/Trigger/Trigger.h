@@ -4,9 +4,9 @@
 
 namespace Trigger
 {
-	enum eState;
-	enum eOwner;
-	enum eProperty;
+	enum eState : int;
+	enum eOwner : int;
+	enum eProperty : int;
 	class CCondition;
 	class CMessage;
 

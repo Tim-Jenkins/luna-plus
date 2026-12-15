@@ -1,5 +1,5 @@
 # Converted from MapServer.vcproj (Release|Win32).
-add_executable(MapServer WIN32
+set(MAP_SOURCES
   "MapDBMsgParser.cpp"
   "MapNetworkMsgParser.cpp"
   "MHError.cpp"
@@ -118,7 +118,6 @@ add_executable(MapServer WIN32
   "ConsignmentMgr.cpp"
   "../[CC]ServerModule/BootManager.cpp"
   "../[CC]ServerModule/CommonDBMsgParser.cpp"
-  "../[CC]ServerModule/Console.cpp"
   "../[CC]ServerModule/DataBase.cpp"
   "../[CC]ServerModule/MHFile.cpp"
   "../[CC]ServerModule/MiniDumper.cpp"
@@ -300,6 +299,12 @@ add_executable(MapServer WIN32
   "Dungeon/DungeonProcessorBrokenShipwrecked.cpp"
   "Dungeon/DungeonProcessorTempleofGreed.cpp"
 )
+if(WIN32)
+  add_executable(MapServer WIN32 ${MAP_SOURCES} "../[CC]ServerModule/Console.cpp")
+else()
+  # Linux (#12): the console runs in the terminal.
+  add_executable(MapServer ${MAP_SOURCES} "../[CC]ServerModule/ConsoleTerminal.cpp")
+endif()
 # Order matches the .vcproj: [CC]Header is searched before the project directory.
 target_include_directories(MapServer PRIVATE
   "${LUNA_ROOT}/[CC]Header"
@@ -311,4 +316,10 @@ target_include_directories(MapServer PRIVATE
 )
 luna_legacy_target(MapServer MBCS)
 target_compile_definitions(MapServer PRIVATE _MAPSERVER_ _AES_FILE_)
-target_link_libraries(MapServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread)
+if(WIN32)
+  target_link_libraries(MapServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread)
+else()
+  target_link_libraries(MapServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread luna_winmain)
+  # Find libINetwork.so and libDBThread.so next to the server, as Windows finds its DLLs.
+  set_target_properties(MapServer PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+endif()

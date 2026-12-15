@@ -356,7 +356,8 @@ BOOL CGameResourceManager::LoadMonsterList()
 		pList->TargetChange				= file.GetWord();
 		pList->AttackNum				= file.GetWord();
 		
-		for( WORD  cnt = 0; cnt < 5; cnt++ )
+		WORD cnt;
+		for( cnt = 0; cnt < 5; cnt++ )
 		{
 			pList->AttackIndex[cnt]	= file.GetDword();
 			pList->SkillInfo[cnt] = (cActiveSkillInfo*)SKILLMGR->GetSkillInfo(pList->AttackIndex[cnt]);
@@ -3105,7 +3106,7 @@ void CGameResourceManager::LoadLimitDungeonScript()
 			LimitDungeonScript::DescriptionList& descriptionList = script.mDescriptionList;
 
             for(LPCTSTR indexText = _tcstok(0, seperator);
-				0 < indexText;
+				0 != indexText;
 				indexText = _tcstok(0, seperator))
 			{
 				descriptionList.push_back(_ttoi(indexText));
@@ -3962,59 +3963,59 @@ void CGameResourceManager::LoadEnchantScript()
 
 				// 업글 가능한 아이템 종류 세팅
 				{
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Weapon);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Shield);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Dress);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Hat);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Glove);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Shoes);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Ring1);
 						script.mSlot.insert(eWearedItem_Ring2);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Necklace);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Earring1);
 						script.mSlot.insert(eWearedItem_Earring2);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Belt);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Band);
 					}
@@ -5802,59 +5803,59 @@ void CGameResourceManager::LoadReinforceScript()
 
 				// 강화 가능한 아이템 종류 세팅
 				{
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Weapon);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Shield);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Dress);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Hat);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Glove);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Shoes);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Ring1);
 						script.mSlot.insert(eWearedItem_Ring2);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Necklace);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Earring1);
 						script.mSlot.insert(eWearedItem_Earring2);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Belt);
 					}
 
-					if(const std::string("1") == strtok(0, separator))
+					if(std::string("1") == strtok(0, separator))
 					{
 						script.mSlot.insert(eWearedItem_Band);
 					}

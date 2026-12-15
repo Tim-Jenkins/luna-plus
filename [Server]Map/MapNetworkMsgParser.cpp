@@ -2207,7 +2207,8 @@ void Cheat_Event_Syn(char* pMsg)
 
 void Cheat_PlusTime_AllOff(char* pMsg) 
 {
-	for(int i=0; i<eEvent_Max; ++i)
+	int i;
+	for(i=0; i<eEvent_Max; ++i)
 	{
 		if( gEventRate[i] != gEventRateFile[i] )
 			break;

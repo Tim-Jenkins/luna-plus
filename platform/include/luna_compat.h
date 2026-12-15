@@ -19,6 +19,7 @@
 #include <limits.h>
 #include <stdarg.h>
 #include <time.h>
+#include <sys/stat.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,6 +31,11 @@ extern "C" {
 FILE* luna_fopen(const char* path, const char* mode);
 int luna_access(const char* path, int mode);
 #define fopen(path, mode) luna_fopen(path, mode)
+int luna_stat(const char* path, struct stat* status);
+#define stat(path, status) luna_stat(path, status)	// the function; struct stat is unchanged
+
+// char is signed, as with MSVC (cmake/LunaLinux.cmake builds with -fsigned-char)
+_Static_assert((char)-1 < 0, "char must be signed: build with -fsigned-char");
 
 // MSVC keywords and built-ins
 #ifndef __forceinline
@@ -41,6 +47,15 @@ int luna_access(const char* path, int mode);
 
 // MSVC's <time.h> type for 64-bit times
 typedef int64_t __time64_t;
+static inline __time64_t _time64(__time64_t* result)
+{
+	const time_t now = time(NULL);
+	if (result)
+		*result = now;
+	return now;
+}
+static inline struct tm* _localtime64(const __time64_t* t) { const time_t value = (time_t)*t; return localtime(&value); }
+static inline __time64_t _mktime64(struct tm* t) { return mktime(t); }
 #define _MAX_FNAME 256
 #define _MAX_EXT 256
 #define _MAX_DIR 256
@@ -98,6 +113,7 @@ void _splitpath(const char* path, char* drive, char* directory, char* fileName, 
 #define _TEXT(x) x
 #define TEXT(x) x
 #define _tcslen strlen
+#define _itot _itoa
 #define _tcscpy strcpy
 #define _tcsncpy strncpy
 #define _tcscat strcat

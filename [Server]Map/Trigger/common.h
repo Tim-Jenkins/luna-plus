@@ -2,7 +2,7 @@
 
 namespace Trigger
 {
-	enum eProperty
+	enum eProperty : int
 	{
 		eProperty_None,
 		eProperty_ChannelID,
@@ -129,7 +129,7 @@ namespace Trigger
 		eEvent_TimeOver,
 	};
 
-	enum eState
+	enum eState : int
 	{
 		eState_None,
 		eState_Start,
@@ -199,7 +199,7 @@ namespace Trigger
 		eAction_MoveObject,
 	};
 
-	enum eOwner
+	enum eOwner : int
 	{
 		eOwner_None,
 		eOwner_Player,
@@ -207,7 +207,7 @@ namespace Trigger
 		eOwner_Server,
 	};
 
-	enum eCheckType
+	enum eCheckType : int
 	{
 		eCheckType_None,	//매 프레임마다 검사
 		eCheckType_OneTime,	//참인 경우 더 이상 검사하지 않는다

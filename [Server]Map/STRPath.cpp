@@ -190,7 +190,8 @@ void CSTRPath::CalcWayPoint(VECTOR3 * pWayPointBuf, WORD buffCount, BYTE& wWayPo
 	}
 	// 임시- openlist에서 point결정???
 	int ri = wtmpWayPointNum - 1;
-	for(int i = 0 ; i < wtmpWayPointNum && i < buffCount ; ++i, --ri)
+	int i;
+	for(i = 0 ; i < wtmpWayPointNum && i < buffCount ; ++i, --ri)
 	{
 		pWayPointBuf[i] = tmpWayPoint[ri];
 	}

@@ -635,7 +635,8 @@ void CParty::SendMemberPos(DWORD MoverID, BASEMOVE_INFO* pMoveInfo)
 		msg.MoveInfo.fSpeed = pMover->GetMoveSpeed();
 	}
 	
-	for(BYTE i=0; i<msg.MoveInfo.tgCount; i++)
+	BYTE i;
+	for(i=0; i<msg.MoveInfo.tgCount; i++)
 	{
 		VECTOR3* pTgPos = pMoveInfo->GetTargetPosition(i);
 		msg.MoveInfo.tgPos[i].posX = (WORD)pTgPos->x;

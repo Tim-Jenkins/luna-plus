@@ -6,8 +6,8 @@ class CObject;
 
 namespace Trigger
 {
-	enum eOwner;
-	enum eProperty;
+	enum eOwner : int;
+	enum eProperty : int;
 	class CTrigger;
 
 	class CAction : public CPoolObject

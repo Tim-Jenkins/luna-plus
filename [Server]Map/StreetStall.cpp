@@ -50,7 +50,8 @@ BOOL cStreetStall::FillCell( ITEMBASE* pBase, DWORD money, BOOL bLock, DWORD Vol
 		
 		pSlot->SetLock(pBase->Position, bLock);
 
-		for(int n = 0; n<MAX_STREETSTALL_CELLNUM;++n)
+		int n;
+		for(n = 0; n<MAX_STREETSTALL_CELLNUM;++n)
 		{
 			if( !m_sArticles[n].bFill )
 				break;
@@ -109,7 +110,8 @@ void cStreetStall::EmptyCell( ITEMBASE* pBase, eITEMTABLE tableIdx )
 	else 
 		bSetItemSlot = FALSE;
 
-	for(int n = 0; n<MAX_STREETSTALL_CELLNUM;++n)
+	int n;
+	for(n = 0; n<MAX_STREETSTALL_CELLNUM;++n)
 	{
 		if( m_sArticles[n].bFill )
 		{

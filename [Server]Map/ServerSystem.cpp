@@ -307,7 +307,7 @@ void CServerSystem::Start(WORD ServerNum)
 	g_pServerMsgParser[MP_TRIGGER] = MP_TRIGGER_MsgParser;
 	g_pServerMsgParser[MP_DUNGEON] = MP_DUNGEON_MsgParser;
 	g_pServerMsgParser[MP_PCROOM] = MP_PCROOM_MsgParser;
-	g_pServerMsgParser[MP_TRIGGER] = &(Trigger::CManager::NetworkMsgParser);
+	g_pServerMsgParser[MP_TRIGGER] = &Trigger::CManager::NetworkMsgParser;
 	g_pServerMsgParser[MP_CONSIGNMENT] = MP_CONSIGNMENT_MsgParser;
 	g_pServerMsgParser[MP_NOTE] = MP_NOTE_MsgParser;
 	STARTLOG( CHANNELSYSTEM->Init( ServerNum, m_Map.GetChannelNum() ) );
@@ -2029,7 +2029,8 @@ void OnCommand(char* szCommand)
 
 BOOL LoadEventRate(char* strFileName)
 {
-	for(int i=0; i<eEvent_Max; ++i)	
+	int i;
+	for(i=0; i<eEvent_Max; ++i)	
 	{
 		gEventRate[i] = 1.f;
 		gEventRateFile[i] = 1.f;
@@ -2152,7 +2153,7 @@ ULONGLONG CServerSystem::GetGameRoomKey(LPCTSTR address) const
 
 	// 091228 LUJ, 문자열을 수치로 변경한다(예: 192.168.1.130 -> 192168001130)
 	for(LPCTSTR token = _tcstok(buffer, seperator);
-		0 < token;
+		0 != token;
 		token = _tcstok(0, seperator))
 	{
 		key = key * 1000;

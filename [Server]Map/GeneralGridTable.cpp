@@ -60,7 +60,8 @@ void CGeneralGridTable::Init(DWORD GridID,int MaxWidth,int MaxHeight)
 	}
 
 	m_nMaxLength = 1;
-	for(int n=0;n<exponent;++n)
+	int n;
+	for(n=0;n<exponent;++n)
 		m_nMaxLength *= 2;
 	//////////////////////////////////////////////////////////////////////////
 

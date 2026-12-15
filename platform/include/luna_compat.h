@@ -24,6 +24,13 @@
 extern "C" {
 #endif
 
+// Windows paths: the code writes them with backslashes and in any case ("system\\resource",
+// "./System/Resource", "./log" beside "Log"). luna_fopen and luna_access take them as Windows
+// would (platform/src/files.cpp): see luna_resolve_path.
+FILE* luna_fopen(const char* path, const char* mode);
+int luna_access(const char* path, int mode);
+#define fopen(path, mode) luna_fopen(path, mode)
+
 // MSVC keywords and built-ins
 #ifndef __forceinline
 #define __forceinline inline __attribute__((always_inline))
@@ -134,6 +141,7 @@ void _splitpath(const char* path, char* drive, char* directory, char* fileName, 
 #define _totupper toupper
 #define _totlower tolower
 static inline char* _tcsinc(const char* p) { return (char*)p + 1; }
+static inline unsigned char* _mbsinc(const unsigned char* p) { return (unsigned char*)p + 1; }	// single-byte text
 static inline char* _tcsdec(const char* start, const char* p) { return p > start ? (char*)p - 1 : 0; }
 #define _tcsnextc(p) ((unsigned int)(unsigned char)*(p))
 #define lstrlen strlen

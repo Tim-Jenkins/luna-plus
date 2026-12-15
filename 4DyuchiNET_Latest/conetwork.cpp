@@ -443,6 +443,12 @@ void Co4DyuchiNET::DestroyNetwork()
 	CloseComplitionIO();
 	printf("CloseComplitionIO() Finished\n");
 
+	// The timers set the main thread's events, so they stop before EndMainThread closes those.
+	// Otherwise a timer firing in between finds its event closed, and breaks (timer.cpp).
+	printf("RemoveAllTimer() Begin\n");
+	RemoveAllTimer();
+	printf("RemoveAllTimer() Finished\n");
+
 	printf("EndMainThread() Begin\n");
 	EndMainThread();	
 	printf("EndMainThread() Finished\n");
@@ -450,10 +456,6 @@ void Co4DyuchiNET::DestroyNetwork()
 	printf("EndSwitchQueThread() Begin\n");
 	EndSwitchQueThread();
 	printf("EndSwitchQueThread() Finished\n");
-
-	printf("RemoveAllTimer() Begin\n");
-	RemoveAllTimer();
-	printf("RemoveAllTimer() Finished\n");
 
 	if (g_pICode)
 	{

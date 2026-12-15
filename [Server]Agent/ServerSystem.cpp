@@ -205,7 +205,7 @@ void CServerSystem::Start(WORD ServerNum)
 	g_pServerMsgParser[MP_HOUSE] = MP_HOUSING_ServerMsgParser;
 
 
-	for(i=1 ; i<MP_MAX ; ++i)
+	for(int i=1 ; i<MP_MAX ; ++i)
 		g_pUserMsgParser[i] = TransToMapServerMsgParser;
 
 	//---KES 해킹 사기 방지

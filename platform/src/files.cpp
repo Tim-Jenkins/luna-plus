@@ -6,10 +6,90 @@
 #include <string>
 #include <vector>
 #include <algorithm>
+#include <dirent.h>
+#include <strings.h>
+
+#undef fopen	// luna_compat.h points it here
+
+namespace
+{
+	bool Exists(const std::string& path)
+	{
+		struct stat status;
+		return lstat(path.c_str(), &status) == 0;
+	}
+
+	// The entry of a directory named like name in any case, or "" if there is none.
+	std::string FindIgnoringCase(const std::string& directory, const std::string& name)
+	{
+		std::string found;
+		if (DIR* listing = opendir(directory.empty() ? "." : directory.c_str()))
+		{
+			while (dirent* entry = readdir(listing))
+				if (strcasecmp(entry->d_name, name.c_str()) == 0)
+				{
+					found = entry->d_name;
+					break;
+				}
+			closedir(listing);
+		}
+		return found;
+	}
+}
+
+// A Windows path as a Linux one: backslashes become slashes, and each part of the path that
+// doesn't exist as written takes the name of an entry that matches it in any case, as Windows
+// would find it. From the first part that matches nothing, the rest stays as written, so a file
+// to be created keeps its name.
+std::string luna_resolve_path(const char* windowsPath)
+{
+	std::string path(windowsPath);
+	std::replace(path.begin(), path.end(), '\\', '/');
+	if (path.empty() || Exists(path))
+		return path;
+
+	std::string resolved = path[0] == '/' ? "/" : "";
+	size_t start = path[0] == '/' ? 1 : 0;
+	bool matching = true;
+	while (start <= path.size())
+	{
+		size_t end = path.find('/', start);
+		if (end == std::string::npos)
+			end = path.size();
+		std::string part = path.substr(start, end - start);
+		if (!part.empty())
+		{
+			const std::string directory = resolved.empty() ? "" : resolved;
+			if (matching && part != "." && part != ".." && !Exists(directory + part))
+			{
+				const std::string found = FindIgnoringCase(directory.empty() ? "." : directory, part);
+				if (found.empty())
+					matching = false;
+				else
+					part = found;
+			}
+			resolved += part;
+			if (end < path.size())
+				resolved += '/';
+		}
+		start = end + 1;
+	}
+	return resolved;
+}
+
+FILE* luna_fopen(const char* path, const char* mode)
+{
+	return path ? fopen(luna_resolve_path(path).c_str(), mode) : fopen(path, mode);
+}
+
+int luna_access(const char* path, int mode)
+{
+	return path ? access(luna_resolve_path(path).c_str(), mode) : access(path, mode);
+}
 
 BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES)
 {
-	if (mkdir(path, 0777) == 0)
+	if (mkdir(luna_resolve_path(path).c_str(), 0777) == 0)
 		return TRUE;
 	SetLastError(errno == EEXIST ? ERROR_ALREADY_EXISTS : DWORD(errno));
 	return FALSE;

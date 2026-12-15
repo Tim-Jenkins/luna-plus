@@ -1,5 +1,5 @@
 # Converted from AgentServer.vcproj (Release|Win32).
-add_executable(AgentServer WIN32
+set(AGENT_SOURCES
   "AgentDBMsgParser.cpp"
   "AgentNetworkMsgParser.cpp"
   "../[CC]Header/FilteringTable.cpp"
@@ -31,7 +31,6 @@ add_executable(AgentServer WIN32
   "../[CC]RecallInfo/SiegeRecall/SiegeTheme.cpp"
   "../[CC]ServerModule/BootManager.cpp"
   "../[CC]ServerModule/CommonDBMsgParser.cpp"
-  "../[CC]ServerModule/Console.cpp"
   "../[CC]ServerModule/DataBase.cpp"
   "../[CC]ServerModule/MHFile.cpp"
   "../[CC]ServerModule/MiniDumper.cpp"
@@ -63,6 +62,12 @@ add_executable(AgentServer WIN32
   "../hseos/Farm/SHGarden.cpp"
   "GMPowerList.cpp"
 )
+if(WIN32)
+  add_executable(AgentServer WIN32 ${AGENT_SOURCES} "../[CC]ServerModule/Console.cpp")
+else()
+  # Linux (#12): the console runs in the terminal.
+  add_executable(AgentServer ${AGENT_SOURCES} "../[CC]ServerModule/ConsoleTerminal.cpp")
+endif()
 target_include_directories(AgentServer PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${LUNA_ROOT}/[Lib]YHLibrary"
@@ -71,4 +76,10 @@ target_include_directories(AgentServer PRIVATE
 )
 luna_legacy_target(AgentServer MBCS)
 target_compile_definitions(AgentServer PRIVATE _AGENTSERVER _AES_FILE_)
-target_link_libraries(AgentServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread)
+if(WIN32)
+  target_link_libraries(AgentServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread)
+else()
+  target_link_libraries(AgentServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread luna_winmain)
+  # Find libINetwork.so and libDBThread.so next to the server, as Windows finds its DLLs.
+  set_target_properties(AgentServer PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
+endif()

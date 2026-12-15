@@ -2,4 +2,4 @@
 #pragma once
 #include <unistd.h>
 
-#define _access access
+#define _access luna_access	// takes a Windows path; see luna_compat.h

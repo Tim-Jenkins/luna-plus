@@ -160,4 +160,6 @@ jobs:
       - name: Build
         run: cmake --build --preset linux-release
       - name: Check the stand-ins for Win32 calls (#12)
-        run: build/linux/platform/platform_test
+        run: build/linux/bin/platform_test
+      - name: Check 4DyuchiNET (an echo server and TCP clients)
+        run: timeout 120 build/linux/bin/network_test

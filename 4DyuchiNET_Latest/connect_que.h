@@ -24,7 +24,7 @@ struct CONNECT_ITEM
 // The fields a PRE_CONNECT shares with a CONNECT_ITEM: everything before addr. Five pointer-sized
 // fields, so 20 bytes in 32-bit builds and 40 in 64-bit ones.
 #define CONNECT_ATOM_SIZE			offsetof(CONNECT_ITEM, addr)
-#ifndef _WIN64
+#if !defined(_WIN64) && !defined(__LP64__)
 static_assert(CONNECT_ATOM_SIZE == 20, "CONNECT_ITEM changed");
 #endif
 

@@ -16,6 +16,12 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 
+# Servers and their shared libraries go in one folder, where the servers look for the libraries
+# ($ORIGIN), as Windows looks for DLLs next to the program.
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
+
 # Link with lld, which can be told to ignore the Windows libraries that #pragma comment(lib, ...)
 # names (see luna_legacy_target).
 add_link_options(-fuse-ld=lld)
@@ -33,6 +39,12 @@ function(luna_legacy_target target)
     -fms-extensions       # __int64, __declspec, anonymous structs and the like
     -fgnuc-version=4.2.1  # -fms-compatibility drops __GNUC__, which glibc's headers need
     -fms-compatibility-version=19.40  # behave as VS2022, which has char16_t and char32_t
+    # Optimize as MSVC does where the code relies on it: it calls methods on null pointers that
+    # check this == NULL themselves (cPtrList and CPlex, as in MFC), casts between pointer types
+    # freely, and assumes signed arithmetic wraps.
+    -fno-delete-null-pointer-checks
+    -fno-strict-aliasing
+    -fwrapv
     -include luna_compat.h
     -Wno-everything       # the code predates these warnings; errors still stop the build
   )

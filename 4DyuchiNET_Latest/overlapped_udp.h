@@ -11,7 +11,7 @@ class COverlappedUDP : public COverlapped
 	int					m_iAddrLength;	// 주소의 길이.
 	char				m_pBuffer[MAX_UDP_BUFFER_SIZE];	// 패킷을 수신할 버퍼.
 public:
-	DWORD				GetAddress() {return m_sckAddr.sin_addr.S_un.S_addr;}
+	DWORD				GetAddress() {return m_sckAddr.sin_addr.s_addr;}
 	void				Initialize();
 	void				SetAddrLength(int len) {m_iAddrLength = len;}
 	char*				GetBufferPtr() {return m_pBuffer;}// 버퍼 포인터 리턴

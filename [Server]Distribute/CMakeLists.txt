@@ -40,9 +40,8 @@ set(DISTRIBUTE_SOURCES
 if(WIN32)
   add_executable(DistributeServer WIN32 ${DISTRIBUTE_SOURCES} "../[CC]ServerModule/Console.cpp")
 else()
-  # Linux (#12): the console runs in the terminal. Until 4DyuchiNET builds there, the server is
-  # compiled but not linked.
-  add_library(DistributeServer OBJECT ${DISTRIBUTE_SOURCES} "../[CC]ServerModule/ConsoleTerminal.cpp")
+  # Linux (#12): the console runs in the terminal.
+  add_executable(DistributeServer ${DISTRIBUTE_SOURCES} "../[CC]ServerModule/ConsoleTerminal.cpp")
 endif()
 target_include_directories(DistributeServer PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -55,5 +54,7 @@ target_compile_definitions(DistributeServer PRIVATE _DISTRIBUTESERVER_ _AES_FILE
 if(WIN32)
   target_link_libraries(DistributeServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread CURL::libcurl ws2_32)
 else()
-  target_link_libraries(DistributeServer PRIVATE CURL::libcurl)
+  target_link_libraries(DistributeServer PRIVATE YHLibrary 4DyuchiGXGFunc 4DyuchiNET DBThread CURL::libcurl luna_winmain)
+  # Find libINetwork.so and libDBThread.so next to the server, as Windows finds its DLLs.
+  set_target_properties(DistributeServer PROPERTIES BUILD_RPATH "$ORIGIN" INSTALL_RPATH "$ORIGIN")
 endif()

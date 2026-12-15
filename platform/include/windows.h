@@ -66,6 +66,7 @@ typedef intptr_t INT_PTR;
 typedef uintptr_t UINT_PTR;
 typedef intptr_t LONG_PTR;
 typedef uintptr_t ULONG_PTR;
+typedef ULONG_PTR* PULONG_PTR;
 typedef uintptr_t DWORD_PTR;
 typedef size_t SIZE_T;
 typedef intptr_t SSIZE_T;
@@ -322,6 +323,49 @@ static inline BOOL SetConsoleTitleA(LPCSTR) { return TRUE; }
 static inline HANDLE GetStdHandle(DWORD) { return NULL; }
 static inline BOOL WriteConsoleA(HANDLE, const void*, DWORD, LPDWORD, LPVOID) { return FALSE; }
 #define WriteConsole WriteConsoleA
+
+// Threads: priorities are left to the system.
+#define THREAD_PRIORITY_NORMAL 0
+#define THREAD_PRIORITY_ABOVE_NORMAL 1
+#define THREAD_PRIORITY_HIGHEST 2
+#define THREAD_PRIORITY_TIME_CRITICAL 15
+static inline BOOL SetThreadPriority(HANDLE, int) { return TRUE; }
+
+typedef struct _SYSTEM_INFO {
+	WORD wProcessorArchitecture;
+	WORD wReserved;
+	DWORD dwPageSize;
+	LPVOID lpMinimumApplicationAddress;
+	LPVOID lpMaximumApplicationAddress;
+	DWORD_PTR dwActiveProcessorMask;
+	DWORD dwNumberOfProcessors;
+	DWORD dwProcessorType;
+	DWORD dwAllocationGranularity;
+	WORD wProcessorLevel;
+	WORD wProcessorRevision;
+} SYSTEM_INFO, *LPSYSTEM_INFO;
+void GetSystemInfo(LPSYSTEM_INFO info);
+
+// Completion ports, for sockets only: see platform/src/iocp.cpp and the overlapped socket calls
+// in winsock2.h. A completion for a failed operation makes GetQueuedCompletionStatus return
+// FALSE with the OVERLAPPED set, and GetLastError gives ERROR_NETNAME_DELETED (the connection
+// broke) or ERROR_OPERATION_ABORTED (the socket was closed), as on Windows.
+typedef struct _OVERLAPPED {
+	ULONG_PTR Internal;
+	ULONG_PTR InternalHigh;
+	union {
+		struct { DWORD Offset; DWORD OffsetHigh; };
+		PVOID Pointer;
+	};
+	HANDLE hEvent;
+} OVERLAPPED, *LPOVERLAPPED;
+#define ERROR_NETNAME_DELETED 64L
+#define ERROR_OPERATION_ABORTED 995L
+#define ERROR_IO_PENDING 997L
+#define ERROR_INVALID_PARAMETER 87L
+HANDLE CreateIoCompletionPort(HANDLE file, HANDLE port, ULONG_PTR key, DWORD threads);
+BOOL GetQueuedCompletionStatus(HANDLE port, LPDWORD bytes, PULONG_PTR key, LPOVERLAPPED* overlapped, DWORD milliseconds);
+BOOL PostQueuedCompletionStatus(HANDLE port, DWORD bytes, ULONG_PTR key, LPOVERLAPPED overlapped);
 
 // Virtual memory: reserve, commit, decommit and release, as the memory pools use them
 #define MEM_COMMIT 0x00001000

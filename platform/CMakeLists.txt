@@ -9,6 +9,7 @@ add_library(luna_platform STATIC
   "src/window.cpp"
   "src/files.cpp"
   "src/memory.cpp"
+  "src/iocp.cpp"
 )
 target_include_directories(luna_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_options(luna_platform PRIVATE -include luna_compat.h -fms-extensions)

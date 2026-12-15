@@ -128,7 +128,13 @@ BOOL CPreConnectPool::InsertPreConnect(CONNECT_ITEM* pCon)
 
 	}
 
-	memcpy(cur,pCon,CONNECT_ATOM_SIZE);
+	// Field by field: CONNECT_ITEM is packed and PRE_CONNECT isn't, so the two only line up where
+	// a SOCKET is as big as a pointer (not on Linux, where it's an int).
+	cur->socket = pCon->socket;
+	cur->pNetwork = pCon->pNetwork;
+	cur->SuccessConnect = pCon->SuccessConnect;
+	cur->FailConnect = pCon->FailConnect;
+	cur->pExt = pCon->pExt;
 	cur->pNext = NULL;
 	
 	LeaveCriticalSection(&m_csPreConnect);

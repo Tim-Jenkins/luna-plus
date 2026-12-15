@@ -18,3 +18,11 @@ luna_legacy_target(DBThread)
 target_compile_definitions(DBThread PRIVATE
   _DLLEXPORT_     # stdafx.h otherwise declares DllRegisterServer as dllimport, clashing with the SDK
 )
+
+# Queries through DBThread against a real SQL Server, through an ODBC data source (docs/linux.md).
+if(NOT WIN32)
+  add_executable(dbthread_test "test/dbthread_test.cpp")
+  luna_legacy_target(dbthread_test)
+  target_link_libraries(dbthread_test PRIVATE DBThread)
+  set_target_properties(dbthread_test PROPERTIES BUILD_RPATH "$ORIGIN")
+endif()

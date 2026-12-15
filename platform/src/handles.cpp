@@ -13,6 +13,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <string>
+#include <unordered_set>
 #include <sys/file.h>
 #include <unistd.h>
 
@@ -59,9 +60,16 @@ namespace
 		bool IsSignaled() const override { return false; }
 	};
 
-	Object* ToObject(HANDLE handle)
+	std::unordered_set<HANDLE> openHandles;	// with the lock
+
+	Object* ToObject(HANDLE handle)	// with the lock held
 	{
-		return handle && handle != INVALID_HANDLE_VALUE ? static_cast<Object*>(handle) : nullptr;
+		if (!openHandles.count(handle))
+		{
+			SetLastError(ERROR_INVALID_HANDLE);
+			return nullptr;
+		}
+		return static_cast<Object*>(handle);
 	}
 
 	void Release(Object* object)	// with the lock held
@@ -70,15 +78,22 @@ namespace
 			delete object;
 	}
 
-	void* RunThread(void* p)
+	thread_local Thread* currentThread = nullptr;	// the _beginthreadex thread running here
+
+	void FinishThread(Thread* thread, unsigned code)
 	{
-		Thread* thread = static_cast<Thread*>(p);
-		const unsigned code = thread->start(thread->arg);
 		std::lock_guard<std::mutex> hold(lock);
 		thread->finished = true;
 		thread->exitCode = code;
 		changed.notify_all();
 		Release(thread);
+	}
+
+	void* RunThread(void* p)
+	{
+		Thread* thread = static_cast<Thread*>(p);
+		currentThread = thread;
+		FinishThread(thread, thread->start(thread->arg));
 		return nullptr;
 	}
 
@@ -97,7 +112,7 @@ namespace
 
 HANDLE CreateEventA(LPSECURITY_ATTRIBUTES, BOOL manualReset, BOOL initialState, LPCSTR)
 {
-	return new Event(manualReset != FALSE, initialState != FALSE);
+	return luna_platform::OpenHandle(new Event(manualReset != FALSE, initialState != FALSE));
 }
 
 BOOL SetEvent(HANDLE handle)
@@ -123,7 +138,7 @@ BOOL ResetEvent(HANDLE handle)
 
 HANDLE CreateSemaphoreA(LPSECURITY_ATTRIBUTES, LONG initialCount, LONG maximumCount, LPCSTR)
 {
-	return new Semaphore(initialCount, maximumCount);
+	return luna_platform::OpenHandle(new Semaphore(initialCount, maximumCount));
 }
 
 BOOL ReleaseSemaphore(HANDLE handle, LONG releaseCount, LPLONG previousCount)
@@ -167,7 +182,23 @@ HANDLE CreateFileMappingA(HANDLE file, LPSECURITY_ATTRIBUTES, DWORD, DWORD, DWOR
 		close(descriptor);
 		SetLastError(ERROR_ALREADY_EXISTS);
 	}
-	return mapping;
+	const DWORD error = GetLastError();
+	HANDLE handle = luna_platform::OpenHandle(mapping);
+	SetLastError(error);	// the caller checks it for ERROR_ALREADY_EXISTS
+	return handle;
+}
+
+HANDLE luna_platform::OpenHandle(Object* object)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	openHandles.insert(object);
+	return object;
+}
+
+Object* luna_platform::FindHandle(HANDLE handle)
+{
+	std::lock_guard<std::mutex> hold(lock);
+	return ToObject(handle);
 }
 
 BOOL CloseHandle(HANDLE handle)
@@ -176,6 +207,7 @@ BOOL CloseHandle(HANDLE handle)
 	Object* object = ToObject(handle);
 	if (!object)
 		return FALSE;
+	openHandles.erase(handle);
 	Release(object);
 	return TRUE;
 }
@@ -251,14 +283,18 @@ uintptr_t _beginthreadex(void*, unsigned stackSize, unsigned (*start)(void*), vo
 	}
 	if (threadId)
 		*threadId = unsigned(uintptr_t(id));
-	return uintptr_t(static_cast<HANDLE>(static_cast<Object*>(thread)));
+	return uintptr_t(luna_platform::OpenHandle(thread));
 }
 
 void _endthreadex(unsigned code)
 {
-	// Only the thread's own function returning is supported, so the object gets its exit code.
-	(void)code;
-	abort();
+	// Ends the thread as its function returning would, so its handle gets the exit code. Like
+	// ExitThread, it doesn't return. (pthread_exit unwinds the stack; glibc runs destructors.)
+	Thread* thread = currentThread;
+	currentThread = nullptr;
+	if (thread)
+		FinishThread(thread, code);
+	pthread_exit(nullptr);
 }
 
 namespace
@@ -303,7 +339,7 @@ uintptr_t _beginthread(void (*start)(void*), unsigned stackSize, void* arg)
 
 void _endthread(void)
 {
-	abort();
+	_endthreadex(0);
 }
 
 HANDLE CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T stackSize, LPTHREAD_START_ROUTINE start, LPVOID arg, DWORD, LPDWORD threadId)

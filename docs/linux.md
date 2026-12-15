@@ -6,10 +6,10 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `[Lib]YHLibrary`: the parts the servers use. `connection.cpp`, `MemoryPool.cpp`, `Strclass.cpp`, `Fileio.cpp` and `Encryptor.cpp` are left out; no server uses them.
 - `4DyuchiGXGFunc`: a static library here (a DLL on Windows), with the C versions of its x86 assembly from the 64-bit port.
 - `4DyuchiNET`: `libINetwork.so`, exporting only `Create4DyuchiNET`. Its completion port and overlapped socket calls come from `platform/src/iocp.cpp` (see below). `network_test` checks it through its interface. That test runs an echo server for many TCP clients at once, connects the network to itself, and checks timer events, messages split across reads, large messages, and disconnects from either end.
-- `[Lib]DBThread`: `libDBThread.so`, against unixODBC, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only.
-- `[Server]Distribute`: `DistributeServer`. It starts, listens and connects to the other servers. It can't reach the database yet (the next step: ODBC with Microsoft's driver), and without one it crashes during startup.
+- `[Lib]DBThread`: `libDBThread.so`, against unixODBC with Microsoft's ODBC Driver 18 for SQL Server, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only. `dbthread_test` runs queries through it against a real SQL Server.
+- `[Server]Distribute`: `DistributeServer`. It starts, listens, connects to the other servers and to its databases, and closes cleanly.
 
-The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 (the `linux` job) and runs `platform_test` and `network_test`. It builds for x86-64 and for 64-bit ARM.
+The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test` and `network_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 
 ## Building
 
@@ -23,6 +23,38 @@ build/linux/bin/network_test
 ```
 
 From macOS, the same commands run in a Docker container, for example an `ubuntu:24.04` image with `clang lld cmake ninja-build unixodbc-dev libcurl4-openssl-dev` installed, with the repo mounted.
+
+## The database
+
+The servers reach SQL Server through ODBC data source names, as on Windows ([running-locally.md](running-locally.md), step 3): `LUNA_MEMBERDB`, `LUNA_GAMEDB` and `LUNA_LOGDB`, with the login `GameSrv` / `luna`. On Linux:
+
+1. Install Microsoft's ODBC Driver 18 for SQL Server (`msodbcsql18`) from Microsoft's package repository; see Microsoft's instructions for your distribution. It also installs unixODBC and its `isql`.
+2. Add the data sources to `/etc/odbc.ini`, or to a file named by the `ODBCINI` environment variable:
+
+   ```ini
+   [LUNA_MEMBERDB]
+   Driver = ODBC Driver 18 for SQL Server
+   Server = 192.168.64.1,1433
+   Database = LUNA_MEMBERDB
+   Encrypt = no
+
+   [LUNA_GAMEDB]
+   Driver = ODBC Driver 18 for SQL Server
+   Server = 192.168.64.1,1433
+   Database = LUNA_GAMEDB
+   Encrypt = no
+
+   [LUNA_LOGDB]
+   Driver = ODBC Driver 18 for SQL Server
+   Server = 192.168.64.1,1433
+   Database = LUNA_LOGDB
+   Encrypt = no
+   ```
+
+   `Server` is the database host. Driver 18 encrypts by default, and a SQL Server in Docker has only a self-signed certificate, so `Encrypt = no` (or `TrustServerCertificate = yes`) is needed.
+3. Check them: `echo "SELECT 1" | isql -b LUNA_GAMEDB GameSrv luna`, then `build/linux/bin/dbthread_test`, which uses `LUNA_GAMEDB` unless you give it a data source, user and password.
+
+To start `DistributeServer`, run it from a server folder set up as on Windows, with the server number: `build/linux/bin/DistributeServer 1`.
 
 ## How it works
 
@@ -53,6 +85,9 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **Optimizer:** `-fno-delete-null-pointer-checks`, `-fno-strict-aliasing` and `-fwrapv` make clang optimize as MSVC does where the code relies on it. Some classes (`cPtrList`, `CPlex`, as in MFC) are called on null pointers and check `this` themselves.
 - **Listening ports:** the network sets `SO_REUSEADDR` on its listening sockets on Linux, so a restarted server can bind its port while old connections wait out TIME_WAIT, as on Windows.
 - **Shared libraries:** `4DyuchiNET` and `DBThread` are shared libraries with hidden symbols, as DLLs are on Windows, because they define classes with the same names as the server code.
+- **One platform library:** `luna_platform` is a shared library too, `libluna_platform.so`, as kernel32 and ws2_32 are DLLs. The servers and those libraries pass handles to each other (a server gives DBThread and 4DyuchiNET its events), so they share one table of handles, one `GetLastError` and one table of sockets.
+- **Handles:** a handle is the address of its object, and `platform/src/handles.cpp` keeps the set of open ones. A call on a closed handle fails with `ERROR_INVALID_HANDLE`, as on Windows, instead of reaching a deleted object. 4DyuchiNET's timer thread relies on that: when a server closes, it resets an event the server has already closed.
+- **Ending threads:** `_endthreadex` and `_endthread` end the calling thread as returning from it would, and set its exit code.
 
 ## Adding to it
 

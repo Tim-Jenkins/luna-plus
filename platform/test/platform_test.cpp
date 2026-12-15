@@ -65,6 +65,11 @@ int main()
 	CHECK(WaitForMultipleObjects(2, both, FALSE, 0) == WAIT_OBJECT_0);
 	CHECK(CloseHandle(autoEvent) && CloseHandle(manualEvent));
 
+	// A closed handle fails, as on Windows, instead of reaching a deleted object
+	CHECK(!SetEvent(autoEvent) && GetLastError() == ERROR_INVALID_HANDLE);
+	CHECK(!ResetEvent(manualEvent) && !CloseHandle(manualEvent));
+	CHECK(WaitForSingleObject(autoEvent, 0) == WAIT_FAILED);
+
 	// A thread waiting on an event set by another
 	static HANDLE ping;
 	ping = CreateEvent(NULL, FALSE, FALSE, NULL);
@@ -75,6 +80,13 @@ int main()
 	DWORD exitCode = 0;
 	CHECK(GetExitCodeThread(setter, &exitCode) && exitCode == 7);
 	CHECK(CloseHandle(setter) && CloseHandle(ping));
+
+	// A thread ending itself with _endthreadex, as 4DyuchiNET's accept thread does
+	struct Ender { static unsigned Run(void*) { _endthreadex(9); return 1; } };
+	HANDLE ender = HANDLE(_beginthreadex(NULL, 0, Ender::Run, NULL, 0, NULL));
+	CHECK(WaitForSingleObject(ender, 5000) == WAIT_OBJECT_0);
+	CHECK(GetExitCodeThread(ender, &exitCode) && exitCode == 9);
+	CHECK(CloseHandle(ender));
 
 	// Semaphores
 	HANDLE semaphore = CreateSemaphore(NULL, 1, 2, NULL);

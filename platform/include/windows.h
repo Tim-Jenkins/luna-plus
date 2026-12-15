@@ -362,6 +362,7 @@ typedef struct _OVERLAPPED {
 #define ERROR_NETNAME_DELETED 64L
 #define ERROR_OPERATION_ABORTED 995L
 #define ERROR_IO_PENDING 997L
+#define ERROR_INVALID_HANDLE 6L
 #define ERROR_INVALID_PARAMETER 87L
 HANDLE CreateIoCompletionPort(HANDLE file, HANDLE port, ULONG_PTR key, DWORD threads);
 BOOL GetQueuedCompletionStatus(HANDLE port, LPDWORD bytes, PULONG_PTR key, LPOVERLAPPED* overlapped, DWORD milliseconds);

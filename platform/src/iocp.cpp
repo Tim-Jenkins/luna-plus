@@ -205,8 +205,7 @@ namespace
 
 	Port* ToPort(HANDLE handle)
 	{
-		return handle && handle != INVALID_HANDLE_VALUE
-			? dynamic_cast<Port*>(static_cast<luna_platform::Object*>(handle)) : nullptr;
+		return dynamic_cast<Port*>(luna_platform::FindHandle(handle));
 	}
 }
 
@@ -219,7 +218,7 @@ HANDLE CreateIoCompletionPort(HANDLE file, HANDLE existing, ULONG_PTR key, DWORD
 			SetLastError(ERROR_INVALID_PARAMETER);
 			return NULL;
 		}
-		return new Port;
+		return luna_platform::OpenHandle(new Port);
 	}
 
 	// Attach a socket to a port.

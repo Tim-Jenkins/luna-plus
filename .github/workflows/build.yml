@@ -153,8 +153,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the servers' includes name files with the right case (#12)
         run: python3 tools/check_include_case.py
-      - name: Install the build tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang lld ninja-build unixodbc-dev libcurl4-openssl-dev
+      - name: Start SQL Server, for dbthread_test
+        # A throwaway server, with a password made for this run, so none is kept in the repo.
+        run: |
+          password="Ci-$(openssl rand -hex 16)"
+          echo "::add-mask::$password"
+          echo "MSSQL_PASSWORD=$password" >> "$GITHUB_ENV"
+          docker run -d --name mssql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$password" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+      - name: Install the build tools and Microsoft's ODBC driver
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang lld ninja-build unixodbc-dev libcurl4-openssl-dev
+          sudo ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18
       - name: Configure
         run: cmake --preset linux
       - name: Build
@@ -163,3 +173,9 @@ jobs:
         run: build/linux/bin/platform_test
       - name: Check 4DyuchiNET (an echo server and TCP clients)
         run: timeout 120 build/linux/bin/network_test
+      - name: Check DBThread (queries through ODBC to SQL Server)
+        run: |
+          printf '[LUNA_TEST]\nDriver = ODBC Driver 18 for SQL Server\nServer = 127.0.0.1,1433\nDatabase = master\nEncrypt = no\n' > "$RUNNER_TEMP/odbc.ini"
+          export ODBCINI="$RUNNER_TEMP/odbc.ini"
+          for i in $(seq 60); do echo "SELECT 1" | isql -b LUNA_TEST sa "$MSSQL_PASSWORD" >/dev/null 2>&1 && break; sleep 2; done
+          timeout 120 build/linux/bin/dbthread_test LUNA_TEST sa "$MSSQL_PASSWORD"

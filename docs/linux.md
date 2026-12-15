@@ -9,6 +9,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `[Lib]DBThread`: `libDBThread.so`, against unixODBC with Microsoft's ODBC Driver 18 for SQL Server, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only. `dbthread_test` runs queries through it against a real SQL Server.
 - `[Server]Distribute`: `DistributeServer`. It starts, listens, connects to the other servers and to its databases, and closes cleanly.
 - `[Server]Agent`: `AgentServer`. The same: it connects to Distribute and its databases, and closes cleanly.
+- `[Server]Map`: `MapServer`. It loads its map (tiles, monsters and their AI, NPCs, quests), connects to Agent and its databases, runs the game, and closes cleanly.
 
 The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test` and `network_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 
@@ -62,7 +63,8 @@ Set up a server folder as on Windows ([running-locally.md](running-locally.md), 
 ```sh
 cd server-folder
 path/to/build/linux/bin/DistributeServer 1 &
-path/to/build/linux/bin/AgentServer 1
+path/to/build/linux/bin/AgentServer 1 &
+path/to/build/linux/bin/MapServer 19
 ```
 
 Each takes commands on standard input (`menu`, `exit`) and closes on Ctrl+C or SIGTERM.
@@ -74,7 +76,7 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **Compiler:** clang with `-fms-compatibility -fms-extensions`. It accepts backslashes in include paths and the MSVC language extensions the code uses. `-fgnuc-version=4.2.1` puts back the `__GNUC__` that MS-compatibility mode drops, which glibc's headers need. `-fms-compatibility-version=19.40` makes clang behave as VS2022, not as an MSVC from before `char16_t` and `char32_t`, which the C++ library's headers use. `luna_legacy_target()` sets these on Linux (`cmake/LunaLinux.cmake`).
 - **Windows headers:** `platform/include` has its own `windows.h`, `winsock2.h`, `process.h` and so on. They declare only what the servers use, and `platform/src` implements it (the `luna_platform` library). The types keep their Windows sizes: `DWORD` and `LONG` are 32-bit, although `long` is 64-bit on Linux, so structures sent over the network keep their layout. `static_assert`s check this.
 - **CRT names:** `luna_compat.h` is force-included in every file. It provides the MSVC runtime's names (`stricmp`, `_itoa`, `_countof`, the `_tcs*` functions and so on), which the code uses without including `windows.h`.
-- **`min` and `max`:** they're functions in the global namespace, not macros, so the C++ library's `std::min` and `std::max` still work.
+- **`min` and `max`:** they're functions in the global namespace, not macros, so the C++ library's `std::min` and `std::max` still work. They return a value of the type the macro's `?:` would have (`std::common_type`), never a reference: a reference to a parameter is gone when the function returns, and clang then drops the code that uses it.
 - **Case in file names:** Linux file names are case-sensitive, so every `#include` must name its file with the right case. `tools/check_include_case.py` checks this and CI runs it. Windows SDK headers are included in lowercase (`windows.h`, `winsock2.h`).
 - **ODBC:** `platform/include` wraps unixODBC's `sql.h`, `sqlext.h` and `sqltypes.h`. Each wrapper sets `ALREADY_HAVE_WINDOWS_TYPE` and supplies the ODBC types at Windows' sizes; otherwise unixODBC would define `DWORD` as a 64-bit `unsigned long`. `SQLLEN` is 64-bit, as in the 64-bit Windows build.
 - **`stdext::hash_map` and `hash_set`:** `platform/include` has `<hash_map>` and `<hash_set>`, which make them `std::unordered_map` and `std::unordered_set`.
@@ -86,7 +88,9 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **Starting:** the servers start at `WinMain`. The `luna_winmain` library has a `main()` that calls it with the command line.
 - **One copy per server:** each server makes a named file mapping to see whether another copy is running. On Linux that is a lock on a file in `/tmp`.
 - **Crash dumps:** there are no minidumps on Linux (`MiniDumper` does nothing there). A crash leaves a core dump where the system allows one.
-- **File paths:** the code writes paths as Windows takes them: with backslashes, and in any case (`system\resource\filterWord.bin`, `./System/Resource/...`, `./log/` beside `./Log/`). `fopen` and `_access` go through `luna_fopen` and `luna_access` (`platform/src/files.cpp`), which turn backslashes into slashes. Each part of the path that doesn't exist as written takes the name of an entry that matches it in any case. A new file keeps the name it was given, in the folder that matched. So the data needs no renaming, as long as no folder holds two names that differ only in case.
+- **File paths:** the code writes paths as Windows takes them: with backslashes, and in any case (`system\resource\filterWord.bin`, `./System/Resource/...`, `./log/` beside `./Log/`). `fopen`, `_access`, `stat`, `_tstat`, `CreateFile`, `DeleteFile` and `CreateDirectory` go through `platform/src/files.cpp`, which turns backslashes into slashes. Each part of the path that doesn't exist as written takes the name of an entry that matches it in any case. A new file keeps the name it was given, in the folder that matched. So the data needs no renaming, as long as no folder holds two names that differ only in case.
+- **Files by handle:** `CreateFile` returns a handle to an open file, which `ReadFile`, `WriteFile`, `GetFileSize` and `CloseHandle` take, as the Map server reads its tile maps. They are synchronous.
+- **Loop variables:** old MSVC kept a variable declared in a `for` statement in scope after the loop, and some code uses it there. Such a variable is declared before its loop instead.
 - **Text:** `IsDBCSLeadByte` is always false. The servers handle English (single-byte) text only, as on an English Windows.
 - **Libraries named in the source:** `#pragma comment(lib, ...)` names Windows libraries. The build links with lld and tells it to ignore them.
 - **Network I/O:** 4DyuchiNET works through a Windows I/O completion port. `platform/src/iocp.cpp` provides the calls it uses, on epoll:

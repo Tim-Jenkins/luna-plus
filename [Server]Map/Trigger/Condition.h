@@ -4,8 +4,8 @@
 
 namespace Trigger
 {
-	enum eProperty;
-	enum eCheckType;
+	enum eProperty : int;
+	enum eCheckType : int;
 	struct stProperty;
 	struct ConditionDesc;
 	class CMessage;

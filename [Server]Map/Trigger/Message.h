@@ -4,7 +4,7 @@
 
 namespace Trigger
 {
-	enum eProperty;
+	enum eProperty : int;
 
 	class CMessage : public CPoolObject
 	{

@@ -1758,7 +1758,7 @@ void CDungeonMgr::SummonMonsterGroup(DWORD dwAliasValue, DWORD dwChannelID, eAli
 			m_MonsterList_Easy.SetPositionHead();
 
 			for(stMonsterList* pMonster = m_MonsterList_Easy.GetData();
-				0 < pMonster;
+				0 != pMonster;
 				pMonster = m_MonsterList_Easy.GetData())
 			{
 				if (dwAliasValue == GetAliasHashCode(pMonster, dwChannelID, eAlias) && !pMonster->bActive )
@@ -1774,7 +1774,7 @@ void CDungeonMgr::SummonMonsterGroup(DWORD dwAliasValue, DWORD dwChannelID, eAli
 			m_MonsterList_Normal.SetPositionHead();
 
 			for(stMonsterList* pMonster = m_MonsterList_Normal.GetData();
-				0 < pMonster;
+				0 != pMonster;
 				pMonster = m_MonsterList_Normal.GetData())
 			{
 				if( dwAliasValue == GetAliasHashCode(pMonster, dwChannelID, eAlias) && !pMonster->bActive )
@@ -1790,7 +1790,7 @@ void CDungeonMgr::SummonMonsterGroup(DWORD dwAliasValue, DWORD dwChannelID, eAli
 			m_MonsterList_Hard.SetPositionHead();
 
 			for(stMonsterList* pMonster = m_MonsterList_Hard.GetData();
-				0 < pMonster;
+				0 != pMonster;
 				pMonster = m_MonsterList_Hard.GetData())
 			{
 				if( dwAliasValue == GetAliasHashCode(pMonster, dwChannelID, eAlias) && !pMonster->bActive )

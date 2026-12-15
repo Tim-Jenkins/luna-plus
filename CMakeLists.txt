@@ -14,6 +14,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   add_subdirectory("[Lib]DBThread")
   add_subdirectory("[Server]Distribute")
   add_subdirectory("[Server]Agent")
+  add_subdirectory("[Server]Map")
   return()
 endif()
 

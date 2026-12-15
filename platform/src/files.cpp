@@ -1,6 +1,8 @@
 // Files for the Linux server build (#12).
 #include <windows.h>
+#include "objects.h"
 #include <errno.h>
+#include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <string>
@@ -9,7 +11,8 @@
 #include <dirent.h>
 #include <strings.h>
 
-#undef fopen	// luna_compat.h points it here
+#undef fopen	// luna_compat.h points these here
+#undef stat
 
 namespace
 {
@@ -85,6 +88,139 @@ FILE* luna_fopen(const char* path, const char* mode)
 int luna_access(const char* path, int mode)
 {
 	return path ? access(luna_resolve_path(path).c_str(), mode) : access(path, mode);
+}
+
+int luna_stat(const char* path, struct stat* status)
+{
+	return path ? stat(luna_resolve_path(path).c_str(), status) : stat(path, status);
+}
+
+namespace
+{
+	// An open file behind a HANDLE; CloseHandle closes it.
+	struct File : luna_platform::Object
+	{
+		int descriptor;
+		explicit File(int fd) : descriptor(fd) {}
+		~File() override { close(descriptor); }
+		bool IsSignaled() const override { return false; }
+	};
+
+	File* ToFile(HANDLE handle)
+	{
+		File* file = dynamic_cast<File*>(luna_platform::FindHandle(handle));
+		if (!file)
+			SetLastError(ERROR_INVALID_HANDLE);
+		return file;
+	}
+
+	DWORD ErrorFrom(int error)
+	{
+		switch (error)
+		{
+		case ENOENT: return ERROR_FILE_NOT_FOUND;
+		case EEXIST: return ERROR_FILE_EXISTS;
+		case EACCES: case EISDIR: return ERROR_ACCESS_DENIED;
+		default: return DWORD(error);
+		}
+	}
+}
+
+HANDLE CreateFileA(LPCSTR path, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWORD disposition, DWORD, HANDLE)
+{
+	int flags = (access & GENERIC_WRITE) ? ((access & GENERIC_READ) ? O_RDWR : O_WRONLY) : O_RDONLY;
+	switch (disposition)
+	{
+	case CREATE_NEW: flags |= O_CREAT | O_EXCL; break;
+	case CREATE_ALWAYS: flags |= O_CREAT | O_TRUNC; break;
+	case OPEN_ALWAYS: flags |= O_CREAT; break;
+	case TRUNCATE_EXISTING: flags |= O_TRUNC; break;
+	}
+	const int fd = path ? open(luna_resolve_path(path).c_str(), flags | O_CLOEXEC, 0666) : -1;
+	if (fd < 0)
+	{
+		SetLastError(path ? ErrorFrom(errno) : ERROR_FILE_NOT_FOUND);
+		return INVALID_HANDLE_VALUE;
+	}
+	struct stat status;
+	if (fstat(fd, &status) == 0 && S_ISDIR(status.st_mode))	// Windows opens no folder here
+	{
+		close(fd);
+		SetLastError(ERROR_ACCESS_DENIED);
+		return INVALID_HANDLE_VALUE;
+	}
+	return luna_platform::OpenHandle(new File(fd));
+}
+
+BOOL ReadFile(HANDLE handle, LPVOID buffer, DWORD size, LPDWORD read, LPOVERLAPPED)
+{
+	if (read)
+		*read = 0;
+	File* file = ToFile(handle);
+	if (!file)
+		return FALSE;
+	DWORD total = 0;
+	while (total < size)	// to the end of the file, which is still success
+	{
+		const ssize_t got = ::read(file->descriptor, static_cast<char*>(buffer) + total, size - total);
+		if (got < 0 && errno == EINTR)
+			continue;
+		if (got < 0)
+		{
+			SetLastError(ErrorFrom(errno));
+			return FALSE;
+		}
+		if (got == 0)
+			break;
+		total += DWORD(got);
+	}
+	if (read)
+		*read = total;
+	return TRUE;
+}
+
+BOOL WriteFile(HANDLE handle, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERLAPPED)
+{
+	if (written)
+		*written = 0;
+	File* file = ToFile(handle);
+	if (!file)
+		return FALSE;
+	DWORD total = 0;
+	while (total < size)
+	{
+		const ssize_t put = write(file->descriptor, static_cast<const char*>(buffer) + total, size - total);
+		if (put < 0 && errno == EINTR)
+			continue;
+		if (put < 0)
+		{
+			SetLastError(ErrorFrom(errno));
+			return FALSE;
+		}
+		total += DWORD(put);
+	}
+	if (written)
+		*written = total;
+	return TRUE;
+}
+
+DWORD GetFileSize(HANDLE handle, LPDWORD sizeHigh)
+{
+	File* file = ToFile(handle);
+	struct stat status;
+	if (!file || fstat(file->descriptor, &status) != 0)
+		return INVALID_FILE_SIZE;
+	if (sizeHigh)
+		*sizeHigh = DWORD(uint64_t(status.st_size) >> 32);
+	return DWORD(status.st_size);
+}
+
+BOOL DeleteFileA(LPCSTR path)
+{
+	if (unlink(luna_resolve_path(path).c_str()) == 0)
+		return TRUE;
+	SetLastError(ErrorFrom(errno));
+	return FALSE;
 }
 
 BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES)

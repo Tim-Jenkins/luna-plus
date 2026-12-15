@@ -4,7 +4,7 @@
 
 namespace Trigger
 {
-	enum eOwner;
+	enum eOwner : int;
 
 	class CFlag : public CPoolObject
 	{

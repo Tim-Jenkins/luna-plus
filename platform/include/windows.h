@@ -116,6 +116,7 @@ typedef LONG_PTR LPARAM;
 typedef LONG_PTR LRESULT;
 typedef WORD ATOM;
 typedef DWORD COLORREF;
+typedef unsigned char byte;
 typedef struct HFONT__* HFONT;
 typedef struct HMENU__* HMENU;
 typedef struct HBRUSH__* HBRUSH;
@@ -183,6 +184,8 @@ static_assert(sizeof(LONGLONG) == 8 && sizeof(SYSTEMTIME) == 16 && sizeof(LARGE_
 #define FAILED(hr) (((HRESULT)(hr)) < 0)
 
 #define MAKEWORD(a, b) ((WORD)(((BYTE)(((DWORD_PTR)(a)) & 0xff)) | ((WORD)((BYTE)(((DWORD_PTR)(b)) & 0xff))) << 8))
+#define RGB(r, g, b) ((COLORREF)(((BYTE)(r) | ((WORD)((BYTE)(g)) << 8)) | (((DWORD)(BYTE)(b)) << 16)))
+#define MAKELPARAM(l, h) ((LPARAM)(DWORD)MAKELONG(l, h))
 #define MAKELONG(a, b) ((LONG)(((WORD)(((DWORD_PTR)(a)) & 0xffff)) | ((DWORD)((WORD)(((DWORD_PTR)(b)) & 0xffff))) << 16))
 #define LOWORD(l) ((WORD)(((DWORD_PTR)(l)) & 0xffff))
 #define HIWORD(l) ((WORD)((((DWORD_PTR)(l)) >> 16) & 0xffff))
@@ -191,10 +194,13 @@ static_assert(sizeof(LONGLONG) == 8 && sizeof(SYSTEMTIME) == 16 && sizeof(LARGE_
 
 // windows.h defines min and max as macros, which would break the C++ library's std::min and
 // std::max here. Functions in the global namespace do the same job, with mixed argument types
-// as the macros allowed.
+// as the macros allowed. They return a value of the type the macro's ?: has: decltype of the
+// ?: itself would be a reference to a parameter, gone on return, and the compiler may drop
+// whatever uses it (a loop in the Map server's CollisionLine never ended).
 #ifdef __cplusplus
-template<class A, class B> inline auto max(A a, B b) -> decltype(a > b ? a : b) { return a > b ? a : b; }
-template<class A, class B> inline auto min(A a, B b) -> decltype(a < b ? a : b) { return a < b ? a : b; }
+#include <type_traits>
+template<class A, class B> inline typename std::common_type<A, B>::type max(A a, B b) { return a > b ? a : b; }
+template<class A, class B> inline typename std::common_type<A, B>::type min(A a, B b) { return a < b ? a : b; }
 #endif
 
 #define ZeroMemory(p, n) ((void)memset((p), 0, (n)))	// void, as MSVC lets it mix with void in ?:
@@ -379,9 +385,56 @@ BOOL PostQueuedCompletionStatus(HANDLE port, DWORD bytes, ULONG_PTR key, LPOVERL
 LPVOID VirtualAlloc(LPVOID address, SIZE_T size, DWORD type, DWORD protect);
 BOOL VirtualFree(LPVOID address, SIZE_T size, DWORD type);
 
-// Files
+// Files: paths are Windows paths (see luna_resolve_path in files.cpp). Reads and writes are
+// synchronous; the servers never pass an OVERLAPPED.
+#define GENERIC_READ 0x80000000
+#define GENERIC_WRITE 0x40000000
+#define FILE_SHARE_READ 0x00000001
+#define FILE_SHARE_WRITE 0x00000002
+#define CREATE_NEW 1
+#define CREATE_ALWAYS 2
+#define OPEN_EXISTING 3
+#define OPEN_ALWAYS 4
+#define TRUNCATE_EXISTING 5
+#define FILE_ATTRIBUTE_NORMAL 0x00000080
+#define INVALID_FILE_SIZE ((DWORD)0xFFFFFFFF)
+#define ERROR_FILE_NOT_FOUND 2L
+#define ERROR_FILE_EXISTS 80L
+#define ERROR_ACCESS_DENIED 5L
 BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES attributes);
 #define CreateDirectory CreateDirectoryA
+HANDLE CreateFileA(LPCSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES attributes,
+	DWORD disposition, DWORD flags, HANDLE templateFile);
+#define CreateFile CreateFileA
+BOOL ReadFile(HANDLE file, LPVOID buffer, DWORD size, LPDWORD read, LPOVERLAPPED overlapped);
+BOOL WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERLAPPED overlapped);
+DWORD GetFileSize(HANDLE file, LPDWORD sizeHigh);
+BOOL DeleteFileA(LPCSTR path);
+#define DeleteFile DeleteFileA
+
+// Bitmap file headers, as the auto-note manager reads its pictures
+#pragma pack(push, 2)
+typedef struct tagBITMAPFILEHEADER {
+	WORD bfType;
+	DWORD bfSize;
+	WORD bfReserved1;
+	WORD bfReserved2;
+	DWORD bfOffBits;
+} BITMAPFILEHEADER;
+#pragma pack(pop)
+typedef struct tagBITMAPINFOHEADER {
+	DWORD biSize;
+	LONG biWidth;
+	LONG biHeight;
+	WORD biPlanes;
+	WORD biBitCount;
+	DWORD biCompression;
+	DWORD biSizeImage;
+	LONG biXPelsPerMeter;
+	LONG biYPelsPerMeter;
+	DWORD biClrUsed;
+	DWORD biClrImportant;
+} BITMAPINFOHEADER;
 
 // Named file mappings: the servers make one only to see whether another copy of the same
 // server is running. Here that is a lock on a file in /tmp, held until CloseHandle; the second
@@ -396,6 +449,10 @@ HANDLE CreateFileMappingA(HANDLE file, LPSECURITY_ATTRIBUTES attributes, DWORD p
 
 // Text: the servers only handle English text (single-byte), as on an English Windows.
 static inline BOOL IsDBCSLeadByte(BYTE) { return FALSE; }
+static inline LPSTR CharNextA(LPCSTR p) { return (LPSTR)(*p ? p + 1 : p); }
+static inline LPSTR CharPrevA(LPCSTR start, LPCSTR p) { return (LPSTR)(p > start ? p - 1 : start); }
+#define CharNext CharNextA
+#define CharPrev CharPrevA
 
 // The entry point: platform's main() calls the server's WinMain with the command line.
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);

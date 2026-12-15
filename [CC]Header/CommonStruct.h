@@ -526,7 +526,8 @@ struct SetScript
 	};
 
 	// 키: 능력이 발현되는 세트 아이템 구성 개수
-	typedef stdext::hash_map< int, Element >	Ability;
+	// Ordered, as AddSetItemStats and RemoveSetItemStats walk it from fewest pieces up
+	typedef std::map< int, Element >			Ability;
 	Ability										mAbility;
 	// 080916 LUJ, 세트 아이템이 차지할 슬롯 이름을 대체할 이름을 갖고 있는 자료구조
 	//				여기에 값이 있으면, 세트를 구성하는 아이템 이름 대신 자료구조에

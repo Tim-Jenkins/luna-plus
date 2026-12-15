@@ -9,6 +9,8 @@
 #include <hash_map>
 #include <hash_set>
 #include <unistd.h>
+#include <type_traits>
+#include <sys/stat.h>
 
 static int failures;
 
@@ -116,12 +118,25 @@ int main()
 	GetLocalTime(&now);
 	CHECK(now.wYear >= 2024 && now.wMonth >= 1 && now.wMonth <= 12 && now.wDay >= 1 && now.wDay <= 31);
 	CHECK(now.wDayOfWeek <= 6 && now.wHour <= 23 && now.wMilliseconds <= 999);
+	__time64_t seconds = 0;
+	CHECK(_time64(&seconds) == seconds && seconds > 1700000000);
+	struct tm* local = _localtime64(&seconds);
+	CHECK(local && _mktime64(local) == seconds);
 
 	// Macros and CRT names
 	CHECK(MAKELONG(0x1234, 0x5678) == 0x56781234);
 	CHECK(LOWORD(0x56781234) == 0x1234 && HIWORD(0x56781234) == 0x5678);
 	CHECK(MAKEWORD(0x12, 0x34) == 0x3412 && LOBYTE(0x3412) == 0x12 && HIBYTE(0x3412) == 0x34);
 	CHECK(max(3, 7.5) == 7.5 && min(3, 7.5) == 3);
+	// a value, as the macros give, never a reference to a parameter that is gone on return
+	static_assert(std::is_same<decltype(max(1, 2)), int>::value, "max returns a value");
+	static_assert(std::is_same<decltype(min(1u, 2)), unsigned>::value, "min converts as ?: does");
+	int big = 9, small = 1;
+	CHECK(max(big, small) == 9 && min(big, small) == 1);
+	CHECK(RGB(1, 2, 3) == 0x030201 && MAKELPARAM(0x1234, 0x5678) == 0x56781234);
+	const char letters[] = "ab";
+	CHECK(CharNext(letters) == letters + 1 && CharPrev(letters, letters + 1) == letters && CharPrev(letters, letters) == letters);
+	CHECK(sizeof(BITMAPFILEHEADER) == 14 && sizeof(BITMAPINFOHEADER) == 40);
 	CHECK(stricmp("Hello", "hELLO") == 0 && strnicmp("abcX", "ABCy", 3) == 0);
 	char buffer[40];
 	CHECK(strcmp(_itoa(-42, buffer, 10), "-42") == 0);
@@ -182,6 +197,30 @@ int main()
 	if (read)
 		fclose(read);
 	CHECK(_access(windowsPath, 0) == 0);
+	struct stat status;
+	struct _tstat tstatus;
+	CHECK(stat(windowsPath, &status) == 0 && status.st_size == 4);
+	CHECK(_tstat(windowsPath, &tstatus) == 0 && tstatus.st_size == 4);
+
+	// Win32 file handles, as the Map server reads its tile maps
+	HANDLE handle = CreateFile(windowsPath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	DWORD got = 0, high = 1;
+	char bytes[16] = {0};
+	CHECK(handle != INVALID_HANDLE_VALUE && GetFileSize(handle, &high) == 4 && high == 0);
+	CHECK(ReadFile(handle, bytes, sizeof(bytes), &got, NULL) && got == 4 && memcmp(bytes, "item", 4) == 0);
+	CHECK(ReadFile(handle, bytes, sizeof(bytes), &got, NULL) && got == 0);	// the end is no error
+	CHECK(CloseHandle(handle) && !ReadFile(handle, bytes, 1, &got, NULL));
+	sprintf(windowsPath, "%s\\system\\resource\\Out.bin", directory);
+	handle = CreateFile(windowsPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	CHECK(handle != INVALID_HANDLE_VALUE && WriteFile(handle, "abc", 3, &got, NULL) && got == 3);
+	CloseHandle(handle);
+	CHECK(CreateFile(windowsPath, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL) == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_EXISTS);
+	sprintf(file, "%s/System/RESOURCE/Out.bin", directory);
+	CHECK(stat(file, &status) == 0 && status.st_size == 3);
+	CHECK(DeleteFile(windowsPath) && access(file, 0) != 0);
+	CHECK(!DeleteFile(windowsPath) && GetLastError() == ERROR_FILE_NOT_FOUND);
+	CHECK(CreateFile("/no/such/file", GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL) == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_NOT_FOUND);
+	CHECK(CreateFile(directory, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL) == INVALID_HANDLE_VALUE);	// not a folder
 	sprintf(windowsPath, "%s/SYSTEM/resource/New.txt", directory);	// a new file keeps its name
 	written = fopen(windowsPath, "w");
 	CHECK(written != NULL);

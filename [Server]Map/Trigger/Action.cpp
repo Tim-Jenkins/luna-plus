@@ -81,7 +81,7 @@ namespace Trigger
 				g_pUserTable->SetPositionUserHeadChannel(mParameter.mChannelID);
 
 				for(CObject* object = g_pUserTable->GetUserDataChannel(mParameter.mChannelID);
-					0 < object;
+					0 != object;
 					object = g_pUserTable->GetUserDataChannel(mParameter.mChannelID))
 				{
 					if(aliasValue != object->GetAlias())
@@ -100,7 +100,7 @@ namespace Trigger
 				g_pUserTable->SetPositionUserHeadChannel(mParameter.mChannelID);
 
 				for(CObject* object = g_pUserTable->GetUserDataChannel(mParameter.mChannelID);
-					0 < object;
+					0 != object;
 					object = g_pUserTable->GetUserDataChannel(mParameter.mChannelID))
 				{
 					if(aliasValue != object->GetGroupAlias())
@@ -174,7 +174,7 @@ namespace Trigger
 				g_pUserTable->SetPositionUserHeadChannel(mParameter.mChannelID);
 
 				for(CPlayer* player = (CPlayer*)g_pUserTable->GetUserDataChannel(mParameter.mChannelID);
-					0 < player;
+					0 != player;
 					player = (CPlayer*)g_pUserTable->GetUserDataChannel(mParameter.mChannelID))
 				{
 					if(player->GetObjectKind() != eObjectKind_Player)

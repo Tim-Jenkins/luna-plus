@@ -2763,7 +2763,7 @@ void CPlayer::SetInitState(int initstate,DWORD protocol)
 	m_SkillTree->SetPositionHead();
 
 	for(SKILL_BASE* skill = m_SkillTree->GetData();
-		0 < skill;
+		0 != skill;
 		skill = m_SkillTree->GetData())
 	{
 		if(msg.SkillNum > sizeof(SkillTreeInfo) / sizeof(*SkillTreeInfo))
@@ -4513,7 +4513,7 @@ void CPlayer::PassiveSkillCheckForWeareItem()
 	m_SkillTree->SetPositionHead();
 
 	for(SKILL_BASE* pSkillBase = m_SkillTree->GetData();
-		0 < pSkillBase;
+		0 != pSkillBase;
 		pSkillBase = m_SkillTree->GetData())
 	{
 		const DWORD skillLevel = min(

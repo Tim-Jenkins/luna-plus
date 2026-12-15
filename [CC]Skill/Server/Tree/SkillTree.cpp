@@ -29,7 +29,7 @@ void cSkillTree::Release()
 	CYHHashTable< SKILL_BASE >::SetPositionHead();
 
 	for(SKILL_BASE* skill = CYHHashTable< SKILL_BASE >::GetData();
-		0 < skill;
+		0 != skill;
 		skill = CYHHashTable< SKILL_BASE >::GetData())
 	{
 		skillPool.Free(

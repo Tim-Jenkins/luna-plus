@@ -1544,7 +1544,7 @@ ITEMREGISTFAILEX:
 				TotalMoney -= (pInfo->dwMoney * pInfo->wVolume);
 
 			//090818 pdy 구매상점 물품등록시 총합계가 40억이 넘으면 등록안되게 처리 
-			unsigned long long MsgMoney = unsigned long long( msg->dwMoney) * unsigned long long(msg->wVolume);
+			unsigned long long MsgMoney = (unsigned long long)( msg->dwMoney) * (unsigned long long)(msg->wVolume);
 			//if(pPlayer->GetMoney() < TotalMoney + (msg->dwMoney * msg->wVolume)) 
 
 			if( TotalMoney + MsgMoney > MAX_INVENTORY_MONEY )

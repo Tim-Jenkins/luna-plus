@@ -81,7 +81,7 @@ void CPCRoomManager::ReleaseScript()
 		PTRLISTPOS pos = m_PCRoomPartyBuffList[i].GetHeadPosition();
 
 		for(stPCRoomPartyBuffInfo* pPCRoomPartyBuffInfo = (stPCRoomPartyBuffInfo*)m_PCRoomPartyBuffList[i].GetNext(pos);
-			0 < pPCRoomPartyBuffInfo;
+			0 != pPCRoomPartyBuffInfo;
 			pPCRoomPartyBuffInfo = (stPCRoomPartyBuffInfo*)m_PCRoomPartyBuffList[i].GetNext(pos))
 		{
 			delete pPCRoomPartyBuffInfo;

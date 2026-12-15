@@ -1302,7 +1302,7 @@ void InsertLogWorngMoney( BYTE type, DWORD charIdx, MONEYTYPE changeValue, MONEY
 		targetIdx );	
 }
 
-void LogItemMoney(DWORD FromChrIdx, char* FromChrName, DWORD ToChrIdx, char* ToChrName,
+void LogItemMoney(DWORD FromChrIdx, const char* FromChrName, DWORD ToChrIdx, const char* ToChrName,
 				  eLogitemmoney LogType, MONEYTYPE FromTotalMoney, MONEYTYPE ToTotalMoney, MONEYTYPE ChangeMoney,
 				  DWORD ItemIdx, DWORD ItemDBIdx, POSTYPE ItemFromPos, POSTYPE ItemToPos,
 				  DURTYPE ItemDur, EXPTYPE ExpPoint)
@@ -2262,7 +2262,8 @@ void RCharacterItemInfo(LPQUERY pData, LPDBMESSAGE pMessage)
 	for(int n=0;n<overlapcount;++n)
 	{
 		// 071210 KTH -- 확장인벤토리까지 체크한다.
-		for(int m=TP_INVENTORY_START;m<TP_EXTENDED_INVENTORY2_END;++m)
+		int m;
+		for(m=TP_INVENTORY_START;m<TP_EXTENDED_INVENTORY2_END;++m)
 		{
 			//빈칸이면 넣어준다.
 			if(Iteminfo.Inventory[m].dwDBIdx == 0)

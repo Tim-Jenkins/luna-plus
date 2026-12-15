@@ -182,7 +182,8 @@ void CDistributer::DistributeItemPerDamage(CMonster& pMob)
 				break;
 	        
 			// 아이템 그룹 내의 어떤 아이템을 줄지 결정
-			for( WORD dropitemnum = 0; dropitemnum < MAX_FIELDBOSS_DROPITEM_NUM; dropitemnum++)
+			WORD dropitemnum;
+			for( dropitemnum = 0; dropitemnum < MAX_FIELDBOSS_DROPITEM_NUM; dropitemnum++)
 			{
 				if(pDropItemList->m_ItemList[ index ].m_wItemIndex[dropitemnum] == 0)
 					break;

@@ -251,7 +251,8 @@ DWORD CChannelSystem::CreateQuestMapChannel(DWORD nFirstEnterPlayerID)
 
 	DWORD ChannelIDX = BATTLESYSTEM->CreateChannel();
 
-	for( int i = 0; i < MAX_QUEST_OR_CHALLENGE_CHANNEL_NUM; ++i )
+	int i;
+	for( i = 0; i < MAX_QUEST_OR_CHALLENGE_CHANNEL_NUM; ++i )
 	{
 		if( m_QMChannel[i].GetChannelID() == 0 )
 			break;

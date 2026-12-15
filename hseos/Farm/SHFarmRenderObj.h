@@ -17,7 +17,7 @@
 	};
 
 	struct BASEOBJECT_INFO;
-	enum EObjectKind;
+	enum EObjectKind : int;
 #else
 	#include "Object.h"
 #endif

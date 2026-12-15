@@ -46,6 +46,7 @@ typedef unsigned short USHORT;
 typedef char CHAR;
 typedef char* PCHAR;
 typedef unsigned char UCHAR;
+typedef UCHAR* PUCHAR;
 typedef wchar_t WCHAR;
 typedef float FLOAT;
 typedef double DOUBLE;
@@ -196,7 +197,7 @@ template<class A, class B> inline auto max(A a, B b) -> decltype(a > b ? a : b) 
 template<class A, class B> inline auto min(A a, B b) -> decltype(a < b ? a : b) { return a < b ? a : b; }
 #endif
 
-#define ZeroMemory(p, n) memset((p), 0, (n))
+#define ZeroMemory(p, n) ((void)memset((p), 0, (n)))	// void, as MSVC lets it mix with void in ?:
 #define FillMemory(p, n, v) memset((p), (v), (n))
 #define CopyMemory(d, s, n) memcpy((d), (s), (n))
 #define MoveMemory(d, s, n) memmove((d), (s), (n))

@@ -6,7 +6,7 @@ extern int g_nServerSetNum;
 
 BOOL FindPartially(const CFilteringTable::Text& lhs, const CFilteringTable::Text& rhs)
 {
-	return 0 < _tcsstr(
+	return 0 != _tcsstr(
 		lhs.c_str(),
 		rhs.c_str());
 }

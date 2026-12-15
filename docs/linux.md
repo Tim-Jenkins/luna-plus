@@ -8,6 +8,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `4DyuchiNET`: `libINetwork.so`, exporting only `Create4DyuchiNET`. Its completion port and overlapped socket calls come from `platform/src/iocp.cpp` (see below). `network_test` checks it through its interface. That test runs an echo server for many TCP clients at once, connects the network to itself, and checks timer events, messages split across reads, large messages, and disconnects from either end.
 - `[Lib]DBThread`: `libDBThread.so`, against unixODBC with Microsoft's ODBC Driver 18 for SQL Server, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only. `dbthread_test` runs queries through it against a real SQL Server.
 - `[Server]Distribute`: `DistributeServer`. It starts, listens, connects to the other servers and to its databases, and closes cleanly.
+- `[Server]Agent`: `AgentServer`. The same: it connects to Distribute and its databases, and closes cleanly.
 
 The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test` and `network_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 
@@ -54,7 +55,17 @@ The servers reach SQL Server through ODBC data source names, as on Windows ([run
    `Server` is the database host. Driver 18 encrypts by default, and a SQL Server in Docker has only a self-signed certificate, so `Encrypt = no` (or `TrustServerCertificate = yes`) is needed.
 3. Check them: `echo "SELECT 1" | isql -b LUNA_GAMEDB GameSrv luna`, then `build/linux/bin/dbthread_test`, which uses `LUNA_GAMEDB` unless you give it a data source, user and password.
 
-To start `DistributeServer`, run it from a server folder set up as on Windows, with the server number: `build/linux/bin/DistributeServer 1`.
+## Running the servers
+
+Set up a server folder as on Windows ([running-locally.md](running-locally.md), step 4): the contents of `config/local/server/` and the game data (`build/data/`). Run each server from that folder with its number, as on Windows, Distribute first:
+
+```sh
+cd server-folder
+path/to/build/linux/bin/DistributeServer 1 &
+path/to/build/linux/bin/AgentServer 1
+```
+
+Each takes commands on standard input (`menu`, `exit`) and closes on Ctrl+C or SIGTERM.
 
 ## How it works
 
@@ -75,6 +86,7 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **Starting:** the servers start at `WinMain`. The `luna_winmain` library has a `main()` that calls it with the command line.
 - **One copy per server:** each server makes a named file mapping to see whether another copy is running. On Linux that is a lock on a file in `/tmp`.
 - **Crash dumps:** there are no minidumps on Linux (`MiniDumper` does nothing there). A crash leaves a core dump where the system allows one.
+- **File paths:** the code writes paths as Windows takes them: with backslashes, and in any case (`system\resource\filterWord.bin`, `./System/Resource/...`, `./log/` beside `./Log/`). `fopen` and `_access` go through `luna_fopen` and `luna_access` (`platform/src/files.cpp`), which turn backslashes into slashes. Each part of the path that doesn't exist as written takes the name of an entry that matches it in any case. A new file keeps the name it was given, in the folder that matched. So the data needs no renaming, as long as no folder holds two names that differ only in case.
 - **Text:** `IsDBCSLeadByte` is always false. The servers handle English (single-byte) text only, as on an English Windows.
 - **Libraries named in the source:** `#pragma comment(lib, ...)` names Windows libraries. The build links with lld and tells it to ignore them.
 - **Network I/O:** 4DyuchiNET works through a Windows I/O completion port. `platform/src/iocp.cpp` provides the calls it uses, on epoll:

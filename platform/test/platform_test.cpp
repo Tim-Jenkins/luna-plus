@@ -165,6 +165,39 @@ int main()
 	sprintf(directory, "/tmp/platform_test_%u", unsigned(GetCurrentProcessId()));
 	CHECK(CreateDirectory(directory, NULL) && _access(directory, 0) == 0);
 	CHECK(!CreateDirectory(directory, NULL) && GetLastError() == ERROR_ALREADY_EXISTS);
+
+	// Windows paths: backslashes, and names in any case, as the servers write them
+	char windowsPath[128], file[128];
+	sprintf(file, "%s/System", directory);
+	CHECK(CreateDirectory(file, NULL));
+	sprintf(windowsPath, "%s\\system\\RESOURCE", directory);
+	CHECK(CreateDirectory(windowsPath, NULL));	// System/RESOURCE
+	sprintf(file, "%s/System/RESOURCE/Item.bin", directory);
+	FILE* written = fopen(file, "w");
+	CHECK(written && fputs("item", written) >= 0 && fclose(written) == 0);
+	sprintf(windowsPath, "%s\\system\\resource\\item.BIN", directory);
+	FILE* read = fopen(windowsPath, "r");
+	char text[8] = {0};
+	CHECK(read && fgets(text, sizeof(text), read) && strcmp(text, "item") == 0);
+	if (read)
+		fclose(read);
+	CHECK(_access(windowsPath, 0) == 0);
+	sprintf(windowsPath, "%s/SYSTEM/resource/New.txt", directory);	// a new file keeps its name
+	written = fopen(windowsPath, "w");
+	CHECK(written != NULL);
+	if (written)
+		fclose(written);
+	sprintf(file, "%s/System/RESOURCE/New.txt", directory);
+	CHECK(access(file, 0) == 0);
+	sprintf(windowsPath, "%s/system/missing/x.txt", directory);
+	CHECK(fopen(windowsPath, "r") == NULL && _access(windowsPath, 0) == -1);
+	unlink(file);
+	sprintf(file, "%s/System/RESOURCE/Item.bin", directory);
+	unlink(file);
+	sprintf(file, "%s/System/RESOURCE", directory);
+	rmdir(file);
+	sprintf(file, "%s/System", directory);
+	rmdir(file);
 	rmdir(directory);
 	char path[_MAX_PATH];
 	CHECK(_fullpath(path, "/a/./b/../c//serverset/1/serverlist.txt", sizeof(path)) && strcmp(path, "/a/c/serverset/1/serverlist.txt") == 0);

@@ -1,0 +1,6 @@
+# Docker builds (docker/Dockerfile) need the source only.
+.git
+build
+data
+**/*.ncb
+**/*.suo

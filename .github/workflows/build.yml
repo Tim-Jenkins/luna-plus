@@ -179,3 +179,19 @@ jobs:
           export ODBCINI="$RUNNER_TEMP/odbc.ini"
           for i in $(seq 60); do echo "SELECT 1" | isql -b LUNA_TEST sa "$MSSQL_PASSWORD" >/dev/null 2>&1 && break; sleep 2; done
           timeout 120 build/linux/bin/dbthread_test LUNA_TEST sa "$MSSQL_PASSWORD"
+
+  docker:
+    name: docker image (the servers on Linux)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build docker/Dockerfile
+        run: docker build -f docker/Dockerfile -t luna-server .
+      - name: Check the servers find every library they link
+        run: |
+          for server in DistributeServer AgentServer MapServer; do
+            docker run --rm --entrypoint ldd luna-server "/opt/luna/bin/$server" | tee ldd.txt
+            if grep -q "not found" ldd.txt; then exit 1; fi
+          done
+      - name: Check docker/compose.yaml
+        run: LUNA_SERVER_DIR="$PWD" docker compose -f docker/compose.yaml config --quiet

@@ -8,6 +8,11 @@ if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "The Linux build is 64-bit only.")
 endif()
 
+# char is signed, as MSVC has it on every target. On 64-bit ARM it would be unsigned, and code
+# that widens a char gives other values: the HSEL checksum on network messages, for one, then
+# differs from the client's and the server drops it.
+add_compile_options(-fsigned-char)
+
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)

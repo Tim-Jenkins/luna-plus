@@ -34,6 +34,9 @@ int luna_access(const char* path, int mode);
 int luna_stat(const char* path, struct stat* status);
 #define stat(path, status) luna_stat(path, status)	// the function; struct stat is unchanged
 
+// char is signed, as with MSVC (cmake/LunaLinux.cmake builds with -fsigned-char)
+_Static_assert((char)-1 < 0, "char must be signed: build with -fsigned-char");
+
 // MSVC keywords and built-ins
 #ifndef __forceinline
 #define __forceinline inline __attribute__((always_inline))

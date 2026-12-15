@@ -497,7 +497,8 @@ void CHSEL_STREAM::DESRightEncode_Type_1(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	^=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	^=	(*(lpChar+iRemainCount));
 	}
 	return;
 }
@@ -528,7 +529,8 @@ void CHSEL_STREAM::DESRightDecode_Type_1(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	^=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	^=	(*(lpChar+iRemainCount));
 	}
 
 	return;
@@ -660,7 +662,8 @@ void CHSEL_STREAM::DESRightEncode_Type_2(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	+=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	+=	(*(lpChar+iRemainCount));
 	}
 	return;
 }
@@ -690,7 +693,8 @@ void CHSEL_STREAM::DESRightDecode_Type_2(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	-=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	-=	(*(lpChar+iRemainCount));
 	}
 
 	return;
@@ -823,7 +827,8 @@ void CHSEL_STREAM::DESRightEncode_Type_3(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	-=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	-=	(*(lpChar+iRemainCount));
 	}
 	return;
 }
@@ -853,7 +858,8 @@ void CHSEL_STREAM::DESRightDecode_Type_3(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	+=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	+=	(*(lpChar+iRemainCount));
 	}
 
 	return;
@@ -986,7 +992,8 @@ void CHSEL_STREAM::DESRightEncode_Type_4(char *lpStream,const __int32 iStreamSiz
 
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	^=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	^=	(*(lpChar+iRemainCount));
 	}
 	return;
 }
@@ -1016,7 +1023,8 @@ void CHSEL_STREAM::DESRightDecode_Type_4(char *lpStream,const __int32 iStreamSiz
 	}
 	while(iRemainCount)
 	{
-		lpStream[--iRemainCount]	^=	(*(lpChar+iRemainCount));
+		--iRemainCount;	// first, as MSVC evaluates it: the key byte is the one at the new count
+		lpStream[iRemainCount]	^=	(*(lpChar+iRemainCount));
 	}
 
 	return;

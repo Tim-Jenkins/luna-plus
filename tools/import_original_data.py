@@ -136,6 +136,43 @@ def convert(name: str, blob: bytes, report: list) -> bytes:
     return mhbin.encode(b"\r\n".join(out).rstrip())
 
 
+def split_farm_files(out_system: Path, report: list) -> None:
+    """Write the per-map farm files this source reads from the 2008 data's single files.
+
+    Since 2009 CSHFarmManager::LoadFarmInfo (hseos/Farm/SHFarmManager.cpp) reads
+    FarmRenderObj<NN>.bin and FarmRenderObjP<NN>.bin for farm map NN, and FarmRenderObj<NN>.bin
+    has lost its first column, the map. The 2008 data has one FarmRenderObj.bin, whose records
+    all name map 2 (Alker Farm, the only farm then), and one FarmRenderObjP.bin, the positions
+    of that farm's plots, fences, houses and animals. Without them the map 2 server leaves every
+    farm at (0, 0), and the client never loads its farm object list, which
+    CLI_GetFarmRenderObjList then reads through a null pointer. The single files stay:
+    Distribute checksums FarmRenderObj.bin.
+    """
+    resource = out_system / "Resource"
+    files = {p.name.lower(): p for p in resource.iterdir()} if resource.is_dir() else {}
+    if "farmrenderobj.bin" not in files:
+        return
+    by_map = {}
+    for line in mhbin.decode(files["farmrenderobj.bin"].read_bytes()).split(b"\r\n"):
+        parts = line.split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit() and int(parts[0]):
+            by_map.setdefault(int(parts[0]), []).append(parts[1])
+    written = []
+    for map_num, records in sorted(by_map.items()):
+        name = f"FarmRenderObj{map_num:02d}.bin"
+        if name.lower() not in files:
+            (resource / name).write_bytes(mhbin.encode(b"\r\n".join(records).rstrip()))
+            written.append(name)
+    # FarmRenderObjP.bin has no map column: it belongs to the one map FarmRenderObj.bin names.
+    if len(by_map) == 1 and "farmrenderobjp.bin" in files:
+        name = f"FarmRenderObjP{next(iter(by_map)):02d}.bin"
+        if name.lower() not in files:
+            shutil.copyfile(files["farmrenderobjp.bin"], resource / name)
+            written.append(name)
+    if written:
+        report.append(f"split the farm files per map: {', '.join(written)}")
+
+
 def translate(out_system: Path, report: list) -> None:
     """Replace the Chinese and Korean text with English from data/translations/en/."""
     total = missing = 0
@@ -199,6 +236,7 @@ def main() -> int:
 
     if not args.no_translate:
         translate(out_system, report)
+    split_farm_files(out_system, report)
 
     for line in report:
         print(line)

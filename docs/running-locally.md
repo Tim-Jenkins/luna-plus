@@ -128,6 +128,7 @@ If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNACli
 | `ItemList.bin` | Point type, two point values, item type and item type detail were added at the end (60 → 65) |
 | `StaticNpc.bin` | A notice dialog id was added at the end (7 → 8) |
 | `ConductList.bin` | `bInvalidOnVehicle` was added at the end (7 → 8). Without it the client crashes entering the world (`cConductManager::RegistConduct`) |
+| `FarmRenderObj.bin`, `FarmRenderObjP.bin` | Split per farm map: `CSHFarmManager::LoadFarmInfo` (`hseos/Farm/SHFarmManager.cpp`) reads `FarmRenderObj<NN>.bin` (without the map column) and `FarmRenderObjP<NN>.bin` for farm map NN. The importer writes `FarmRenderObj02.bin` and `FarmRenderObjP02.bin` for map 2 (Alker Farm, the only farm in 2008) and keeps the single files, which Distribute checksums. Without them the map 2 server puts every farm at (0, 0), and the client never loads its farm object list, so `CLI_GetFarmRenderObjList` reads through a null pointer when a farm object shows |
 
 Everything else is copied unchanged and loads without errors, but only the files above have been compared field by field with their loaders. The importer takes the Devil race lists (`*_D_*`) and `skillScript.bin` from `data/minimal/`, since the 2008 data predates them.
 
@@ -135,6 +136,28 @@ Known issues with this data:
 - Text is translated to English from `data/translations/en/` (`tools/translate_data.py`): item, skill, buff, NPC, map, quest and quest-item text, monster speech and character-creation names. Entries are keyed by a hash of the original bytes, so the repo holds no original text. Pass `--no-translate` to keep the Chinese. Files the game never shows (`TooTipMsg`, `Tooltipinfo`, `Trade`, `Quest`, `Dealitem`) and the `FilterWord` banned-name list are left as they are.
 - `MapChannel.bin` gives map 20 three channels.
 - Map 19, where new characters start, is a field. The nearest monsters are Slimes, a walk east of the login point (147, 119), around (260, 95) to (265, 150) on the minimap. On map 20 (a town) the spawns are training dummies (Bambusoideae, Rotten Board, level 10) and Puppies (level 1) near its login point at (347, 400).
+
+### Files the 2008 data lacks
+
+The servers open some resource files that the 2008 data doesn't have (`tools/map_audit.py` lists them under "Across maps"). Almost every loader checks nothing: a missing file leaves its table empty (`CMHFile` reports end of file at once), and the feature it configures is off. Those are left absent on purpose, since they configure features added after 2008 and writing them would mean inventing game design:
+
+| File | Loader | Without it |
+|---|---|---|
+| `Housing_Setting.bin`, `Housing_FunitureList.bin`, `Housing_BonusList.bin`, `Housing_actionGroupList.bin`, `Housing_actionList.bin` | `HousingMgr::LoadHousing_Setting`, `CGameResourceManager::LoadHousing_*` | No housing. The housing map (99, `HOUSINGMAPNUM`) isn't in the 2008 `MapChannel.bin`; other maps place no house-ranking NPCs |
+| `Cooking.bin` | `cCookManager::Init` | No recipes or campfire NPCs, so nothing can be cooked. A cooking skill book raises the cooking level with no requirement, which unlocks nothing |
+| `LimitDungeon.bin` | `CGameResourceManager::LoadLimitDungeonScript`, `CLimitDungeonManager::RefreshScript` | No time-limited dungeons. The schedule keeps its placeholder event, so `Process` stays safe |
+| `DungeonKeyList.bin` | `CGameResourceManager::LoadDungeonKeyList` | No instanced dungeons: entering with a key is refused (`eDungeonERR_NoKeyInfo`) |
+| `HideNpcList.bin` | `CGameResourceManager::LoadHideNpcList` | No NPCs are hidden |
+| `ItemCompose.bin` | `CGameResourceManager::LoadComposeScript` | No item composition: requests are refused (`TypeNotExistedScript`) |
+| `MoveNpc.bin` | `CMoveNPCRes` (`NPCMoveMgr.cpp`) | No NPCs that travel between maps |
+| `NpcSummonItem.bin` | `CItemManager::LoadNpcSummonItemInfo` | NPC-summoning items are refused (`eItemUseErr_ForbiddenSummon`) |
+| `MonsterReward.bin` | `CGameResourceManager::LoadMonsterRewardList` | Monsters drop no event items. Its `ASSERTMSG` is compiled out of release builds |
+| `PCRoomInfo.bin` | `CPCRoomManager::LoadScript` | No internet-café (PC room) bonuses |
+| `vehicleScript.bin` | `CGameResourceManager::LoadVehicleScript` | No vehicles: every vehicle gets an empty script with no seats |
+| `trigger_<NN>.bin` | `Trigger::CParser::Update` | No map triggers (later dungeons use them). It checks the file with `stat` and loads nothing |
+| `fishing_<NN>.bin` | `CFishingManager::Init` | No fishing on that map. The 2008 data has `Fishing_02.bin` for map 2 (Alker Farm); the case differs, which Windows ignores and `platform/src/files.cpp` matches on Linux |
+
+`FarmRenderObj<NN>.bin` and `FarmRenderObjP<NN>.bin` are made from the single 2008 files (see the table above). The Map server reads only `FarmRenderObjP<NN>.bin`; `FarmRenderObj<NN>.bin` is client-only. The audit, which reads the original data and not the import, still lists them as absent.
 
 ## Packed .bin files
 

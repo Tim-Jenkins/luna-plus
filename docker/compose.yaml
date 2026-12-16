@@ -1,0 +1,54 @@
+# The servers of server set 1 on Linux, one container each (docs/linux.md). The database runs
+# elsewhere: by default SQL Server published on this machine's port 1433.
+#
+#   LUNA_SERVER_DIR=/path/to/server-folder docker compose -f docker/compose.yaml up -d --build
+#
+# The containers share one network namespace, so the servers reach each other at 127.0.0.1 as
+# serverlist.txt says. Only the ports clients use are published: Distribute's and Agent's.
+x-server: &server
+  image: luna-server
+  stop_grace_period: 30s
+  volumes:
+    - ${LUNA_SERVER_DIR:?set LUNA_SERVER_DIR to the server folder}:/luna/server
+  environment: &environment
+    LUNA_DB_SERVER: ${LUNA_DB_SERVER:-host.docker.internal,1433}
+
+services:
+  distribute:
+    <<: *server
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["DistributeServer", "1"]
+    ports:
+      - "17001:17001"
+      - "17101:17101"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  agent:
+    <<: *server
+    command: ["AgentServer", "1"]
+    network_mode: service:distribute
+    depends_on: [distribute]
+    environment:
+      <<: *environment
+      LUNA_START_DELAY: 2
+
+  map19:
+    <<: *server
+    command: ["MapServer", "19"]
+    network_mode: service:distribute
+    depends_on: [agent]
+    environment:
+      <<: *environment
+      LUNA_START_DELAY: 4
+
+  map20:
+    <<: *server
+    command: ["MapServer", "20"]
+    network_mode: service:distribute
+    depends_on: [agent]
+    environment:
+      <<: *environment
+      LUNA_START_DELAY: 4

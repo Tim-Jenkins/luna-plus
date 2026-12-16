@@ -69,24 +69,21 @@ path/to/build/linux/bin/MapServer 19
 
 Each takes commands on standard input (`menu`, `exit`) and closes on Ctrl+C or SIGTERM.
 
-### In Docker, with the Windows client
+### In Docker
 
-The servers run in a container with the database's ODBC DSNs (see [The database](#the-database)); the Windows client connects to the two user ports, published on the host:
+`docker/Dockerfile` builds an image with the three servers and Microsoft's ODBC driver (building it accepts the driver's licence), and `docker/compose.yaml` runs Distribute, Agent and Maps 19 and 20 from it, one container each:
 
 ```sh
-docker run -d --name luna-servers -p 17001:17001 -p 17101:17101 \
-  -v "$PWD":/src -e ODBCINI=/path/to/odbc.ini image-with-msodbcsql18 sh run-servers.sh
+LUNA_SERVER_DIR="$PWD/server-folder" docker compose -f docker/compose.yaml up -d --build
+docker compose -f docker/compose.yaml logs -f
+docker compose -f docker/compose.yaml down
 ```
 
-where the script starts Distribute, Agent and each Map from the server folder, as above. In that folder's `serverlist.txt`, Distribute and Agent listen on every interface (`0.0.0.0`) for users, and the Agent's line gives the host's address as its public address, the seventh field, so the client is sent there rather than to the container's own address:
-
-```
-1	1	127.0.0.1	17000	0.0.0.0	17001
-2	1	127.0.0.1	17100	0.0.0.0	17101	192.168.64.1
-3	19	127.0.0.1	17219	127.0.0.1	0
-```
-
-The client's `system/ServerList.bin` names the host as its Distribute (`*USERSERVER 1 192.168.64.1 17001 "Linux" 1`, encoded with `tools/mhbin.py`). Through Docker's port publishing, the servers see every client at the container network's gateway address, not its own.
+- **The server folder** is set up as above, and mounted at `/luna/server`; the servers' logs go to its `Log/`. Over `serverset/1/serverlist.txt`, copy `config/docker/server/serverset/1/serverlist.txt`: Distribute and Agent listen for clients on every interface (`0.0.0.0`), where Docker's published ports arrive, and the Agent's line ends with the address the client is sent to, the machine running Docker. That is `127.0.0.1` for a client on the same machine; for one elsewhere, use the machine's address as the client reaches it, there and in the client's `system/ServerList.bin` (`*USERSERVER 1 <address> 17001 "Linux" 1`, encoded with `tools/mhbin.py`).
+- **The database:** `LUNA_DB_SERVER` (default `host.docker.internal,1433`, SQL Server published on the Docker machine) names it, as `host,port`. Each container writes the three data sources to its `/etc/odbc.ini` from it, with `Encrypt = no` unless `LUNA_DB_ENCRYPT` says otherwise.
+- **Ports:** the containers share one network namespace, so the servers reach each other at `127.0.0.1` as the server list says, and only Distribute's and Agent's client ports, 17001 and 17101, are published. Through the published ports the servers see every client at Docker's gateway address, not its own.
+- **Order and stopping:** Agent waits 2 seconds for Distribute to start, and the Maps 4 for Agent (`LUNA_START_DELAY`). `docker compose stop` or `down` sends each server SIGTERM, Maps first, and each saves and closes.
+- **More maps:** copy the `map20` service with another map number, and add its line to the server list.
 
 ## How it works
 

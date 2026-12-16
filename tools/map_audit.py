@@ -4,21 +4,32 @@
     map_audit.py --from data/original/tw-2008 --client "<client install>" [--no-servers]
 
 --from is the server data folder, as tools/import_original_data.py takes it (it holds system/).
---client is a client install (Data/, System/Map/). The maps are the ones named in MapName
-([CC]Header/CommonGameDefine.h). Each map is checked at three levels (CONTEXT.md, "Gap"):
+The audit first runs that import into <out>/server and checks its output, the data the servers
+actually load (#105): terrain under the names the Map server opens, the per-map farm files, the
+converted tables, the files added from data/minimal, English text. --client is a client install
+(Data/, System/Map/). The maps are the ones named in MapName ([CC]Header/CommonGameDefine.h).
+Each map is checked at three levels (CONTEXT.md, "Gap"):
 
 1. Missing: is the map's data there, and how much of it (MapChannel.bin, terrain, Monster_NN.bin,
    StaticNpc.bin, QuestNpcList.bin, QuestScript.bin, MapMoveList.bin, LoginPoint.bin).
 2. Inconsistent: does everything the data refers to exist and fit (MonsterList, NpcList and
    NpcChxList, the client's models and Npc_Script.bin, items, quests, maps, walkable ground in
    the terrain the server loads, the same terrain in the client once the import's output is
-   copied into it). Terrain is checked as tools/import_original_data.py writes it.
+   copied into it).
 3. Failing: a Map server for the map, run alone in Docker (image luna-server) against the local
    database, loads it: it reaches "MAP SERVER START" and its "MAP LOADED" line (written 20 s in)
    reports as many monsters and static NPC entries as the data holds.
 
 It also lists, for every map, what the client or the code expects there that the server data
-lacks ("expected but absent"), so the maps with no data show how much could be rebuilt.
+lacks ("expected but absent"), so the maps with no data show how much could be rebuilt, and
+notes that are no gap but explain one (a challenge zone's spawns, art shared with another map).
+
+What isn't a gap (#117): the date dungeons DateMatching.bin lists as challenge zones get their
+monsters from ChallengeZoneMonster<map><section>.bin and need no NPCs; the guild tournament map
+(GTMAPNUM) needs no spawns, NPCs or portals; the portals DateMatching.bin lists are entered
+through the date-matching dialog, so they need no marker or walkable spot; monsters summoned by
+items (MonSummonItem.bin), bosses (SummonList.bin's files) and field bosses (FieldBossList.bin)
+count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList.
 
 Output: a detailed report under build/map-audit/ (names, positions, every broken reference; not
 committed) and a summary, docs/map-audit.md, which names nothing from the 2008 data: only the
@@ -37,10 +48,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mhbin  # noqa: E402
-from import_original_data import terrain_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "[CC]Header" / "CommonGameDefine.h"
+GT_HEADER = ROOT / "[Server]Map" / "GuildTournamentMgr.h"
 TILE = 50.0  # TILECOLLISON_DETAIL, [Server]Map/TileManager.h
 TFA_COLLISON = 1  # [Server]Map/FixedTile.h
 CODE_DIRS = ["[Server]Map", "[Server]Agent", "[Server]Distribute", "[Client]LUNA", "[CC]Header", "[CC]Quest",
@@ -152,7 +163,9 @@ class Data:
     """The server data and the client install, parsed."""
 
     def __init__(self, server_root: Path, client_root: Path):
-        self.server = Files(server_root / "system")
+        """server_root: the output of tools/import_original_data.py (it holds System/)."""
+        system = next((p for p in server_root.iterdir() if p.is_dir() and p.name.lower() == "system"), server_root / "System")
+        self.server = Files(system)
         self.client = Files(client_root)
         self.warnings = []
         self.load_tables()
@@ -172,7 +185,9 @@ class Data:
             if len(t) >= 3 and t[0] == b"$MAP_CHANNEL":
                 self.channels[num(t[1])] = num(t[2])
 
-        # MonsterList (2008 layout, 124 fields): kind, name, English name, model, ...
+        # MonsterList as the import writes it (125 fields): kind, name, English name, model, four
+        # more, object kind, target type, ... The import adds its two columns at 1 and 9, which
+        # leaves the model at 3 and the object kind at 8. StaticNpc gains a last column (8 fields).
         self.monsters = {}
         for t in self.table("MonsterList.bin"):
             if len(t) > 8 and num(t[0]) is not None:
@@ -214,14 +229,11 @@ class Data:
                 if len(t) >= 3:
                     self.siege_scrolls.append({"source": source, "map": num(t[0]), "x": num(t[1], float), "z": num(t[2], float)})
 
-        # Terrain file name as tools/import_original_data.py writes it (lower case, e.g. 2.ttb) ->
-        # the data's file (map/02.ttb).
-        names = [rel.split("/")[-1] for rel in self.server.index if rel.startswith("map/")]
-        self.imported_terrain = {terrain_name(name, names): f"map/{name}" for name in names}
-
         self.load_spawns()
+        self.load_summons()
         self.load_quests()
         self.load_recalls()
+        self.load_date_matching()
 
     def portal_table(self, name):
         out = []
@@ -264,6 +276,72 @@ class Data:
                 if len(t) >= 4 and num(t[0]) is not None:
                     self.challenge[int(m.group(1))].append({"file": path.name, "kind": num(t[0]), "count": num(t[1]),
                                                             "x": num(t[2], float), "z": num(t[3], float)})
+
+    def listed_file(self, name):
+        """A file a list file names, as "system/resource/Summon1" (read with ".bin" added)."""
+        name = name.decode("latin1").replace("\\", "/")
+        name = re.sub(r"^\.?/?system/", "", name, flags=re.I)
+        return self.server.read(name + ".bin")
+
+    def load_summons(self):
+        """Monsters created by something other than a spawn file (#117).
+
+        - MonSummonItem.bin: #BOSS and #NORMAL kinds an item summons (CItemManager::LoadMonSummonItemInfo).
+        - BossMonsterfileList.bin -> Boss_*.bin: a boss ($MONSTERKIND) and the SummonList.bin file
+          its states summon groups from (*SUMMONFILENUM); SummonList.bin -> Summon<N>.bin: #ADD
+          lines (object kind, id, monster kind, x, z) ([Server]Map/BossMonsterManager.cpp).
+        - FieldBossList.bin: boss kind, object kind, minion kind, minion count, ...
+          ([Server]Map/FieldBossMonsterManager.cpp).
+        - SiegeRecall.bin: #ADD_OBJECT and #DIE_RECALL_OBJ (map, monster kind, x, z, ...), the siege
+          objects the Agent tells a Map server to create ([Server]Agent/SiegeRecallMgr.cpp).
+        """
+        self.item_summons = set()
+        for t in self.table("MonSummonItem.bin"):
+            if t[0] in (b"#BOSS", b"#NORMAL") and len(t) > 1 and num(t[1]) is not None:
+                self.item_summons.add(num(t[1]))
+        self.summon_files = {}  # SummonList number -> monster kinds
+        for t in self.table("SummonList.bin"):
+            if len(t) >= 2 and num(t[0]) is not None:
+                blob = self.listed_file(t[1]) or b""
+                self.summon_files[num(t[0])] = {num(x[3]) for x in map(tokens, lines(blob))
+                                                 if len(x) >= 4 and x[0] == b"#ADD" and num(x[3]) is not None}
+        self.bosses = {}  # boss kind -> SummonList numbers it summons from
+        for t in self.table("BossMonsterfileList.bin"):
+            if len(t) >= 2:
+                kind, calls = None, set()
+                for x in map(tokens, lines(self.listed_file(t[1]) or b"")):
+                    if len(x) >= 2 and x[0] == b"$MONSTERKIND":
+                        kind = num(x[1])
+                    elif len(x) >= 2 and x[0] == b"*SUMMONFILENUM" and num(x[1]) is not None:
+                        calls.add(num(x[1]))
+                if kind is not None:
+                    self.bosses[kind] = calls
+        self.field_bosses = {num(t[0]): num(t[2]) for t in self.table("FieldBossList.bin")
+                             if len(t) >= 3 and num(t[0]) is not None and num(t[2])}
+        self.siege_objects = []
+        for t in self.table("SiegeRecall.bin"):
+            if t[0] in (b"#ADD_OBJECT", b"#DIE_RECALL_OBJ") and len(t) >= 5:
+                self.siege_objects.append({"map": num(t[1]), "kind": num(t[2]), "x": num(t[3], float), "z": num(t[4], float)})
+
+    def load_date_matching(self):
+        """DateMatching.bin (CSHDateManager::LoadDateInfo, hseos/Date/SHDateManager.cpp): sections
+        end with END_KIND; section 1 lists the MapMoveList indices of the date zones, section 2 the
+        challenge zones as map and MapMoveList index. Players reach both through the date-matching
+        dialog, not by walking to a portal."""
+        self.date_warps, self.challenge_maps = set(), set()
+        section = 0
+        for raw in lines(self.server.read("Resource/DateMatching.bin") or b""):
+            if b"//" in raw or not tokens(raw):
+                continue
+            if b"END_KIND" in raw:
+                section += 1
+                continue
+            t = [num(x) for x in tokens(raw)]
+            if section == 1 and t[0] is not None:
+                self.date_warps.add(t[0])
+            elif section == 2 and len(t) >= 2 and None not in t[:2]:
+                self.challenge_maps.add(t[0])
+                self.date_warps.add(t[1])
 
     def load_quests(self):
         """QuestScript.bin ([CC]Quest/QuestScriptLoader.cpp). The server reads only the quest number
@@ -336,6 +414,9 @@ class Data:
         self.client_files = set().union(*self.paks.values()) if self.paks else set()
         if not self.paks:
             self.warnings.append(f"no Data/3Ddata/*.pak in {self.client.root}")
+        # Only the NPC numbers are read. A check that reads a hyperlink's link type must add 1 to
+        # it, as CNpcScriptManager does: the file's link types are one less than LINKTYPE
+        # ([Client]LUNA/cPage.h, NpcScriptManager.cpp).
         self.dialog_npcs = set()
         blob = self.client.read("Data/Script/NPC/Npc_Script.bin")
         if blob is None:
@@ -393,9 +474,16 @@ def scan_code(names):
     return refs, dungeon
 
 
-# Optional files the Map server opens for its own map (besides Monster_NN.bin).
-PER_MAP_FILES = ["Resource/trigger_{:02d}.bin", "Resource/fishing_{:02d}.bin",
-                 "Resource/FarmRenderObj{:02d}.bin", "Resource/FarmRenderObjP{:02d}.bin"]
+def gt_map():
+    """The guild tournament's map: GTMAPNUM in [Server]Map/GuildTournamentMgr.h."""
+    m = re.search(r"#define\s+GTMAPNUM\s+(\d+)", GT_HEADER.read_text("cp949", "replace")) if GT_HEADER.is_file() else None
+    return int(m.group(1)) if m else None
+
+
+# Optional files the Map server opens for its own map (besides Monster_NN.bin). Of the farm files
+# it reads only FarmRenderObjP<NN>.bin; FarmRenderObj<NN>.bin is read by the client alone
+# (CSHFarmManager::LoadFarmInfo, hseos/Farm/SHFarmManager.cpp, under #if !defined(_MAPSERVER_)).
+PER_MAP_FILES = ["Resource/trigger_{:02d}.bin", "Resource/fishing_{:02d}.bin", "Resource/FarmRenderObjP{:02d}.bin"]
 
 
 # ---------------------------------------------------------------- the audit
@@ -406,6 +494,7 @@ class MapReport:
         self.counts = collections.Counter()
         self.gaps = {level: [] for level in LEVELS}
         self.absent = []
+        self.notes = []
         self.details = []
         self.level3 = None  # None: not run
 
@@ -414,6 +503,15 @@ class MapReport:
             self.gaps[level].append(summary)
         if detail:
             self.details.append(f"[{level}] {detail}")
+
+
+def walkable_share(blob):
+    """The share of a .ttb file's tiles that aren't blocked, or None."""
+    if not blob or len(blob) < 8:
+        return None
+    width, height = struct.unpack_from("<ii", blob)
+    tiles = blob[8:8 + 2 * width * height:2]
+    return sum(1 for t in tiles if t != TFA_COLLISON) / len(tiles) if tiles else None
 
 
 def plural(n, word):
@@ -434,6 +532,7 @@ class Audit:
         self.global_gaps = []
         self.global_details = []
         self.code_refs, self.dungeons = scan_code(names)
+        self.gt_map = gt_map()
 
     def has_data(self, number):
         return number in self.d.channels
@@ -446,9 +545,8 @@ class Audit:
         return None
 
     def server_terrain(self, number):
-        """The terrain the Map server loads: system/map/<n>.ttb, as sprintf("%d") names it, once
-        tools/import_original_data.py has written the data's files under that name (02.ttb -> 2.ttb)."""
-        return self.d.terrain(self.d.server, self.d.imported_terrain.get(f"{number}.ttb", f"map/{number}.ttb"))
+        """The terrain the Map server loads: system/map/<n>.ttb, as sprintf("%d") names it."""
+        return self.d.terrain(self.d.server, f"map/{number}.ttb")
 
     def client_terrain(self, number):
         """The terrain the client loads: System/Map/<the Mapset's *TILE>. Copying the import's
@@ -456,8 +554,8 @@ class Audit:
         Returns (file name, blob, the client install's own copy)."""
         tile = (self.d.mapsets.get(number) or {}).get("TILE", f"{number}.ttb").replace("../map/", "")
         own = self.d.client.read(f"System/Map/{tile}")
-        data = self.d.imported_terrain.get(tile.lower())
-        return tile, self.d.server.read(data) if data else own, own
+        data = self.d.server.read(f"map/{tile}")
+        return tile, data if data else own, own
 
     def run(self):
         for number, r in self.reports.items():
@@ -479,19 +577,30 @@ class Audit:
             r.counts["groups"] = len(spawn["groups"])
             r.counts["monsters"] = sum(1 for a in spawn["adds"] if a["object_kind"] in MONSTER_KINDS)
             r.counts["spawn NPCs"] = sum(1 for a in spawn["adds"] if a["object_kind"] == NPC_KIND)
-        else:
+        # A challenge zone's monsters come from its ChallengeZoneMonster files, and the guild
+        # tournament map holds only the guilds' players: neither needs a spawn file or NPCs.
+        challenge = n in d.challenge_maps and d.challenge.get(n)
+        tournament = n == self.gt_map
+        if challenge:
+            files = sorted({c["file"] for c in d.challenge[n]})
+            r.notes.append(f"challenge zone (DateMatching.bin): its monsters come from {files[0]}"
+                           + (f" and {len(files) - 1} more section files" if len(files) > 1 else "")
+                           + ", not a spawn file; it needs no NPCs")
+        if tournament:
+            r.notes.append("guild tournament map (GTMAPNUM): it needs no spawn file, NPCs or portals")
+        if not spawn and not challenge and not tournament:
             r.gap("missing", f"no spawn file (Monster_{n:02d}.bin)")
         if d.challenge.get(n):
             r.counts["challenge monsters"] = len(d.challenge[n])
         npcs = [x for x in d.npcs if x["map"] == n]
         r.counts["NPCs"] = sum(1 for x in npcs if x["source"] == "StaticNpc.bin")
         r.counts["quest NPCs"] = sum(1 for x in npcs if x["source"] == "QuestNpcList.bin")
-        if not npcs:
+        if not npcs and not challenge and not tournament:
             r.gap("missing", "no NPC placements (StaticNpc.bin, QuestNpcList.bin)")
         r.counts["quests"] = sum(1 for q in d.quests.values() if q["map"] == n)
         r.counts["portals out"] = sum(1 for p in d.portals if p["map"] == n)
         r.counts["portals in"] = sum(1 for p in d.portals if p["to"] == n)
-        if not r.counts["portals out"] and not r.counts["portals in"]:
+        if not r.counts["portals out"] and not r.counts["portals in"] and not tournament:
             r.gap("missing", "no portals (MapMoveList.bin)")
         r.counts["login points"] = sum(len(lp["points"]) for lp in d.logins if lp["map"] == n)
 
@@ -537,6 +646,12 @@ class Audit:
                 r.gap("inconsistent", f"spawn file uses unknown object kinds: {id_list(bad_obj)}")
             if blocked:
                 r.gap("inconsistent", f"{blocked} of {len(spawn['adds'])} spawn points on blocked ground")
+        siege = [o for o in d.siege_objects if o["map"] == n]
+        bad = {o["kind"] for o in siege if o["kind"] not in d.monsters}
+        if bad:
+            r.gap("inconsistent", f"SiegeRecall.bin objects: monster kinds not in MonsterList: {id_list(bad)}")
+        for o in siege:
+            check_ground("siege object", o["x"], o["z"], f"SiegeRecall.bin monster kind {o['kind']}")
         for c in d.challenge.get(n, []):
             if c["kind"] not in d.monsters:
                 r.gap("inconsistent", f"challenge zone monster kind {c['kind']} not in MonsterList")
@@ -605,8 +720,15 @@ class Audit:
                     r.gap("inconsistent", f"quest {q['id']}: {problem}", f"quest {q['id']} subquest {ref[0]}: {problem}")
 
         # Portals from this map, in MapMoveList.bin (used) and MapChange.bin (read by nothing).
+        # The ones DateMatching.bin lists are entered through the date-matching dialog: they have
+        # no marker or spot to walk to, so only their destination counts.
+        warps = sorted(p["id"] for p in d.portals if p["map"] == n and p["id"] in d.date_warps)
+        if warps:
+            r.notes.append((f"portals {id_list(warps)}: date-matching warps" if len(warps) > 1 else
+                            f"portal {warps[0]}: a date-matching warp")
+                           + " (DateMatching.bin), entered through the date-matching dialog")
         for p in (p for p in d.portals + d.old_portals if p["map"] == n):
-            used = p["source"] == "MapMoveList.bin"
+            used = p["source"] == "MapMoveList.bin" and p["id"] not in d.date_warps
             tag = "" if used else " (MapChange.bin, unused)"
             label = f"{p['source']} portal {p['id']} ({p['name']}) to map {p['to']}"
             problem = self.destination_problem(p["to"])
@@ -618,7 +740,7 @@ class Audit:
             if used and not check_ground("portal", p["x"], p["z"], label):
                 r.gap("inconsistent", f"portal {p['id']} stands on blocked ground")
             dest = self.server_terrain(p["to"])
-            if used and dest and not dest.walkable(p["to_x"], p["to_z"]):
+            if p["source"] == "MapMoveList.bin" and dest and not dest.walkable(p["to_x"], p["to_z"]):
                 r.gap("inconsistent", f"portal {p['id']} arrives on blocked ground on map {p['to']}",
                       f"{label}: arrival ({p['to_x']:.0f}, {p['to_z']:.0f}) is blocked")
         for lp in (lp for lp in d.logins if lp["map"] == n):
@@ -646,13 +768,50 @@ class Audit:
         elif own and client_ttb != own:
             r.details.append(f"[note] the client install's System/Map/{tile} differs from the data's; "
                              "copying the import's output into the client replaces it")
+            data_share, own_share = walkable_share(client_ttb), walkable_share(own)
+            if data_share is not None and own_share is not None and abs(data_share - own_share) >= 0.1:
+                r.notes.append(f"the client install's own {tile} is walkable on {own_share:.0%} of its tiles, the "
+                               f"data's on {data_share:.0%}; copying the import's output into the client replaces it")
+        share = walkable_share(client_ttb)
+        if share is not None and share < 0.01:
+            r.notes.append(f"the client's terrain ({tile}) is walkable on {share:.1%} of its tiles")
+        elif share == 1:
+            r.notes.append(f"the client's terrain ({tile}) has no blocked tiles")
+
+    def spawn_sources(self):
+        """Monster kind -> what creates it: spawn files, challenge zones, QuestRegen.bin, item
+        summons, siege objects, and the minions of the bosses and field bosses created."""
+        if not hasattr(self, "_sources"):
+            d, src = self.d, collections.defaultdict(set)
+            for s in d.spawns.values():
+                for a in s["adds"]:
+                    if a["object_kind"] in MONSTER_KINDS:
+                        src[a["kind"]].add("spawn file")
+            for c in (c for cs in d.challenge.values() for c in cs):
+                src[c["kind"]].add("challenge zone")
+            for q in d.quest_regen:
+                src[q["kind"]].add("QuestRegen.bin")
+            for k in d.item_summons:
+                src[k].add("MonSummonItem.bin")
+            for o in d.siege_objects:
+                src[o["kind"]].add("SiegeRecall.bin")
+            grown = True
+            while grown:
+                grown = False
+                for boss, calls in d.bosses.items():
+                    for k in (k for call in calls if boss in src for k in d.summon_files.get(call, ())):
+                        if "boss summon" not in src[k]:
+                            src[k].add("boss summon")
+                            grown = True
+                for boss, minion in d.field_bosses.items():
+                    if boss in src and "field boss minion" not in src[minion]:
+                        src[minion].add("field boss minion")
+                        grown = True
+            self._sources = src
+        return self._sources
 
     def spawned_anywhere(self, kind):
-        if not hasattr(self, "_spawned"):
-            self._spawned = {a["kind"] for s in self.d.spawns.values() for a in s["adds"] if a["object_kind"] in MONSTER_KINDS}
-            self._spawned |= {c["kind"] for cs in self.d.challenge.values() for c in cs}
-            self._spawned |= {q["kind"] for q in self.d.quest_regen}
-        return kind in self._spawned
+        return kind in self.spawn_sources()
 
     # ---- expected but absent
     def absent_checks(self, n, r):
@@ -661,13 +820,18 @@ class Audit:
         if mapset is None:
             r.absent.append("no client map setup (Data/Script/Mapset)")
         else:
+            m = re.fullmatch(r"(\d+)\.ttb", mapset.get("TILE", "").replace("../map/", ""), re.I)
+            if m and int(m.group(1)) != n:
+                r.notes.append(f"uses map {int(m.group(1))}'s art: its client map setup loads {mapset.get('MAP', '?')} "
+                               f"and {m.group(0)}")
             model = mapset.get("MAP", "").lower()
             if model and d.client_files and model not in d.client_files:
                 r.absent.append(f"client map setup names {model}, not in map.pak")
             tile = mapset.get("TILE", "").replace("../map/", "")
             if tile and d.client.find(f"System/Map/{tile}") is None:
                 r.absent.append(f"client map setup names terrain {tile}, not in System/Map")
-        if d.client.find(f"System/Map/{n}.ttb") is None:
+        # With a map setup the client loads its *TILE (checked above), which may be another map's.
+        if mapset is None and d.client.find(f"System/Map/{n}.ttb") is None:
             r.absent.append("no client terrain (System/Map)")
         if n in self.dungeons:
             src, kinds = self.dungeons[n]
@@ -699,8 +863,11 @@ class Audit:
         unspawned = sorted(k for k in d.monsters if not self.spawned_anywhere(k))
         if unspawned:
             have_model = [k for k in unspawned if d.monsters[k]["model"] in d.client_files]
-            self.global_gaps.append(f"MonsterList kinds spawned by no data file: {len(unspawned)}, of which {len(have_model)} have a model in the client")
+            self.global_gaps.append(f"MonsterList kinds spawned or summoned by no data file: {len(unspawned)}, of which "
+                                    f"{len(have_model)} have a model in the client ({id_list(unspawned, 40)})")
             self.global_details.append("unspawned monster kinds with a client model: " + id_list(have_model, 10000))
+        by_source = collections.Counter(s for kinds in self.spawn_sources().values() for s in kinds)
+        self.global_details.append("monster kinds by what creates them: " + ", ".join(f"{s} {c}" for s, c in sorted(by_source.items())))
         bad = sorted({q["kind"] for q in d.quest_regen if q["kind"] not in d.monsters})
         if bad:
             self.global_gaps.append(f"QuestRegen.bin monster kinds not in MonsterList: {id_list(bad)}")
@@ -745,9 +912,11 @@ class Audit:
         return out
 
 
-# ---------------------------------------------------------------- level 3: run each map's server
+# ---------------------------------------------------------------- the server folder
 
 def prepare_server_folder(src: Path, out: Path, maps):
+    """Import the data into <out>/server as the servers load it, and set it up to run each map's
+    server alone (level 3). Levels 1 and 2 read the same folder."""
     folder = out / "server"
     if folder.exists():
         shutil.rmtree(folder)
@@ -765,6 +934,8 @@ def prepare_server_folder(src: Path, out: Path, maps):
     (folder / "Log").mkdir(exist_ok=True)
     return folder
 
+
+# ---------------------------------------------------------------- level 3: run each map's server
 
 def run_map_server(n, folder: Path, args):
     """Start MapServer <n> in a container, wait for its MAP LOADED line, stop it. Returns a dict."""
@@ -811,9 +982,8 @@ def run_map_server(n, folder: Path, args):
             "started": "MAP SERVER START" in output, "last_step": last_step[-1] if last_step else "", "new_logs": new_logs}
 
 
-def level3(audit: Audit, args):
+def level3(audit: Audit, args, folder: Path):
     maps = [n for n in audit.reports if not args.maps or n in args.maps]
-    folder = prepare_server_folder(Path(args.src), Path(args.out), sorted(audit.names))
     for n in maps:
         r = audit.reports[n]
         print(f"  map {n} ({r.name})...", end="", flush=True)
@@ -830,7 +1000,7 @@ def level3(audit: Audit, args):
             expected = r.counts["monsters"] * max(1, channels) if spawn else 0
             if expected and monsters == 0:
                 r.gap("failing", f"created no monsters; the spawn file has {r.counts['monsters']} (x{channels} channels)")
-            elif monsters > expected and not audit.d.challenge.get(n):
+            elif monsters > expected and n not in audit.d.challenge_maps:
                 r.gap("failing", f"created {monsters} monsters, more than the spawn file's {r.counts['monsters']} x{channels} channels")
             data_npcs = r.counts["NPCs"] + r.counts["quest NPCs"]
             if static_npcs != data_npcs:
@@ -858,7 +1028,9 @@ def write_summary(audit: Audit, path: Path, ran_servers: bool):
                "(`[CC]Header/CommonGameDefine.h`) for gaps at three levels (CONTEXT.md, \"Gap\"): **missing** data, "
                "**inconsistent** references, and **failing** to load in a Map server. Gaps are given by ID only: no "
                "names or text from the 2008 server data, which stays out of this repo. Names, positions and every "
-               "broken reference are in the detailed report the script writes under `build/map-audit/`.")
+               "broken reference are in the detailed report the script writes under `build/map-audit/`. "
+               "The data checked is what `tools/import_original_data.py` writes from it, which the servers load. "
+               "Notes aren't gaps; they explain what the map has instead.")
     out.append("")
     out.append(f"Server data: the 2008 Taiwan set. Last run: {datetime.date.today().isoformat()}"
                + ("." if ran_servers else ", without level 3 (`--no-servers`)."))
@@ -884,7 +1056,7 @@ def write_summary(audit: Audit, path: Path, ran_servers: bool):
     out.append("## Gaps by map")
     out.append("")
     for n, r in audit.reports.items():
-        if not any(r.gaps.values()) and not r.absent:
+        if not any(r.gaps.values()) and not r.absent and not r.notes:
             continue
         out.append(f"### {n} {r.name}")
         out.append("")
@@ -893,6 +1065,8 @@ def write_summary(audit: Audit, path: Path, ran_servers: bool):
                 out.append(f"- **{level}:** {g}")
         for a in r.absent:
             out.append(f"- **expected but absent:** {a}")
+        for note in r.notes:
+            out.append(f"- **note:** {note}")
         out.append("")
     out.append("## Across maps")
     out.append("")
@@ -919,6 +1093,8 @@ def write_detail(audit: Audit, path: Path):
                 out.append(f"  {level}: {g}")
         for a in r.absent:
             out.append(f"  expected but absent: {a}")
+        for note in r.notes:
+            out.append(f"  note: {note}")
         if r.level3:
             res = r.level3
             out.append(f"  server: {res['state']}, started={res['started']}, counts={res['counts']}, last step={res['last_step']}, new logs={res['new_logs']}")
@@ -937,7 +1113,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--from", dest="src", required=True, help="server data folder (holds system/)")
     parser.add_argument("--client", required=True, help="client install (holds Data/ and System/Map/)")
-    parser.add_argument("--out", default=str(ROOT / "build" / "map-audit"), help="detailed report and level 3's server folder")
+    parser.add_argument("--out", default=str(ROOT / "build" / "map-audit"),
+                        help="detailed report and the imported server folder (under the home folder for level 3)")
     parser.add_argument("--summary", default=str(ROOT / "docs" / "map-audit.md"))
     parser.add_argument("--no-servers", action="store_true", help="skip level 3 (running each map's server)")
     parser.add_argument("--maps", type=lambda s: {int(x) for x in s.split(",")}, help="level 3 only for these maps, e.g. 19,20")
@@ -955,11 +1132,14 @@ def main() -> int:
         print(f"{client}/Data not found", file=sys.stderr)
         return 1
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    audit = Audit(Data(src, client), map_names())
+    names = map_names()
+    print(f"importing {src} into {Path(args.out) / 'server'}")
+    folder = prepare_server_folder(src, Path(args.out), sorted(names))
+    audit = Audit(Data(folder, client), names)
     audit.run()
     if not args.no_servers:
         print("level 3: running each map's server")
-        level3(audit, args)
+        level3(audit, args, folder.resolve())
     write_detail(audit, Path(args.out) / "report.txt")
     write_summary(audit, Path(args.summary), not args.no_servers)
     total = {level: sum(len(r.gaps[level]) for r in audit.reports.values()) for level in LEVELS}

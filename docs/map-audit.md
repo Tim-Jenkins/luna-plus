@@ -34,7 +34,7 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 41 | Ghost_Tree_Swamp | 3 | 162 | 298 / 879 | 6+0 | 21 | 2/2 | 0 | ok | ok | ok |
 | 42 | Lair_of_Kierra | 3 | 61 | 167 / 82 | 2+0 | 5 | 1/1 | 0 | ok | ok | ok |
 | 51 | The_Valley_Of_Fairy | 3 | 97 | 232 / 696 | 4+0 | 10 | 2/2 | 0 | ok | ok | ok |
-| 52 | The_Town_of_Nera_Castle | 3 | 0 | 0 / 0 | 12+0 | 23 | 4/4 | 0 | ✗ 1 | ✗ 2 | ok |
+| 52 | The_Town_of_Nera_Castle | 3 | 0 | 0 / 0 | 12+0 | 23 | 4/4 | 0 | ok | ✗ 2 | ok |
 | 53 | The_Great_Garden | 3 | 9 | 237 / 711 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
 | 54 | TheKnightsGrave | 3 | 19 | 191 / 555 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
 | 55 | A_Harbor_of_Nera | 3 | 31 | 166 / 354 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
@@ -176,10 +176,10 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 52 The_Town_of_Nera_Castle
 
-- **missing:** no spawn file (Monster_52.bin)
-- **inconsistent:** NpcRecallInfo NPC 3: kind 94 not in NpcList
+- **inconsistent:** NpcRecallInfo NPC 3: kind 94 not in NpcList (a moveable NPC needs a kind with role 21, PORTAL_ROLE)
 - **inconsistent:** NpcRecallInfo NPC 3 moves players to map 82 (no server data)
 - **expected but absent:** the code names this map in 1 place (1 file)
+- **note:** town: the 2008 server set's MapServerDesc.txt marks it a village (*VILLAGE 1), so it needs no spawn file
 
 ### 53 The_Great_Garden
 

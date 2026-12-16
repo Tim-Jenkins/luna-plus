@@ -30,7 +30,8 @@ monsters from ChallengeZoneMonster<map><section>.bin and need no NPCs; the guild
 through the date-matching dialog, so they need no marker or walkable spot, and so are the ones in
 a map's corner that only record where a quest's *MAPCHANGE lands (#93); monsters summoned by
 items (MonSummonItem.bin), bosses (SummonList.bin's files) and field bosses (FieldBossList.bin)
-count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList.
+count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList. A town needs no
+spawn file: the 2008 server set's MapServerDesc.txt marks its towns *VILLAGE 1 (#96).
 
 Output: a detailed report under build/map-audit/ (names, positions, every broken reference; not
 committed) and a summary, docs/map-audit.md, which names nothing from the 2008 data: only the
@@ -61,6 +62,7 @@ CODE_DIRS = ["[Server]Map", "[Server]Agent", "[Server]Distribute", "[Client]LUNA
 # Object kinds a spawn file may add (EObjectKind, [Server]Map/Object.h).
 NPC_KIND = 2
 MONSTER_KINDS = set(range(32, 39))
+PORTAL_ROLE = 21  # NPC_ROLE, [CC]Header/CommonGameDefine.h
 LEVELS = ("missing", "inconsistent", "failing")
 
 
@@ -196,10 +198,14 @@ class Data:
                 self.monsters[num(t[0])] = {"name": text(t[2]), "model": t[3].decode("latin1").lower(),
                                             "object_kind": num(t[8])}
         # NpcList: kind, name, model number, job, scale, height, show job.
-        self.npc_kinds = {}
+        # The client finds a kind's row by position, as m_NpcList[kind - 1]
+        # (CGameResourceManager::GetNpcInfo), so row i must hold kind i + 1 (npc_rows keeps the order).
+        self.npc_kinds, self.npc_rows = {}, []
         for t in self.table("NpcList.bin"):
             if len(t) >= 3 and num(t[0]) is not None:
-                self.npc_kinds[num(t[0])] = {"name": text(t[1]), "model": num(t[2])}
+                self.npc_kinds[num(t[0])] = {"name": text(t[1]), "model": num(t[2]),
+                                             "job": num(t[3]) if len(t) > 3 else None}
+                self.npc_rows.append(num(t[0]))
         rows = self.table("NpcChxList.bin")
         self.npc_models = [r[0].decode("latin1").lower() for r in rows[1:]] if rows else []
         # StaticNpc and QuestNpcList: map, NPC kind, name, unique index, x, z, direction.
@@ -494,6 +500,21 @@ def scan_code(names):
     return refs, dungeon
 
 
+def village_maps(src: Path):
+    """The maps the server set's MapServerDesc.txt (<src>/config/Serverset/<n>/) marks *VILLAGE 1:
+    towns, where players are in peace mode (CMHMap::IsVillage). The import doesn't write this file;
+    the servers read config/local's (docs/running-locally.md)."""
+    villages = set()
+    config = next((p for p in src.iterdir() if p.is_dir() and p.name.lower() == "config"), None) if src.is_dir() else None
+    for path in sorted(config.rglob("*")) if config else []:
+        if path.name.lower() != "mapserverdesc.txt":
+            continue
+        for m in re.finditer(r"\$MAPNUM\s+(\d+)\s*\{([^}]*)\}", path.read_text("latin1")):
+            if re.search(r"\*VILLAGE\s+1\b", m.group(2)):
+                villages.add(int(m.group(1)))
+    return villages
+
+
 def gt_map():
     """The guild tournament's map: GTMAPNUM in [Server]Map/GuildTournamentMgr.h."""
     m = re.search(r"#define\s+GTMAPNUM\s+(\d+)", GT_HEADER.read_text("cp949", "replace")) if GT_HEADER.is_file() else None
@@ -545,9 +566,10 @@ def id_list(values, limit=12):
 
 
 class Audit:
-    def __init__(self, data: Data, names):
+    def __init__(self, data: Data, names, villages=()):
         self.d = data
         self.names = names
+        self.villages = set(villages)
         self.reports = {n: MapReport(n, names[n]) for n in sorted(names)}
         self.global_gaps = []
         self.global_details = []
@@ -608,7 +630,12 @@ class Audit:
                            + ", not a spawn file; it needs no NPCs")
         if tournament:
             r.notes.append("guild tournament map (GTMAPNUM): it needs no spawn file, NPCs or portals")
-        if not spawn and not challenge and not tournament:
+        # A town may have no monsters at all: map 52, the siege's village, ran that way in 2008 (#96).
+        village = n in self.villages
+        if village and not spawn:
+            r.notes.append("town: the 2008 server set's MapServerDesc.txt marks it a village (*VILLAGE 1), "
+                           "so it needs no spawn file")
+        if not spawn and not challenge and not tournament and not village:
             r.gap("missing", f"no spawn file (Monster_{n:02d}.bin)")
         if d.challenge.get(n):
             r.counts["challenge monsters"] = len(d.challenge[n])
@@ -774,8 +801,16 @@ class Audit:
             if not check_ground("siege scroll arrival", s["x"], s["z"], s["source"]):
                 r.gap("inconsistent", f"{s['source']} arrival on blocked ground")
         for rc in (rc for rc in d.recalls if rc.get("recallmap") == n):
-            if int(rc.get("npckind", -1)) not in d.npc_kinds:
-                r.gap("inconsistent", f"NpcRecallInfo NPC {int(rc.get('npcid', 0))}: kind {int(rc.get('npckind', 0))} not in NpcList")
+            # The client moves players only through a moveable NPC whose kind has PORTAL_ROLE
+            # (MBI_RECALLPORTAL_CHANGEMAP, [Client]LUNA/GlobalEventFunc.cpp).
+            moveable = rc["type"] == "MOVEABLE_NPC"
+            kind = d.npc_kinds.get(int(rc.get("npckind", -1)))
+            if kind is None:
+                r.gap("inconsistent", f"NpcRecallInfo NPC {int(rc.get('npcid', 0))}: kind {int(rc.get('npckind', 0))} not in NpcList"
+                      + (f" (a moveable NPC needs a kind with role {PORTAL_ROLE}, PORTAL_ROLE)" if moveable else ""))
+            elif moveable and kind["job"] != PORTAL_ROLE:
+                r.gap("inconsistent", f"NpcRecallInfo NPC {int(rc.get('npcid', 0))}: kind {int(rc.get('npckind', 0))} has role "
+                      f"{kind['job']}, not {PORTAL_ROLE} (PORTAL_ROLE), so the client won't move players")
             if not check_ground("recalled NPC", rc.get("xpos"), rc.get("zpos"), f"NpcRecallInfo NPC {int(rc.get('npcid', 0))}"):
                 r.gap("inconsistent", f"NpcRecallInfo NPC {int(rc.get('npcid', 0))} on blocked ground")
             if "changemapnum" in rc:
@@ -891,6 +926,10 @@ class Audit:
             self.global_details.append("unspawned monster kinds with a client model: " + id_list(have_model, 10000))
         by_source = collections.Counter(s for kinds in self.spawn_sources().values() for s in kinds)
         self.global_details.append("monster kinds by what creates them: " + ", ".join(f"{s} {c}" for s, c in sorted(by_source.items())))
+        misplaced = [k for i, k in enumerate(d.npc_rows) if k != i + 1]
+        if misplaced:
+            self.global_gaps.append(f"NpcList kinds not on row kind - 1, where the client looks them up "
+                                    f"(CGameResourceManager::GetNpcInfo): {id_list(misplaced)}")
         bad = sorted({q["kind"] for q in d.quest_regen if q["kind"] not in d.monsters})
         if bad:
             self.global_gaps.append(f"QuestRegen.bin monster kinds not in MonsterList: {id_list(bad)}")
@@ -937,7 +976,7 @@ class Audit:
 
 # ---------------------------------------------------------------- the server folder
 
-def prepare_server_folder(src: Path, out: Path, maps):
+def prepare_server_folder(src: Path, out: Path, maps, villages=()):
     """Import the data into <out>/server as the servers load it, and set it up to run each map's
     server alone (level 3). Levels 1 and 2 read the same folder."""
     folder = out / "server"
@@ -951,7 +990,7 @@ def prepare_server_folder(src: Path, out: Path, maps):
     desc = []
     for n in maps:
         lines_.append(f"3\t{n}\t127.0.0.1\t{17200 + n}\t127.0.0.1\t0")
-        desc.append(f"$MAPNUM {n}\n{{\n\t*VILLAGE 0\n\t*PKALLOW 0\n\t*MAXTHREAD 2\n\t*MAXQUERY 1024\n\t*AUTONOTE 0\n}}")
+        desc.append(f"$MAPNUM {n}\n{{\n\t*VILLAGE {int(n in villages)}\n\t*PKALLOW 0\n\t*MAXTHREAD 2\n\t*MAXQUERY 1024\n\t*AUTONOTE 0\n}}")
     (folder / "serverset" / "1" / "serverlist.txt").write_text("\n".join(lines_) + "\n")
     (folder / "serverset" / "1" / "MapServerDesc.txt").write_text("\n".join(desc) + "\n")
     (folder / "Log").mkdir(exist_ok=True)
@@ -1157,8 +1196,9 @@ def main() -> int:
     Path(args.out).mkdir(parents=True, exist_ok=True)
     names = map_names()
     print(f"importing {src} into {Path(args.out) / 'server'}")
-    folder = prepare_server_folder(src, Path(args.out), sorted(names))
-    audit = Audit(Data(folder, client), names)
+    villages = village_maps(src)
+    folder = prepare_server_folder(src, Path(args.out), sorted(names), villages)
+    audit = Audit(Data(folder, client), names, villages)
     audit.run()
     if not args.no_servers:
         print("level 3: running each map's server")

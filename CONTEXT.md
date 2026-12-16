@@ -1,0 +1,35 @@
+# luna-plus
+
+LUNA Online, an MMORPG from 2008, brought to modern systems: a game client and the servers it plays on, built from the original source.
+
+## Language
+
+### Programs
+
+**Client**:
+The game program a player runs. There is one client, built for Windows x64 and macOS arm64 from the same code.
+_Avoid_: game, LUNAClient (the Windows file name), Mac client, Windows client (as separate things)
+
+**Servers**:
+Distribute, Agent and Map, which together run one server set. They run on Windows, Linux and in Docker.
+_Avoid_: backend, game server (for the set as a whole)
+
+### Portability
+
+**Platform layer**:
+The library that stands in for the Win32 calls the client and servers make, so that the same game code builds on Windows, Linux and macOS.
+_Avoid_: compat layer, shim, emulation
+
+**Renderer interface**:
+The one seam through which the engine and client draw: meshes, sprites, text, terrain, lights, shadows and fog. A renderer is an implementation of it.
+_Avoid_: graphics API, D3D device
+
+### Testing the client
+
+**Reference scene**:
+A fixed view of the game (place, camera, time of day, open windows) whose captured image is the standard a renderer is judged against.
+_Avoid_: test screenshot, golden image
+
+**Capture mode**:
+A way of starting the client that visits each reference scene in turn and saves its image.
+_Avoid_: benchmark mode, screenshot mode

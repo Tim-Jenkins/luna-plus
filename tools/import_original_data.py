@@ -12,7 +12,8 @@ source is from 2010, and a few tables gained columns in between; CONVERTERS belo
 those. Every other file is copied byte for byte. Files the original data lacks but this source
 reads (the Devil race lists, skillScript.bin) are taken from data/minimal. Terrain files named with
 a leading zero (map/02.ttb) are written under the name the Map server opens (map/2.ttb). A few
-data gaps are fixed in small tables keyed by ID (PORTAL_MARKERS).
+data gaps are fixed in small tables keyed by ID (PORTAL_MARKERS), and spawn points on blocked
+ground are moved to open ground (MAX_SPAWN_MOVE).
 
 The output folder mirrors a server's working directory, like build_minimal_data.py: copy its
 contents into the servers' working folder and the client's install folder. Both copies must be
@@ -21,8 +22,11 @@ server must load the same terrain (System/map/*.ttb): the 2008 data's copy, whic
 client install's own copy where they differ (#94).
 """
 import argparse
+import collections
+import math
 import re
 import shutil
+import struct
 import sys
 from pathlib import Path
 
@@ -230,6 +234,118 @@ def add_portal_markers(out_system: Path, report: list) -> None:
         report.append(f"added StaticNpc markers for portals {', '.join(added)}")
 
 
+# Spawn points (#ADD and #UNIQUEADD in Monster_NN.bin) on blocked tiles of the map's terrain (#95).
+# CRegenManager::RegenObject tries 5 random spots within the group's regen range (#ADDCONDITION's
+# fifth number) and falls back to the point itself, but the 2008 data has no range column, so the
+# range is 1 (CAISystem::Load) and the monster is always made on the point: inside a wall, where it
+# can't move and nobody can reach it. Each one moves to the nearest tile of open ground where the
+# map's other monsters stand, if that is within MAX_SPAWN_MOVE; a point farther from it is dropped.
+TILE = 50  # TILECOLLISON_DETAIL ([Server]Map/TileManager.h): one .ttb attribute per 50x50 tile
+TFA_COLLISON = 1  # [Server]Map/FixedTile.h
+MAX_SPAWN_MOVE = 1500  # 30 tiles; the spawn groups on these maps spread over thousands of units
+SPAWN_FILE = re.compile(r"monster_(\d+)\.bin", re.IGNORECASE)
+
+
+class Ground:
+    """A .ttb file's open tiles: width, height (int32), then one WORD attribute per tile."""
+
+    def __init__(self, blob: bytes):
+        self.width, self.height = struct.unpack_from("<ii", blob)
+        count = self.width * self.height
+        attrs = blob[8:8 + 2 * count:2]
+        self.open = bytearray(a != TFA_COLLISON for a in attrs) + bytearray(count - len(attrs))
+
+    def tile(self, x: float, z: float):
+        tx, tz = int(x // TILE), int(z // TILE)
+        return tz * self.width + tx if 0 <= tx < self.width and 0 <= tz < self.height else None
+
+    def is_open(self, x: float, z: float) -> bool:
+        t = self.tile(x, z)
+        return t is not None and bool(self.open[t])
+
+    def region(self, seeds) -> bytearray:
+        """The open tiles connected (4-way) to any of the seed tiles."""
+        w, seen = self.width, bytearray(len(self.open))
+        queue = collections.deque(t for t in seeds if self.open[t])
+        for t in queue:
+            seen[t] = 1
+        while queue:
+            t = queue.popleft()
+            x = t % w
+            for n in (t - 1 if x else -1, t + 1 if x < w - 1 else -1, t - w, t + w):
+                if 0 <= n < len(seen) and self.open[n] and not seen[n]:
+                    seen[n] = 1
+                    queue.append(n)
+        return seen
+
+    def nearest(self, region: bytearray, x: float, z: float, limit: float):
+        """The centre of the nearest region tile whose 8 neighbours are in the region too (so the
+        monster doesn't stand in a notch of the wall), within limit, or None."""
+        w, h = self.width, self.height
+        tx, tz = int(x // TILE), int(z // TILE)
+        best = None
+        for r in range(1, int(limit // TILE) + 2):
+            for dz in range(-r, r + 1):
+                for dx in (range(-r, r + 1) if abs(dz) == r else (-r, r)):
+                    cx, cz = tx + dx, tz + dz
+                    if not (1 <= cx < w - 1 and 1 <= cz < h - 1):
+                        continue
+                    if all(region[(cz + j) * w + cx + i] for j in (-1, 0, 1) for i in (-1, 0, 1)):
+                        px, pz = cx * TILE + TILE // 2, cz * TILE + TILE // 2
+                        d = math.hypot(px - x, pz - z)
+                        if d <= limit and (best is None or d < best[0]):
+                            best = (d, px, pz)
+            if best and best[0] <= (r - 1) * TILE:
+                break
+        return best
+
+
+def fix_blocked_spawns(out_system: Path, report: list) -> None:
+    """Move or drop the spawn points on blocked ground (see MAX_SPAWN_MOVE)."""
+    resource, maps = out_system / "Resource", out_system / "Map"
+    if not resource.is_dir() or not maps.is_dir():
+        return
+    terrain = {p.name.lower(): p for p in maps.iterdir()}
+    for path in sorted(resource.iterdir()):
+        m = SPAWN_FILE.fullmatch(path.name)
+        ttb = terrain.get(f"{int(m.group(1))}.ttb") if m else None
+        if ttb is None:
+            continue
+        ground = Ground(ttb.read_bytes())
+        lines = mhbin.decode(path.read_bytes()).split(b"\r\n")
+        adds = []  # (line number, field index of x, x, z)
+        for i, line in enumerate(lines):
+            fields = line.split(b"\t")
+            for j, f in enumerate(fields):
+                if f.strip().lower() in (b"#add", b"#uniqueadd") and len(fields) > j + 5:
+                    try:
+                        adds.append((i, j + 4, float(fields[j + 4]), float(fields[j + 5])))
+                    except ValueError:
+                        pass
+                    break
+        blocked = [a for a in adds if not ground.is_open(a[2], a[3])]
+        if not blocked:
+            continue
+        region = ground.region(ground.tile(x, z) for _, _, x, z in adds if ground.is_open(x, z))
+        moved, dropped = [], []
+        for i, k, x, z in blocked:
+            best = ground.nearest(region, x, z, MAX_SPAWN_MOVE)
+            if best is None:
+                dropped.append(i)
+                report.append(f"{path.name}: dropped the spawn point at ({x:.0f}, {z:.0f}), "
+                              f"more than {MAX_SPAWN_MOVE} from open ground")
+                continue
+            fields = lines[i].split(b"\t")
+            fields[k], fields[k + 1] = str(best[1]).encode(), str(best[2]).encode()
+            lines[i] = b"\t".join(fields)
+            moved.append(best[0])
+        lines = [line for i, line in enumerate(lines) if i not in dropped]
+        path.write_bytes(mhbin.encode(b"\r\n".join(lines).rstrip()))
+        if moved:
+            report.append(f"{path.name}: moved {len(moved)} spawn point{'s' if len(moved) > 1 else ''} off blocked ground "
+                          + (f"(by {moved[0]:.0f})" if len(moved) == 1 else f"(by {min(moved):.0f} to {max(moved):.0f})"))
+
+
 def translate(out_system: Path, report: list) -> None:
     """Replace the Chinese and Korean text with English from data/translations/en/."""
     total = missing = 0
@@ -296,6 +412,7 @@ def main() -> int:
             shutil.copyfile(src, dst)
         added.append(str(rel))
 
+    fix_blocked_spawns(out_system, report)
     if not args.no_translate:
         translate(out_system, report)
     split_farm_files(out_system, report)

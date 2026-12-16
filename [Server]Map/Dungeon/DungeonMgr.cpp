@@ -399,6 +399,7 @@ void CDungeonMgr::NetworkMsgParser(DWORD dwConnectionIndex, BYTE Protocol, void*
 				msgErr.dwObjectID = pmsg->dwObjectID;
 				msgErr.dwData = dwError;
 				PACKEDDATA_OBJ->SendToMapServer((MAPTYPE)pmsg->dwData2, &msgErr, sizeof(msgErr));
+				break;
 			}
 
 			DWORD dwResult = Entrance(pmsg->dwObjectID, pmsg->dwData3, pmsg->dwData1);

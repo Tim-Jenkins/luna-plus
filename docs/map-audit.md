@@ -13,19 +13,19 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 2 | Alker_Farm | 1 | 0 | 0 / 0 | 4+0 | 0 | 3/1 | 0 | ✗ 1 | ok | ok |
 | 3 | Nera_Farm | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
 | 13 | Moon_Blind_Swamp | 3 | 53 | 294 / 840 | 9+0 | 27 | 3/3 | 1 | ok | ok | ok |
-| 14 | Red_Orc_Outpost | 3 | 55 | 207 / 600 | 8+9 | 26 | 2/2 | 0 | ok | ✗ 1 | ok |
+| 14 | Red_Orc_Outpost | 3 | 55 | 207 / 600 | 8+9 | 26 | 2/2 | 0 | ok | ok | ok |
 | 15 | Moon_Blind_Forest | 3 | 40 | 157 / 441 | 4+0 | 22 | 2/2 | 0 | ok | ok | ok |
-| 16 | Haunted_Mine_1F | 3 | 26 | 164 / 492 | 2+3 | 0 | 2/2 | 0 | ok | ✗ 1 | ok |
+| 16 | Haunted_Mine_1F | 3 | 26 | 164 / 492 | 2+3 | 0 | 2/2 | 0 | ok | ok | ok |
 | 17 | Haunted_Mine_2F | 3 | 44 | 195 / 585 | 1+3 | 0 | 1/1 | 0 | ok | ok | ok |
 | 19 | The_Gate_Of_Alker | 3 | 65 | 205 / 603 | 6+0 | 10 | 1/1 | 1 | ok | ok | ok |
 | 20 | Alker_Harbor | 3 | 9 | 31 / 93 | 18+0 | 81 | 6/5 | 1 | ok | ok | ok |
 | 21 | Ruins_Of_Draconian | 3 | 64 | 276 / 816 | 7+0 | 14 | 2/2 | 0 | ok | ok | ok |
-| 22 | Zakandia | 3 | 70 | 182 / 546 | 14+0 | 51 | 2/2 | 1 | ok | ✗ 1 | ok |
+| 22 | Zakandia | 3 | 70 | 182 / 546 | 14+0 | 51 | 2/2 | 1 | ok | ok | ok |
 | 23 | Tarintus | 3 | 80 | 266 / 756 | 7+1 | 35 | 2/2 | 0 | ok | ok | ok |
 | 25 | Mont_Blanc_Port | 3 | 66 | 304 / 903 | 11+0 | 15 | 2/2 | 1 | ok | ok | ok |
 | 26 | Dryed_Gazell_Fall | 3 | 84 | 387 / 1155 | 5+7 | 8 | 2/2 | 0 | ok | ok | ok |
-| 27 | Zakandia_Outpost | 3 | 76 | 192 / 567 | 10+0 | 44 | 3/3 | 0 | ok | ✗ 1 | ok |
-| 28 | The_Dark_Portal | 3 | 58 | 164 / 489 | 2+1 | 0 | 2/2 | 0 | ok | ✗ 1 | ok |
+| 27 | Zakandia_Outpost | 3 | 76 | 192 / 567 | 10+0 | 44 | 3/3 | 0 | ok | ok | ok |
+| 28 | The_Dark_Portal | 3 | 58 | 164 / 489 | 2+1 | 0 | 2/2 | 0 | ok | ok | ok |
 | 29 | Distorted_crevice | 3 | 2 | 2 / 1 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
 | 31 | The_Way_To_The_Howling_Ravine | 3 | 48 | 217 / 639 | 5+8 | 20 | 2/2 | 0 | ok | ok | ok |
 | 32 | Howling_Ravine | 3 | 40 | 196 / 585 | 9+0 | 31 | 4/4 | 0 | ok | ok | ok |
@@ -35,9 +35,9 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 42 | Lair_of_Kierra | 3 | 61 | 167 / 82 | 2+0 | 5 | 1/1 | 0 | ok | ok | ok |
 | 51 | The_Valley_Of_Fairy | 3 | 97 | 232 / 696 | 4+0 | 10 | 2/2 | 0 | ok | ok | ok |
 | 52 | The_Town_of_Nera_Castle | 3 | 0 | 0 / 0 | 12+0 | 23 | 4/4 | 0 | ✗ 1 | ✗ 2 | ok |
-| 53 | The_Great_Garden | 3 | 9 | 237 / 711 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
-| 54 | TheKnightsGrave | 3 | 19 | 191 / 555 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
-| 55 | A_Harbor_of_Nera | 3 | 31 | 167 / 354 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
+| 53 | The_Great_Garden | 3 | 9 | 237 / 711 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
+| 54 | TheKnightsGrave | 3 | 19 | 191 / 555 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
+| 55 | A_Harbor_of_Nera | 3 | 31 | 166 / 354 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
 | 56 | Temple_of_Greed | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
 | 57 | Broken_Shipwrecked | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
 | 60 | The_tower_of_wizardly_Low | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
@@ -89,7 +89,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 14 Red_Orc_Outpost
 
-- **inconsistent:** 7 of 207 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 - **note:** portal 1019: a date-matching warp (DateMatching.bin), entered through the date-matching dialog
 
@@ -99,7 +98,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 16 Haunted_Mine_1F
 
-- **inconsistent:** 4 of 164 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 17 Haunted_Mine_2F
@@ -121,7 +119,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 22 Zakandia
 
-- **inconsistent:** 1 of 182 spawn points on blocked ground
 - **expected but absent:** the code names this map in 3 places (1 file)
 
 ### 23 Tarintus
@@ -138,12 +135,10 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 27 Zakandia_Outpost
 
-- **inconsistent:** 4 of 192 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 28 The_Dark_Portal
 
-- **inconsistent:** 1 of 164 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 - **note:** portal 1045: where the map change in quests 405, 406 (QuestScript.bin) lands on map 29; it has no walk-in spot
 
@@ -188,17 +183,14 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 53 The_Great_Garden
 
-- **inconsistent:** 8 of 237 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 54 TheKnightsGrave
 
-- **inconsistent:** 27 of 191 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 55 A_Harbor_of_Nera
 
-- **inconsistent:** 5 of 167 spawn points on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 56 Temple_of_Greed

@@ -14,6 +14,20 @@ _Avoid_: game, LUNAClient (the Windows file name), Mac client, Windows client (a
 Distribute, Agent and Map, which together run one server set. They run on Windows, Linux and in Docker.
 _Avoid_: backend, game server (for the set as a whole)
 
+### The game world
+
+**Map**:
+A place a player can be, identified by its number and named in the game code's `MapName` list. Its terrain comes from the client; its monsters, NPCs, quests and portals from the server data.
+_Avoid_: zone, level, field (for maps in general)
+
+**Gap**:
+Something a map lacks or gets wrong, found at one of three levels: missing (the data isn't there), inconsistent (the data refers to something that doesn't exist or doesn't fit), or failing (the map server doesn't load it as the data says).
+_Avoid_: bug, missing content (for all three at once)
+
+**Map audit**:
+The scripted check of every map for gaps, which writes a detailed report locally and a summary of counts and IDs to the repo.
+_Avoid_: map review, content check
+
 ### Portability
 
 **Platform layer**:

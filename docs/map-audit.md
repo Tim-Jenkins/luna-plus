@@ -57,7 +57,7 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 81 | The_Castle_of_Rushen | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ✗ 1 | ok |
 | 82 | The_Culvert | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ✗ 1 | ok |
 | 83 | The_Castle_of_Zevyn | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ✗ 1 | ok |
-| 84 | Advanced_Dungeon | 0 | 2 | 170 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 3 | ✗ 1 | ✗ 1 |
+| 84 | Advanced_Dungeon | 0 | 2 | 170 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 2 | ✗ 1 | ok |
 | 91 | DateDungeon_Cemetery | 1 | 0 | 0 / 0 (+885 challenge) | 0+0 | 0 | 0/1 | 0 | ok | ok | ok |
 | 92 | DateDungeon_BrokenHouse | 1 | 0 | 0 / 0 (+885 challenge) | 0+0 | 0 | 0/1 | 0 | ok | ok | ok |
 | 93 | DateDungeon_DarkCave | 1 | 0 | 0 / 0 (+1004 challenge) | 0+0 | 0 | 0/1 | 0 | ok | ok | ok |
@@ -377,10 +377,9 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 - **missing:** no MapChannel.bin entry (no server data)
 - **missing:** no NPC placements (StaticNpc.bin, QuestNpcList.bin)
-- **missing:** no portals (MapMoveList.bin)
 - **inconsistent:** monster kinds not in MonsterList: 397, 399, 400, 401
-- **failing:** created no monsters; the spawn file has 170 (x1 channels)
 - **expected but absent:** the code names this map in 1 place (1 file)
+- **note:** siege dungeon (SiegeDungeon.bin): a castle's owning guild enters it from the castle's teleport list (MapMoveScroll_81.bin, MapMoveScroll_83.bin), not through a portal
 
 ### 91 DateDungeon_Cemetery
 

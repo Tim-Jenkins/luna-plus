@@ -25,8 +25,8 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 25 | Mont_Blanc_Port | 3 | 66 | 304 / 903 | 11+0 | 15 | 2/2 | 1 | ok | ok | ok |
 | 26 | Dryed_Gazell_Fall | 3 | 84 | 387 / 1155 | 5+7 | 8 | 2/2 | 0 | ok | ok | ok |
 | 27 | Zakandia_Outpost | 3 | 76 | 192 / 567 | 10+0 | 44 | 3/3 | 0 | ok | ✗ 1 | ok |
-| 28 | The_Dark_Portal | 3 | 58 | 164 / 489 | 2+1 | 0 | 2/2 | 0 | ok | ✗ 3 | ok |
-| 29 | Distorted_crevice | 3 | 2 | 2 / 1 | 0+0 | 0 | 1/1 | 0 | ✗ 1 | ✗ 1 | ok |
+| 28 | The_Dark_Portal | 3 | 58 | 164 / 489 | 2+1 | 0 | 2/2 | 0 | ok | ✗ 1 | ok |
+| 29 | Distorted_crevice | 3 | 2 | 2 / 1 | 1+0 | 0 | 1/1 | 0 | ok | ok | ok |
 | 31 | The_Way_To_The_Howling_Ravine | 3 | 48 | 217 / 639 | 5+8 | 20 | 2/2 | 0 | ok | ok | ok |
 | 32 | Howling_Ravine | 3 | 40 | 196 / 585 | 9+0 | 31 | 4/4 | 0 | ok | ok | ok |
 | 33 | Howling_Cave_1F | 3 | 40 | 179 / 534 | 3+0 | 12 | 2/2 | 0 | ok | ok | ok |
@@ -144,14 +144,11 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 ### 28 The_Dark_Portal
 
 - **inconsistent:** 1 of 164 spawn points on blocked ground
-- **inconsistent:** portal 1045 has no StaticNpc marker, so the client shows nothing there
-- **inconsistent:** portal 1045 stands on blocked ground
 - **expected but absent:** the code names this map in 1 place (1 file)
+- **note:** portal 1045: where the map change in quests 405, 406 (QuestScript.bin) lands on map 29; it has no walk-in spot
 
 ### 29 Distorted_crevice
 
-- **missing:** no NPC placements (StaticNpc.bin, QuestNpcList.bin)
-- **inconsistent:** portal 1046 has no StaticNpc marker, so the client shows nothing there
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 31 The_Way_To_The_Howling_Ravine

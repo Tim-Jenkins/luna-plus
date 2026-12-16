@@ -10,13 +10,15 @@ and run:
 The known source is the Taiwanese LUNA Online server data from late 2008 (Big5 text). This
 source is from 2010, and a few tables gained columns in between; CONVERTERS below rewrites
 those. Every other file is copied byte for byte. Files the original data lacks but this source
-reads (the Devil race lists, skillScript.bin) are taken from data/minimal.
+reads (the Devil race lists, skillScript.bin) are taken from data/minimal. Terrain files named with
+a leading zero (map/02.ttb) are written under the name the Map server opens (map/2.ttb).
 
 The output folder mirrors a server's working directory, like build_minimal_data.py: copy its
 contents into the servers' working folder and the client's install folder. Both copies must be
 identical, because Distribute checksums about 50 of the files at login.
 """
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -31,6 +33,9 @@ MINIMAL = ROOT / "data" / "minimal"
 # Hand-written files the original data replaces under another name (its motionList.bin points to
 # default.bin instead).
 NOT_FROM_MINIMAL = {"resource/monstermotion.bin"}
+
+# Terrain the Map server loads: system/map/<n>.ttb, named with sprintf("%d") ([Server]Map/MHMap.cpp).
+TERRAIN = re.compile(r"(\d+)\.ttb", re.IGNORECASE)
 
 # Object kinds that use the boss target window (eObjectKind_BossMonster, _FieldBossMonster).
 BOSS_OBJECT_KINDS = {b"33", b"35"}
@@ -117,6 +122,18 @@ CONVERTERS = {
 }
 
 
+def terrain_name(name: str, siblings) -> str:
+    """The name to write a map/ file under: <n>.ttb for a terrain file named with leading zeros
+    (02.ttb), unless the data also has <n>.ttb. Other files keep their names."""
+    m = TERRAIN.fullmatch(name)
+    if not m:
+        return name
+    wanted = f"{int(m.group(1))}.ttb"
+    if wanted.lower() == name.lower() or wanted.lower() in {s.lower() for s in siblings}:
+        return name
+    return wanted
+
+
 def convert(name: str, blob: bytes, report: list) -> bytes:
     sep, func = CONVERTERS[name.lower()]
     text = mhbin.decode(blob)
@@ -169,6 +186,11 @@ def main() -> int:
         if not src.is_file() or src.name.startswith("."):
             continue
         rel = src.relative_to(src_system)
+        if rel.parent.name.lower() == "map":
+            name = terrain_name(src.name, [p.name for p in src.parent.iterdir()])
+            if name != src.name:
+                report.append(f"terrain {rel.parent.name}/{src.name} written as {name}, the name the Map server opens")
+                rel = rel.parent / name
         dst = out_system / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         have.add(str(rel).lower())

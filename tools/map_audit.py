@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mhbin  # noqa: E402
+from import_original_data import terrain_name  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "[CC]Header" / "CommonGameDefine.h"
@@ -211,6 +212,15 @@ class Data:
             for t in self.table(source):
                 if len(t) >= 3:
                     self.siege_scrolls.append({"source": source, "map": num(t[0]), "x": num(t[1], float), "z": num(t[2], float)})
+
+        # Map number -> the data's terrain file that tools/import_original_data.py writes as
+        # map/<n>.ttb, the name the Map server opens.
+        self.imported_terrain = {}
+        names = [rel.split("/")[-1] for rel in self.server.index if rel.startswith("map/")]
+        for name in names:
+            m = re.fullmatch(r"(\d+)\.ttb", terrain_name(name, names))
+            if m:
+                self.imported_terrain[int(m.group(1))] = f"map/{name}"
 
         self.load_spawns()
         self.load_quests()
@@ -439,9 +449,9 @@ class Audit:
         return None
 
     def server_terrain(self, number):
-        """The terrain the Map server loads: system/map/<n>.ttb, as sprintf("%d") names it."""
-        exact = f"map/{number}.ttb"
-        return self.d.terrain(self.d.server, exact)
+        """The terrain the Map server loads: system/map/<n>.ttb, as sprintf("%d") names it, once
+        tools/import_original_data.py has written the data's files under that name (02.ttb -> 2.ttb)."""
+        return self.d.terrain(self.d.server, self.d.imported_terrain.get(number, f"map/{number}.ttb"))
 
     def run(self):
         for number, r in self.reports.items():
@@ -457,11 +467,7 @@ class Audit:
         if n not in d.channels:
             r.gap("missing", "no MapChannel.bin entry (no server data)")
         if self.server_terrain(n) is None:
-            padded = d.server.find(f"map/{n:02d}.ttb")
-            if padded and n < 10:
-                r.gap("inconsistent", f"server terrain is {padded.name}; the Map server opens {n}.ttb")
-            else:
-                r.gap("missing", "no server terrain (system/map/%d.ttb)" % n)
+            r.gap("missing", "no server terrain (system/map/%d.ttb)" % n)
         spawn = d.spawns.get(n)
         if spawn:
             r.counts["groups"] = len(spawn["groups"])
@@ -487,10 +493,6 @@ class Audit:
     def level2(self, n, r):
         d = self.d
         terrain = self.server_terrain(n)
-        if terrain is None:
-            padded = d.server.find(f"map/{n:02d}.ttb")
-            if padded:
-                terrain = Terrain(padded.read_bytes(), padded.name)
 
         def check_ground(what, x, z, label):
             if terrain is None or x is None or z is None:
@@ -632,7 +634,7 @@ class Audit:
 
         # Terrain: the server's and the client's copies should be the same file.
         client_ttb = d.client.read(f"System/Map/{n}.ttb")
-        server_ttb = d.server.read(f"map/{n}.ttb") or d.server.read(f"map/{n:02d}.ttb")
+        server_ttb = terrain.blob if terrain else None
         if client_ttb and server_ttb and client_ttb != server_ttb:
             r.gap("inconsistent", "server and client terrain (.ttb) differ")
 

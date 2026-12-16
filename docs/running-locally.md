@@ -129,7 +129,7 @@ If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNACli
 | `StaticNpc.bin` | A notice dialog id was added at the end (7 → 8) |
 | `ConductList.bin` | `bInvalidOnVehicle` was added at the end (7 → 8). Without it the client crashes entering the world (`cConductManager::RegistConduct`) |
 
-Everything else is copied unchanged and loads without errors, but only the files above have been compared field by field with their loaders. The importer takes the Devil race lists (`*_D_*`) and `skillScript.bin` from `data/minimal/`, since the 2008 data predates them.
+Everything else is copied unchanged and loads without errors, but only the files above have been compared field by field with their loaders. The terrain files `map/01.ttb` and `map/02.ttb` are written as `1.ttb` and `2.ttb`, the names the Map server opens (`system/map/%d.ttb`); with the zero it found no file and gave the map an open grid with no walls (#97). The importer takes the Devil race lists (`*_D_*`) and `skillScript.bin` from `data/minimal/`, since the 2008 data predates them.
 
 Known issues with this data:
 - Text is translated to English from `data/translations/en/` (`tools/translate_data.py`): item, skill, buff, NPC, map, quest and quest-item text, monster speech and character-creation names. Entries are keyed by a hash of the original bytes, so the repo holds no original text. Pass `--no-translate` to keep the Chinese. Files the game never shows (`TooTipMsg`, `Tooltipinfo`, `Trade`, `Quest`, `Dealitem`) and the `FilterWord` banned-name list are left as they are.

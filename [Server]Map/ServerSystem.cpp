@@ -1928,9 +1928,48 @@ void __stdcall ProcessServer(DWORD)
 	g_DB.ProcessingDBMessage();
 }
 
+// What the map has created once its first monster groups have spawned, in one line that
+// tools/map_audit.py reads (#91). Groups spawn from the game loop after their own delay (Monster_NN.bin's
+// #ADDCONDITION, usually a few seconds), so this runs once, 20 s after the server is ready. Static NPC
+// entries are this map's rows of StaticNpc.bin and QuestNpcList.bin, which the client places.
+static void LogLoadedObjects()
+{
+	const DWORD delay = 20 * 1000;
+	static DWORD firstTick = 0;
+	static BOOL done = FALSE;
+
+	if(done || FALSE == g_bReady || 0 == g_pUserTable)
+		return;
+	const DWORD now = GetTickCount();
+	if(0 == firstTick)
+		firstTick = now ? now : 1;
+	if(now - firstTick < delay)
+		return;
+	done = TRUE;
+
+	DWORD monsters = 0, npcs = 0, others = 0, staticNpcs = 0;
+	g_pUserTable->SetPositionUserHead();
+	while(CObject* const object = g_pUserTable->GetUserData())
+	{
+		const EObjectKind kind = object->GetObjectKind();
+		if(eObjectKind_Monster <= kind && kind <= eObjectKind_ChallengeZoneMonster)
+			++monsters;
+		else if(eObjectKind_Npc == kind)
+			++npcs;
+		else
+			++others;
+	}
+	GAMERESRCMNGR->SetStaticNpcTablePositionHead();
+	while(GAMERESRCMNGR->GetNextStaticNpcInfo())
+		++staticNpcs;
+	g_Console.LOG(4, "MAP LOADED map=%d channels=%u monsters=%u npcs=%u static_npcs=%u other_objects=%u",
+		GAMERESRCMNGR->GetLoadMapNum(), CHANNELSYSTEM->GetChannelCount(), monsters, npcs, staticNpcs, others);
+}
+
 void __stdcall ProcessGame(DWORD)
 {
 	g_pServerSystem->Process();
+	LogLoadedObjects();
 }
 
 void __stdcall ProcessCheck(DWORD)

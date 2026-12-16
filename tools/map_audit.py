@@ -11,7 +11,8 @@
    StaticNpc.bin, QuestNpcList.bin, QuestScript.bin, MapMoveList.bin, LoginPoint.bin).
 2. Inconsistent: does everything the data refers to exist and fit (MonsterList, NpcList and
    NpcChxList, the client's models and Npc_Script.bin, items, quests, maps, walkable ground in
-   the terrain the server loads).
+   the terrain the server loads, the same terrain in the client once the import's output is
+   copied into it). Terrain is checked as tools/import_original_data.py writes it.
 3. Failing: a Map server for the map, run alone in Docker (image luna-server) against the local
    database, loads it: it reaches "MAP SERVER START" and its "MAP LOADED" line (written 20 s in)
    reports as many monsters and static NPC entries as the data holds.
@@ -213,14 +214,10 @@ class Data:
                 if len(t) >= 3:
                     self.siege_scrolls.append({"source": source, "map": num(t[0]), "x": num(t[1], float), "z": num(t[2], float)})
 
-        # Map number -> the data's terrain file that tools/import_original_data.py writes as
-        # map/<n>.ttb, the name the Map server opens.
-        self.imported_terrain = {}
+        # Terrain file name as tools/import_original_data.py writes it (lower case, e.g. 2.ttb) ->
+        # the data's file (map/02.ttb).
         names = [rel.split("/")[-1] for rel in self.server.index if rel.startswith("map/")]
-        for name in names:
-            m = re.fullmatch(r"(\d+)\.ttb", terrain_name(name, names))
-            if m:
-                self.imported_terrain[int(m.group(1))] = f"map/{name}"
+        self.imported_terrain = {terrain_name(name, names): f"map/{name}" for name in names}
 
         self.load_spawns()
         self.load_quests()
@@ -451,7 +448,16 @@ class Audit:
     def server_terrain(self, number):
         """The terrain the Map server loads: system/map/<n>.ttb, as sprintf("%d") names it, once
         tools/import_original_data.py has written the data's files under that name (02.ttb -> 2.ttb)."""
-        return self.d.terrain(self.d.server, self.d.imported_terrain.get(number, f"map/{number}.ttb"))
+        return self.d.terrain(self.d.server, self.d.imported_terrain.get(f"{number}.ttb", f"map/{number}.ttb"))
+
+    def client_terrain(self, number):
+        """The terrain the client loads: System/Map/<the Mapset's *TILE>. Copying the import's
+        output into the client install replaces the files the data has, so take those from the data.
+        Returns (file name, blob, the client install's own copy)."""
+        tile = (self.d.mapsets.get(number) or {}).get("TILE", f"{number}.ttb").replace("../map/", "")
+        own = self.d.client.read(f"System/Map/{tile}")
+        data = self.d.imported_terrain.get(tile.lower())
+        return tile, self.d.server.read(data) if data else own, own
 
     def run(self):
         for number, r in self.reports.items():
@@ -632,11 +638,14 @@ class Audit:
                 if problem:
                     r.gap("inconsistent", f"NpcRecallInfo NPC {int(rc.get('npcid', 0))} moves players to {problem}")
 
-        # Terrain: the server's and the client's copies should be the same file.
-        client_ttb = d.client.read(f"System/Map/{n}.ttb")
-        server_ttb = terrain.blob if terrain else None
-        if client_ttb and server_ttb and client_ttb != server_ttb:
-            r.gap("inconsistent", "server and client terrain (.ttb) differ")
+        # Terrain: the server and the client should load the same file, once the import's output
+        # is copied into the client (#94).
+        tile, client_ttb, own = self.client_terrain(n)
+        if client_ttb and terrain and client_ttb != terrain.blob:
+            r.gap("inconsistent", f"server and client terrain (.ttb) differ (the client loads {tile})")
+        elif own and client_ttb != own:
+            r.details.append(f"[note] the client install's System/Map/{tile} differs from the data's; "
+                             "copying the import's output into the client replaces it")
 
     def spawned_anywhere(self, kind):
         if not hasattr(self, "_spawned"):

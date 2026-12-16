@@ -18,7 +18,7 @@ Each map is checked at three levels (CONTEXT.md, "Gap"):
    copied into it).
 3. Failing: a Map server for the map, run alone in Docker (image luna-server) against the local
    database, loads it: it reaches "MAP SERVER START" and its "MAP LOADED" line (written 20 s in)
-   reports as many monsters and static NPC entries as the data holds.
+   reports as many monsters (of the kinds MonsterList has) and static NPC entries as the data holds.
 
 It also lists, for every map, what the client or the code expects there that the server data
 lacks ("expected but absent"), so the maps with no data show how much could be rebuilt, and
@@ -30,7 +30,8 @@ monsters from ChallengeZoneMonster<map><section>.bin and need no NPCs; the guild
 through the date-matching dialog, so they need no marker or walkable spot, and so are the ones in
 a map's corner that only record where a quest's *MAPCHANGE lands (#93); monsters summoned by
 items (MonSummonItem.bin), bosses (SummonList.bin's files) and field bosses (FieldBossList.bin)
-count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList. A town needs no
+count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList. A siege
+dungeon (SiegeDungeon.bin) is entered from the castles' teleport lists, not a portal (#98). A town needs no
 spawn file: the 2008 server set's MapServerDesc.txt marks its towns *VILLAGE 1 (#96).
 
 Output: a detailed report under build/map-audit/ (names, positions, every broken reference; not
@@ -236,6 +237,13 @@ class Data:
             for t in self.table(source):
                 if len(t) >= 3:
                     self.siege_scrolls.append({"source": source, "map": num(t[0]), "x": num(t[1], float), "z": num(t[2], float)})
+        # SiegeDungeon.bin: the siege dungeons, one map number a line up to END (CSiegeDungeonMgr::LoadInfo).
+        self.siege_dungeons = set()
+        for t in self.table("SiegeDungeon.bin"):
+            if t[0] == b"END":
+                break
+            if num(t[0]) is not None:
+                self.siege_dungeons.add(num(t[0]))
 
         self.load_spawns()
         self.load_summons()
@@ -618,6 +626,10 @@ class Audit:
         if spawn:
             r.counts["groups"] = len(spawn["groups"])
             r.counts["monsters"] = sum(1 for a in spawn["adds"] if a["object_kind"] in MONSTER_KINDS)
+            # The ones the Map server can create: a kind not in MonsterList is an inconsistency
+            # (level 2), and the server skips it.
+            r.counts["creatable monsters"] = sum(1 for a in spawn["adds"]
+                                                 if a["object_kind"] in MONSTER_KINDS and a["kind"] in d.monsters)
             r.counts["spawn NPCs"] = sum(1 for a in spawn["adds"] if a["object_kind"] == NPC_KIND)
         # A challenge zone's monsters come from its ChallengeZoneMonster files, and the guild
         # tournament map holds only the guilds' players: neither needs a spawn file or NPCs.
@@ -647,7 +659,15 @@ class Audit:
         r.counts["quests"] = sum(1 for q in d.quests.values() if q["map"] == n)
         r.counts["portals out"] = sum(1 for p in d.portals if p["map"] == n)
         r.counts["portals in"] = sum(1 for p in d.portals if p["to"] == n)
-        if not r.counts["portals out"] and not r.counts["portals in"] and not tournament:
+        # A siege dungeon is entered from a castle's teleport list (MapMoveScroll_81/83.bin), which
+        # only the castle's guild can use (CSiegeWarfareMgr, MP_SIEGEWARFARE_CHANGEMAP_GUILDCOMMITTEE),
+        # not through a portal (#98, #113).
+        scrolls = sorted({s["source"] for s in d.siege_scrolls if s["map"] == n})
+        siege_dungeon = n in d.siege_dungeons and scrolls
+        if siege_dungeon:
+            r.notes.append(f"siege dungeon (SiegeDungeon.bin): a castle's owning guild enters it from the castle's teleport "
+                           f"list ({', '.join(scrolls)}), not through a portal")
+        if not r.counts["portals out"] and not r.counts["portals in"] and not tournament and not siege_dungeon:
             r.gap("missing", "no portals (MapMoveList.bin)")
         r.counts["login points"] = sum(len(lp["points"]) for lp in d.logins if lp["map"] == n)
 
@@ -1059,11 +1079,13 @@ def level3(audit: Audit, args, folder: Path):
         else:
             _, channels, monsters, npcs, static_npcs, _ = map(int, res["counts"])
             spawn = audit.d.spawns.get(n)
-            expected = r.counts["monsters"] * max(1, channels) if spawn else 0
+            # Count only the monsters of kinds MonsterList has: level 2 reports the others.
+            expected = r.counts["creatable monsters"] * max(1, channels) if spawn else 0
             if expected and monsters == 0:
-                r.gap("failing", f"created no monsters; the spawn file has {r.counts['monsters']} (x{channels} channels)")
+                r.gap("failing", f"created no monsters; the spawn file has {r.counts['creatable monsters']} "
+                      f"of known kinds (x{channels} channels)")
             elif monsters > expected and n not in audit.d.challenge_maps:
-                r.gap("failing", f"created {monsters} monsters, more than the spawn file's {r.counts['monsters']} x{channels} channels")
+                r.gap("failing", f"created {monsters} monsters, more than the spawn file's {r.counts['creatable monsters']} of known kinds x{channels} channels")
             data_npcs = r.counts["NPCs"] + r.counts["quest NPCs"]
             if static_npcs != data_npcs:
                 r.gap("failing", f"loaded {static_npcs} static NPC entries; the data has {data_npcs}")

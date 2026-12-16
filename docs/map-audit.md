@@ -10,14 +10,14 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 | Map | Name | Ch | Groups | Monsters | NPCs | Quests | Portals | Login | Missing | Inconsistent | Failing |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|:-:|:-:|:-:|
-| 2 | Alker_Farm | 1 | 0 | 0 / 0 | 4+0 | 0 | 3/1 | 0 | ✗ 1 | ✗ 1 | ok |
+| 2 | Alker_Farm | 1 | 0 | 0 / 0 | 4+0 | 0 | 3/1 | 0 | ✗ 1 | ok | ok |
 | 3 | Nera_Farm | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
-| 13 | Moon_Blind_Swamp | 3 | 53 | 294 / 840 | 9+0 | 27 | 3/3 | 1 | ok | ✗ 1 | ok |
+| 13 | Moon_Blind_Swamp | 3 | 53 | 294 / 840 | 9+0 | 27 | 3/3 | 1 | ok | ok | ok |
 | 14 | Red_Orc_Outpost | 3 | 55 | 207 / 600 | 8+9 | 26 | 2/2 | 0 | ok | ✗ 1 | ok |
 | 15 | Moon_Blind_Forest | 3 | 40 | 157 / 441 | 4+0 | 22 | 2/2 | 0 | ok | ok | ok |
 | 16 | Haunted_Mine_1F | 3 | 26 | 164 / 492 | 2+3 | 0 | 2/2 | 0 | ok | ✗ 1 | ok |
 | 17 | Haunted_Mine_2F | 3 | 44 | 195 / 585 | 1+3 | 0 | 1/1 | 0 | ok | ok | ok |
-| 19 | The_Gate_Of_Alker | 3 | 65 | 205 / 603 | 6+0 | 10 | 1/1 | 1 | ok | ✗ 1 | ok |
+| 19 | The_Gate_Of_Alker | 3 | 65 | 205 / 603 | 6+0 | 10 | 1/1 | 1 | ok | ok | ok |
 | 20 | Alker_Harbor | 3 | 9 | 31 / 93 | 18+0 | 81 | 6/5 | 1 | ok | ✗ 6 | ok |
 | 21 | Ruins_Of_Draconian | 3 | 64 | 276 / 816 | 7+0 | 14 | 2/2 | 0 | ok | ok | ok |
 | 22 | Zakandia | 3 | 70 | 182 / 546 | 14+0 | 51 | 2/2 | 1 | ok | ✗ 1 | ok |
@@ -33,8 +33,8 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 34 | Howling_Cave_2F | 3 | 54 | 246 / 735 | 1+0 | 2 | 1/1 | 0 | ok | ok | ok |
 | 41 | Ghost_Tree_Swamp | 3 | 162 | 298 / 879 | 6+0 | 21 | 2/2 | 0 | ok | ok | ok |
 | 42 | Lair_of_Kierra | 3 | 61 | 167 / 82 | 2+0 | 5 | 1/1 | 0 | ok | ok | ok |
-| 51 | The_Valley_Of_Fairy | 3 | 97 | 232 / 696 | 4+0 | 10 | 2/2 | 0 | ok | ✗ 1 | ok |
-| 52 | The_Town_of_Nera_Castle | 3 | 0 | 0 / 0 | 12+0 | 23 | 4/4 | 0 | ✗ 1 | ✗ 3 | ok |
+| 51 | The_Valley_Of_Fairy | 3 | 97 | 232 / 696 | 4+0 | 10 | 2/2 | 0 | ok | ok | ok |
+| 52 | The_Town_of_Nera_Castle | 3 | 0 | 0 / 0 | 12+0 | 23 | 4/4 | 0 | ✗ 1 | ✗ 2 | ok |
 | 53 | The_Great_Garden | 3 | 9 | 237 / 711 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
 | 54 | TheKnightsGrave | 3 | 19 | 191 / 555 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
 | 55 | A_Harbor_of_Nera | 3 | 31 | 167 / 354 | 1+0 | 0 | 1/1 | 0 | ok | ✗ 1 | ok |
@@ -54,9 +54,9 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 | 73 | RuinsOfAncientElpis | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
 | 74 | DragoniansTomb1 | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
 | 75 | DragoniansTomb2 | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 5 | ok | ok |
-| 81 | The_Castle_of_Rushen | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ✗ 1 | ok |
+| 81 | The_Castle_of_Rushen | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ok | ok |
 | 82 | The_Culvert | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ok | ok |
-| 83 | The_Castle_of_Zevyn | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ✗ 1 | ok |
+| 83 | The_Castle_of_Zevyn | 0 | 0 | 0 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 4 | ok | ok |
 | 84 | Advanced_Dungeon | 0 | 2 | 170 / 0 | 0+0 | 0 | 0/0 | 0 | ✗ 3 | ✗ 1 | ✗ 1 |
 | 91 | DateDungeon_Cemetery | 1 | 0 | 0 / 0 (+885 challenge) | 0+0 | 0 | 0/1 | 0 | ✗ 2 | ok | ok |
 | 92 | DateDungeon_BrokenHouse | 1 | 0 | 0 / 0 (+885 challenge) | 0+0 | 0 | 0/1 | 0 | ✗ 2 | ok | ok |
@@ -71,7 +71,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 ### 2 Alker_Farm
 
 - **missing:** no spawn file (Monster_02.bin)
-- **inconsistent:** server terrain is 02.ttb; the Map server opens 2.ttb
 - **expected but absent:** the code names this map in 3 places (2 files)
 
 ### 3 Nera_Farm
@@ -86,7 +85,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 13 Moon_Blind_Swamp
 
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 14 Red_Orc_Outpost
@@ -109,7 +107,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 19 The_Gate_Of_Alker
 
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 20 Alker_Harbor
@@ -187,7 +184,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 
 ### 51 The_Valley_Of_Fairy
 
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 52 The_Town_of_Nera_Castle
@@ -195,7 +191,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 - **missing:** no spawn file (Monster_52.bin)
 - **inconsistent:** NpcRecallInfo NPC 3: kind 94 not in NpcList
 - **inconsistent:** NpcRecallInfo NPC 3 moves players to map 82 (no server data)
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 53 The_Great_Garden
@@ -368,7 +363,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 - **missing:** no spawn file (Monster_81.bin)
 - **missing:** no NPC placements (StaticNpc.bin, QuestNpcList.bin)
 - **missing:** no portals (MapMoveList.bin)
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 82 The_Culvert
@@ -385,7 +379,6 @@ Counts: channels, spawn groups, monsters in the spawn file / created by the Map 
 - **missing:** no spawn file (Monster_83.bin)
 - **missing:** no NPC placements (StaticNpc.bin, QuestNpcList.bin)
 - **missing:** no portals (MapMoveList.bin)
-- **inconsistent:** server and client terrain (.ttb) differ
 - **expected but absent:** the code names this map in 1 place (1 file)
 
 ### 84 Advanced_Dungeon

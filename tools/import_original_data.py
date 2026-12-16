@@ -15,7 +15,9 @@ a leading zero (map/02.ttb) are written under the name the Map server opens (map
 
 The output folder mirrors a server's working directory, like build_minimal_data.py: copy its
 contents into the servers' working folder and the client's install folder. Both copies must be
-identical, because Distribute checksums about 50 of the files at login.
+identical, because Distribute checksums about 50 of the files at login, and the client and the Map
+server must load the same terrain (System/map/*.ttb): the 2008 data's copy, which replaces the
+client install's own copy where they differ (#94).
 """
 import argparse
 import re

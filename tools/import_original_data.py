@@ -11,7 +11,8 @@ The known source is the Taiwanese LUNA Online server data from late 2008 (Big5 t
 source is from 2010, and a few tables gained columns in between; CONVERTERS below rewrites
 those. Every other file is copied byte for byte. Files the original data lacks but this source
 reads (the Devil race lists, skillScript.bin) are taken from data/minimal. Terrain files named with
-a leading zero (map/02.ttb) are written under the name the Map server opens (map/2.ttb).
+a leading zero (map/02.ttb) are written under the name the Map server opens (map/2.ttb). A few
+data gaps are fixed in small tables keyed by ID (PORTAL_MARKERS).
 
 The output folder mirrors a server's working directory, like build_minimal_data.py: copy its
 contents into the servers' working folder and the client's install folder. Both copies must be
@@ -192,6 +193,43 @@ def split_farm_files(out_system: Path, report: list) -> None:
         report.append(f"split the farm files per map: {', '.join(written)}")
 
 
+# Walk-in portals (MapMoveList.bin index) the data gives no StaticNpc marker, so the client draws
+# nothing where they are, though walking there still uses them (CGameResourceManager::CheckMapChange).
+# Every other walk-in portal has a marker row: the portal's chx_num as NPC kind, its object name,
+# its index and its position (#93).
+PORTAL_MARKERS = {
+    1046,  # map 29's only exit, back to map 28, on open ground near where players arrive
+}
+
+
+def add_portal_markers(out_system: Path, report: list) -> None:
+    """Add a StaticNpc marker row for each portal in PORTAL_MARKERS that has none, made from its
+    MapMoveList.bin row (index, names, map, destination map, x, z, arrival x, z, chx_num)."""
+    resource = out_system / "Resource"
+    files = {p.name.lower(): p for p in resource.iterdir()} if resource.is_dir() else {}
+    if "mapmovelist.bin" not in files or "staticnpc.bin" not in files:
+        return
+    portals = {}
+    for line in mhbin.decode(files["mapmovelist.bin"].read_bytes()).split(b"\r\n"):
+        f = line.split(b"\t")
+        if len(f) >= 10 and f[0].isdigit():
+            portals[int(f[0])] = f
+    npc_path = files["staticnpc.bin"]
+    rows = mhbin.decode(npc_path.read_bytes()).rstrip().split(b"\r\n")
+    have = {int(f[3]) for f in (r.split(b"\t") for r in rows) if len(f) >= 4 and f[3].isdigit()}
+    added = []
+    for index in sorted(PORTAL_MARKERS - have):
+        f = portals.get(index)
+        if f is None:
+            continue
+        # map, NPC kind, name, unique index, x, z, direction, notice dialog (see static_npc)
+        rows.append(b"\t".join([f[3], f[9], f[2], f[0], f[5], f[6], b"0", b"0"]))
+        added.append(f"{index} (map {int(f[3])})")
+    if added:
+        npc_path.write_bytes(mhbin.encode(b"\r\n".join(rows)))
+        report.append(f"added StaticNpc markers for portals {', '.join(added)}")
+
+
 def translate(out_system: Path, report: list) -> None:
     """Replace the Chinese and Korean text with English from data/translations/en/."""
     total = missing = 0
@@ -261,6 +299,7 @@ def main() -> int:
     if not args.no_translate:
         translate(out_system, report)
     split_farm_files(out_system, report)
+    add_portal_markers(out_system, report)
 
     for line in report:
         print(line)

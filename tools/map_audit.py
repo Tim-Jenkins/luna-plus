@@ -27,7 +27,8 @@ notes that are no gap but explain one (a challenge zone's spawns, art shared wit
 What isn't a gap (#117): the date dungeons DateMatching.bin lists as challenge zones get their
 monsters from ChallengeZoneMonster<map><section>.bin and need no NPCs; the guild tournament map
 (GTMAPNUM) needs no spawns, NPCs or portals; the portals DateMatching.bin lists are entered
-through the date-matching dialog, so they need no marker or walkable spot; monsters summoned by
+through the date-matching dialog, so they need no marker or walkable spot, and so are the ones in
+a map's corner that only record where a quest's *MAPCHANGE lands (#93); monsters summoned by
 items (MonSummonItem.bin), bosses (SummonList.bin's files) and field bosses (FieldBossList.bin)
 count as spawned. SiegeRecall.bin's siege objects count too, and are checked against MonsterList.
 
@@ -54,6 +55,7 @@ HEADER = ROOT / "[CC]Header" / "CommonGameDefine.h"
 GT_HEADER = ROOT / "[Server]Map" / "GuildTournamentMgr.h"
 TILE = 50.0  # TILECOLLISON_DETAIL, [Server]Map/TileManager.h
 TFA_COLLISON = 1  # [Server]Map/FixedTile.h
+POTAL_RAD = 308  # [CC]Header/GameResourceManager.h: how near a portal the client must walk to use it
 CODE_DIRS = ["[Server]Map", "[Server]Agent", "[Server]Distribute", "[Client]LUNA", "[CC]Header", "[CC]Quest",
              "[CC]RecallInfo", "[CC]SiegeDungeon", "[CC]Skill", "[CC]BattleSystem", "[CC]ServerModule", "hseos"]
 # Object kinds a spawn file may add (EObjectKind, [Server]Map/Object.h).
@@ -234,6 +236,7 @@ class Data:
         self.load_quests()
         self.load_recalls()
         self.load_date_matching()
+        self.load_quest_warps()
 
     def portal_table(self, name):
         out = []
@@ -342,6 +345,23 @@ class Data:
             elif section == 2 and len(t) >= 2 and None not in t[:2]:
                 self.challenge_maps.add(t[0])
                 self.date_warps.add(t[1])
+
+    def load_quest_warps(self):
+        """MapMoveList portals that only record where a quest's *MAPCHANGE lands (#93): the source
+        is in the map's corner, where the client's walk-in check (CheckMapChange, within POTAL_RAD)
+        never fires, and the destination is a quest's map change point. Like the date-matching
+        warps, the Agent still finds them by destination (CServerSystem::GetMapChangeIndex), so
+        they stay; they need no marker or walkable spot."""
+        self.quest_warps = {}
+        arrivals = {}
+        for q in self.quests.values():
+            for ref in q["refs"]:
+                if ref[1] == "map" and ref[3] is not None and ref[4] is not None:
+                    arrivals.setdefault((ref[2], ref[3], ref[4]), set()).add(q["id"])
+        for p in self.portals:
+            quests = arrivals.get((p["to"], p["to_x"], p["to_z"]))
+            if quests and p["x"] < POTAL_RAD and p["z"] < POTAL_RAD:
+                self.quest_warps[p["id"]] = sorted(quests)
 
     def load_quests(self):
         """QuestScript.bin ([CC]Quest/QuestScriptLoader.cpp). The server reads only the quest number
@@ -727,8 +747,11 @@ class Audit:
             r.notes.append((f"portals {id_list(warps)}: date-matching warps" if len(warps) > 1 else
                             f"portal {warps[0]}: a date-matching warp")
                            + " (DateMatching.bin), entered through the date-matching dialog")
+        for p in (p for p in d.portals if p["map"] == n and p["id"] in d.quest_warps):
+            r.notes.append(f"portal {p['id']}: where the map change in quest{'s' if len(d.quest_warps[p['id']]) > 1 else ''} {id_list(d.quest_warps[p['id']])} "
+                           f"(QuestScript.bin) lands on map {p['to']}; it has no walk-in spot")
         for p in (p for p in d.portals + d.old_portals if p["map"] == n):
-            used = p["source"] == "MapMoveList.bin" and p["id"] not in d.date_warps
+            used = p["source"] == "MapMoveList.bin" and p["id"] not in d.date_warps and p["id"] not in d.quest_warps
             tag = "" if used else " (MapChange.bin, unused)"
             label = f"{p['source']} portal {p['id']} ({p['name']}) to map {p['to']}"
             problem = self.destination_problem(p["to"])

@@ -29,7 +29,13 @@ struct FONT_ITEM
 	TCHAR				pStr[1];
 };
 
-#define FONT_ITEM_HEADER_SIZE	40
+// The string starts here: 40 bytes in a 32-bit build, 48 in a 64-bit one (pFont is 8 bytes and
+// aligned). It was a hardcoded 40, so in the 64-bit build each item ran 8 bytes into the next
+// one, whose header then overwrote part of the string (#84).
+#define FONT_ITEM_HEADER_SIZE	offsetof(FONT_ITEM,pStr)
+#ifndef _WIN64
+static_assert(FONT_ITEM_HEADER_SIZE == 40, "FONT_ITEM header changed");
+#endif
 class CTextBuffer
 {
 	CVariableBuffer		m_Buffer;

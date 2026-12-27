@@ -37,7 +37,9 @@ BOOL CTextBuffer::PushTextItem(DPCQ_HANDLE pDPCQ,IDIFontObject* pFont,TCHAR* str
 		dwCharSize = 2;
 
 	dwStrSize = dwCharSize*dwLen;
-	dwBufferSize = dwStrSize + FONT_ITEM_HEADER_SIZE;
+	dwBufferSize = dwStrSize + (DWORD)FONT_ITEM_HEADER_SIZE;
+	// Keep the next item's header aligned.
+	dwBufferSize = (dwBufferSize + (DWORD)alignof(FONT_ITEM) - 1) & ~((DWORD)alignof(FONT_ITEM) - 1);
 
 	FONT_ITEM* pFontItem = (FONT_ITEM*)m_Buffer.AllocBuffer(dwBufferSize);
 

@@ -5,7 +5,7 @@
 #include "stdafx.h"
 #include "GuildUnionMarkMgr.h"
 #include "ObjectManager.h"
-#include "FreeImage/FreeImage.h"
+#include "ImageFile.h"
 
 
 //////////////////////////////////////////////////////////////////////
@@ -134,25 +134,9 @@ BOOL CGuildUnionMarkMgr::RegistGuildUnionMark( int nServerSetNum, DWORD dwGuildU
 
 	char imgData[GUILDUNIONMARK_BUFSIZE] = {0};
 
-	if(FIBITMAP* pBitMap = FreeImage_Load(FIF_BMP, filename, BMP_DEFAULT))
-	{
-		BITMAPINFO* pBitInfo = FreeImage_GetInfo( pBitMap );
-		if( (pBitMap == 0) || (pBitInfo == 0) )	return FALSE;
-		if( pBitInfo->bmiHeader.biHeight != GUILDUNIONMARKHEIGHT ||	pBitInfo->bmiHeader.biWidth != GUILDMARKWIDTH )
-			return FALSE;
-		FIBITMAP* pConvertedBitmap = FreeImage_ConvertTo16Bits565( pBitMap );
-		int bytesPerLine = GUILDMARKWIDTH*GUILDMARKBPP;
-		BYTE* pData = FreeImage_GetBits( pConvertedBitmap );
-		for( int y = 0; y < GUILDUNIONMARKHEIGHT; ++y )
-		{
-			memcpy( &imgData[(GUILDUNIONMARKHEIGHT-y-1)*bytesPerLine], &pData[y*bytesPerLine], bytesPerLine );
-		}
-
-		FreeImage_Unload(pBitMap);
-		FreeImage_Unload(pConvertedBitmap);
-	}
-	// 파일을 열지 못함
-	else if(0 < _tcslen(pBmpName))
+	// With no file named, the mark stays empty, which removes it.
+	if(FALSE == LoadMarkImage565(filename, GUILDMARKWIDTH, GUILDUNIONMARKHEIGHT, imgData) &&
+		0 < _tcslen(pBmpName))
 	{
 		return FALSE;
 	}

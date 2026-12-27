@@ -8,7 +8,7 @@
 #include "FamilyMarkImg.h"
 #include "FamilyMark.h"
 #include "cImageSelf.h"
-#include "FreeImage/FreeImage.h"
+#include "ImageFile.h"
 #include "MHFile.h"
 #include "ObjectManager.h"
 //////////////////////////////////////////////////////////////////////
@@ -204,32 +204,8 @@ BOOL CFamilyMarkManager::ChangeFamilyMarkSyn(DWORD FamilyIdx,char* filename)
 
 BOOL CFamilyMarkManager::ReadBitInfoFromFile(char* filename,char* imgData)
 {
-//	FIBITMAP* pBitMap = FreeImage_LoadBMP(filename);
-	FIBITMAP* pBitMap = FreeImage_Load(FIF_BMP, filename, BMP_DEFAULT);
-
-	BITMAPINFO* pBitInfo = FreeImage_GetInfo(pBitMap);
-
-	if( (pBitMap == 0) || (pBitInfo == 0) )
+	if(FALSE == LoadMarkImage565(filename, FAMILYMARKWIDTH, FAMILYMARKHEIGHT, imgData))
 		return FALSE;
-	//사이즈가 틀림
-	if( pBitInfo->bmiHeader.biHeight != FAMILYMARKHEIGHT ||
-		pBitInfo->bmiHeader.biWidth != FAMILYMARKWIDTH )
-		return FALSE;
-
-	FIBITMAP* pConvertedBitmap = FreeImage_ConvertTo16Bits565(pBitMap);
-
-	int bytesPerLine = FAMILYMARKWIDTH*FAMILYMARKBPP;
-	BYTE* pData = FreeImage_GetBits(pConvertedBitmap);
-	for(int y=0;y<FAMILYMARKHEIGHT;++y)
-	{
-		memcpy(
-			&imgData[(FAMILYMARKHEIGHT-y-1)*bytesPerLine],
-			&pData[y*bytesPerLine],
-			bytesPerLine);
-	}
-	
-	FreeImage_Unload(pBitMap);
-	FreeImage_Unload(pConvertedBitmap);
 
 	return TRUE;
 }

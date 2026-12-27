@@ -6,6 +6,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `[Lib]YHLibrary`: the parts the servers use. `connection.cpp`, `MemoryPool.cpp`, `Strclass.cpp`, `Fileio.cpp` and `Encryptor.cpp` are left out; no server uses them.
 - `4DyuchiGXGFunc`: a static library here (a DLL on Windows), with the C versions of its x86 assembly from the 64-bit port.
 - `4DyuchiNET`: `libINetwork.so`, exporting only `Create4DyuchiNET`. Its completion port and overlapped socket calls come from `platform/src/iocp.cpp` (see below). `network_test` checks it through its interface. That test runs an echo server for many TCP clients at once, connects the network to itself, and checks timer events, messages split across reads, large messages, and disconnects from either end.
+- `[Lib]BaseNetwork`: the client's network (#87), `libNetwork.so`, exporting only `CreateBaseNetwork`. The COM registration code (`BaseNetworkDll.cpp`) is Windows-only. Like 4DyuchiNET it works through completion ports (see below). The client isn't built here; `basenetwork_test` checks the library as the client uses it: connected to itself and to plain TCP sockets, with its events taken by polling, messages of many sizes both ways, messages split across reads, disconnects from either end, connecting again after the server goes away, and closing.
 - `[Lib]DBThread`: `libDBThread.so`, against unixODBC with Microsoft's ODBC Driver 18 for SQL Server, exporting only `CreateDBThread`. The COM registration code (`DBThreadDll.cpp`) is Windows-only. `dbthread_test` runs queries through it against a real SQL Server.
 - `[Server]Distribute`: `DistributeServer`. It starts, listens, connects to the other servers and to its databases, and closes cleanly.
 - `[Server]Agent`: `AgentServer`. The same: it connects to Distribute and its databases, and closes cleanly.
@@ -13,7 +14,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 
 The same platform layer also builds the code that is portable so far on macOS ([macos.md](macos.md)), with its completion ports on kqueue.
 
-The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test` and `network_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
+The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test`, `network_test` and `basenetwork_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 
 ## Building
 
@@ -24,6 +25,7 @@ cmake --preset linux
 cmake --build --preset linux-release
 build/linux/bin/platform_test
 build/linux/bin/network_test
+build/linux/bin/basenetwork_test
 ```
 
 From macOS, the same commands run in a Docker container, for example an `ubuntu:24.04` image with `clang lld cmake ninja-build unixodbc-dev libcurl4-openssl-dev` installed, with the repo mounted.
@@ -120,7 +122,7 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **`char` is signed,** as MSVC has it on every target: the build passes `-fsigned-char`, and `luna_compat.h` checks it. On 64-bit ARM, `char` would otherwise be unsigned, and code that widens a `char` would get other values. The checksum on network messages (HSEL) is one: the servers then dropped every login from the Windows client.
 - **Evaluation order:** where the code reads and changes a variable in one statement, MSVC and clang can evaluate it in different orders. HSEL's `lpStream[--iRemainCount] ^= *(lpChar + iRemainCount)` used the new count with MSVC and the old one with clang. Login messages from the Windows client then decrypted with one wrong block. These statements are written out in MSVC's order. A scan (clang's `-Wunsequenced`, compiling as C++14, where such statements are unsequenced) finds no others in the servers.
 - **Optimizer:** `-fno-delete-null-pointer-checks`, `-fno-strict-aliasing` and `-fwrapv` make clang optimize as MSVC does where the code relies on it. Some classes (`cPtrList`, `CPlex`, as in MFC) are called on null pointers and check `this` themselves.
-- **Listening ports:** the network sets `SO_REUSEADDR` on its listening sockets on Linux, so a restarted server can bind its port while old connections wait out TIME_WAIT, as on Windows.
+- **Listening ports:** the networks set `SO_REUSEADDR` on their listening sockets on Linux, so a restarted server can bind its port while old connections wait out TIME_WAIT, as on Windows.
 - **Shared libraries:** `4DyuchiNET` and `DBThread` are shared libraries with hidden symbols, as DLLs are on Windows, because they define classes with the same names as the server code.
 - **One platform library:** `luna_platform` is a shared library too, `libluna_platform.so`, as kernel32 and ws2_32 are DLLs. The servers and those libraries pass handles to each other (a server gives DBThread and 4DyuchiNET its events), so they share one table of handles, one `GetLastError` and one table of sockets.
 - **Handles:** a handle is the address of its object, and `platform/src/handles.cpp` keeps the set of open ones. A call on a closed handle fails with `ERROR_INVALID_HANDLE`, as on Windows, instead of reaching a deleted object. 4DyuchiNET's timer thread relies on that: when a server closes, it resets an event the server has already closed.

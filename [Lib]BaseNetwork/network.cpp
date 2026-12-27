@@ -79,6 +79,13 @@ BOOL CNetwork::StartServer(char* ip,WORD port)
 		return FALSE;
 	}
 
+#ifndef _WIN32
+	// As 4DyuchiNET does: Windows lets a listening socket bind a port whose old connections wait
+	// out TIME_WAIT; Linux and macOS need SO_REUSEADDR for that.
+	int reuse = 1;
+	setsockopt(m_socketListen, SOL_SOCKET, SO_REUSEADDR, (char*)&reuse, sizeof(reuse));
+#endif
+
 	m_sckadrAdress.sin_family = AF_INET;
 	m_sckadrAdress.sin_port = htons(port);
 	

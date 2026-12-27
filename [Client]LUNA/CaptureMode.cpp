@@ -101,8 +101,10 @@ namespace
 	// How long a step may take before the scene (or, before the game, the run) fails.
 	const DWORD reachTimeoutMs = 120000;
 	const DWORD moveTimeoutMs = 15000;
-	// The hero has arrived when this close to the scene's position, in cm.
-	const float arrivedDistance = 100.0f;
+	// The hero has arrived when this close to the scene's position, in cm. The move command
+	// places it exactly (whole cm), and the view follows the hero, so anything else (a hero that
+	// logged in 60 cm away) moves the whole picture.
+	const float arrivedDistance = 1.0f;
 	// The mouse is kept outside the window, so nothing is hovered.
 	const int parkedMouse = -10000;
 

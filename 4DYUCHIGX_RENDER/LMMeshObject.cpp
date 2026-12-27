@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "CoD3DDevice.h"
 #include "VBHeap.h"
 #include "../4DyuchiGXGFunc/global.h"
@@ -51,7 +52,7 @@ BOOL __stdcall CLMMeshObject::StartInitialize(MESH_DESC* pDesc,IGeometryControll
 	DWORD	dwSize;
 	DWORD	dwErrorCode;
 	if (!m_pRenderer->GetVBVector3MeshHeap()->AllocVB(&dwErrorCode,&m_VBProjected,pDesc->dwVertexNum,&dwSize,&m_VBProjected.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 	m_VBProjected.SetVertexPosList(m_pv3Local,pDesc->dwVertexNum);
 
 	bResult = TRUE;

@@ -4,7 +4,7 @@
 #include "global_variable.h"
 #include "VBHeap.h"
 
-void __stdcall QSortIntASC(VBCACHE_ITEM** ppArray,DWORD dwNum);
+#include "render_asm.h"
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -160,7 +160,7 @@ void CVBCache::FreeVBCacheItem(DWORD dwNum)
 	
 
 
-	QSortIntASC(m_ppVBCacheItemAllocated,m_dwAllocatedVBCacheItemNum);
+	QSortCacheItems((void**)m_ppVBCacheItemAllocated,m_dwAllocatedVBCacheItemNum,offsetof(VBCACHE_ITEM,iCmp));
 
 	for (i=0; i<dwNum; i++)
 	{
@@ -512,109 +512,4 @@ CVBCache::~CVBCache()
 
 }
 
-void __stdcall QSortIntASC(VBCACHE_ITEM** ppArray,DWORD dwNum)
-{
-	int					pivot;
-	DWORD				i,j,l,r;
-	VBCACHE_ITEM*		temp;
-	DWORD				stp;
-
-
-	l = 0;
-	r = dwNum-1;
-
-	__asm
-	{
-		mov			dword ptr[stp],esp
-		
-		push		dword ptr[r]
-		push		dword ptr[l]
-		
-	}
-	
-	
-lb_loop:
-	__asm 
-	{
-		pop			eax
-		mov			dword ptr[l],eax
-		pop			eax
-		mov			dword ptr[r],eax
-	}
-
-	if (r-l+1 <= 1)
-		goto lb_next_part;
-		
-	pivot = ppArray[r]->iCmp;
-	i = l;
-	j = r-1;
-
-	while (1)
-	{
-		while (ppArray[i]->iCmp <= pivot)
-		{
-			if (i == r-1)	// 탈출 조건: i값이 축값까지 가버렸다면 소트가 되어있는 상태이다.그러므로 리턴
-			{
-				__asm
-				{
-					push		dword ptr[i]
-					push		dword ptr[l]
-					jmp			lb_loop	
-				}
-			}
-
-			i++;
-		}
-lb_check_j:
-		while (ppArray[j]->iCmp > pivot)
-		{
-			
-			if (i >= j)
-				goto lb_switch_pivot;
-			j--;
-		}
-lb_switch:
-		temp = ppArray[i];
-		ppArray[i] = ppArray[j];
-		ppArray[j] = temp;
-	}	
-
-lb_switch_pivot:
-	temp = ppArray[i];
-	ppArray[i] = ppArray[r];
-	ppArray[r] = temp;
-
-
-
-
-lb_exit:	
-
-	__asm
-	{
-		push		dword ptr[r]			; push r
-		mov			eax,dword ptr[i]
-		inc			eax
-		push		eax						; push i+1
-
-		dec			eax
-		jz			lb_skip_partition
-
-		dec			eax
-		push		eax						; push	i-1
-		push		dword ptr[l]
-lb_skip_partition:
-	}
-
-lb_next_part:
-
-	__asm
-	{
-		cmp			esp,dword ptr[stp]
-		jnz			lb_loop
-	}
-
-lb_return:
-
-	return;
-
-}
+// QSortIntASC is QSortCacheItems in render_asm.cpp, with a C version (#84).

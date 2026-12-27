@@ -13,6 +13,7 @@ env:
     GXGFuncCompare
     NetCompare
     GeometryCompare
+    RenderCompare
 
 jobs:
   windows-win32:

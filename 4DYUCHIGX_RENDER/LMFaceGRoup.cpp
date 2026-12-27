@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "../4DyuchiGRX_common/typedef.h"
 #include "LMMeshObject.h"
 #include "CoD3DDevice.h"
@@ -24,7 +25,7 @@ BOOL CLMFaceGroup::CreateFaceGroup(CoD3DDevice* pRenderer,LPDIRECT3DDEVICE9 pDev
 	DWORD	dwSize;
 	DWORD	dwErrorCode;
 	if (!pRenderer->GetVBLMMeshHeap()->AllocVB(&dwErrorCode,&m_VB,dwTotalVerticesNum,&dwSize,&m_VB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	m_VB.SetVertexPosList(pIndex,pv3,dwTotalVerticesNum);
 	if (ptv)

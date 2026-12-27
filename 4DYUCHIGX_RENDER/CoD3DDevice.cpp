@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "CoD3DDevice.h"
 #include "renderer_typedef.h"
 #include "VLMeshObject.h"
@@ -43,7 +44,7 @@ DWORD __stdcall DefaultErrorHandleProc(ERROR_TYPE type,DWORD dwErrorPriority,voi
 	OutputDebugString(txt);
 
 	if (!dwErrorPriority)
-		__asm int 3
+		__debugbreak();
 
 	return 0;
 }
@@ -1096,7 +1097,7 @@ void CoD3DDevice::InitializeShader()
 	
 	// Assemble the vertex shader from the file
   //  if( FAILED( hr = D3DXAssembleShaderFromFile("..//4DyuchiGXShaders//test.vsh",0, NULL, &pCode, NULL ) ) )
-//		__asm int 3
+//		__debugbreak();
 
 	
     // Create the vertex shader
@@ -1114,7 +1115,7 @@ void CoD3DDevice::InitializeShader()
 	
 	// Assemble the vertex shader from the file
     if( FAILED( hr = D3DXAssembleShaderFromFile("..//4DyuchiGXShaders//dynamic_light_map.vsh",0, NULL, &pCode, NULL ) ) )
-		__asm int 3
+		__debugbreak();
 	
     // Create the vertex shader
 	hr = m_pD3DDevice->CreateVertexShader( dwDecl, (DWORD*)pCode->GetBufferPointer(),&m_dwShader[LM_DYNAMIC_LIGHT], 0 );
@@ -2102,7 +2103,7 @@ BOOL CoD3DDevice::ReleaseResourcePool(IResourcePool* pResourcePool)
 	bResult = FALSE;
 #ifdef _DEBUG
 	if (!bResult)
-		__asm int 3
+		__debugbreak();
 
 #endif
 lb_exit:
@@ -2932,7 +2933,7 @@ void CoD3DDevice::OutputResourcePoolStatus()
 	OutputDebugString(txt);
 
 
-	__asm int 3
+	__debugbreak();
 
 
 }

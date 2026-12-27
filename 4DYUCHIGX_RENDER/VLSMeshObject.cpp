@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "CoD3DDevice.h"
 #include "VLSMeshObject.h"
 #include "../4DyuchiGXGFunc/global.h"
@@ -59,13 +60,13 @@ BOOL __stdcall CVLSMeshObject::StartInitialize(MESH_DESC* pDesc,IGeometryControl
 	if (!m_pRenderer->GetVBVLSMeshHeap()->AllocVB(&dwErrorCode,&m_VB,m_dwVertexNum,&dwSize,&m_VB.m_bEnable,NULL))
 	{
 		PrintfDebugString("CVLSMeshObject::StartInitialize() 오브젝트 하나에 %d개의 버텍스가 들어왔다. (One object has %d vertices. reduce!)\n", m_dwVertexNum, m_dwVertexNum);
-		__asm int 3
+		__debugbreak();
 	}
 
 	if (!m_pRenderer->GetVBVector3MeshHeap()->AllocVB(&dwErrorCode,&m_VBProjected,m_dwVertexNum,&dwSize,&m_VBProjected.m_bEnable,NULL))
 	{
 		PrintfDebugString("CVLSMeshObject::StartInitialize() 오브젝트 하나에 %d개의 버텍스가 들어왔다. (One object has %d vertices. reduce!)\n", m_dwVertexNum, m_dwVertexNum);
-		__asm int 3
+		__debugbreak();
 	}
 
 

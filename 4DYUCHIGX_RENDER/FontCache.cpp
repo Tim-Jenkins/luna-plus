@@ -1,4 +1,6 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "FontCache.h"
+#include "render_asm.h"
 #include "CoD3DDevice.h"
 #include "global_variable.h"
 #include "VBHeap.h"
@@ -75,10 +77,10 @@ BOOL CFontCache::Initialize(CoD3DDevice* pRenderer,DWORD dwMaxCacheItemNum,DWORD
 	
 	DWORD	dwErrorCode;
 	if (!m_pRenderer->GetVBSpriteHeap()->AllocVB(&dwErrorCode,&m_VB,4,NULL,&m_VB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	if (!m_pRenderer->GetIBHeapSprite()->AllocIB(&dwErrorCode,&m_IB,6,NULL,&m_IB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	m_IB.CheckValid();
 	m_IB.SetIndexList(index,6);
@@ -235,7 +237,7 @@ BOOL CFontCache::GetResource(LPDIRECT3DTEXTURE9* ppTex,CVertexBuffer** ppVB,CInd
 
 
 //	if (iWidth <= 0)
-//		__asm int 3
+//		__debugbreak();
 /*
 	BOOL BitBlt(
   HDC hdcDest, // handle to destination DC
@@ -319,55 +321,7 @@ BOOL CFontCache::GetResource(LPDIRECT3DTEXTURE9* ppTex,CVertexBuffer** ppVB,CInd
 	}
 */
 	
-	__asm
-	{
-		mov		esi,dword ptr[pSrc]
-		mov		edi,dword ptr[lockRect.pBits]
-		
-		mov		eax,dword ptr[iHeight]
-		mov		ecx,dword ptr[iWidth]		; iWidth
-		dec		eax							; iHeight-1
-		mul		ecx
-		shl		eax,1						; iWidth*(iHeight-1)*2
-		add		esi,eax
-
-		mov		eax,dword ptr[iHeight]		; iHeight
-
-		xor		edx,edx
-
-lb_height:
-		mov		ecx,dword ptr[iWidth]
-lb_width:
-		xor		ebx,ebx
-		mov		dx,word ptr[esi]
-
-		cmp		dx,1
-		sbb		ebx,ebx
-		inc		ebx
-		and		dx,0x7fff			; xRGB
-		shl		ebx,15
-		or		dx,bx
-
-		mov		word ptr[edi],dx
-
-		add		esi,2
-		add		edi,2
-		loop	lb_width
-
-
-		dec		eax
-		jz		lb_exit
-
-		add		edi,dword ptr[lockRect.Pitch]
-		sub		edi,dword ptr[iImagePitch]
-
-		sub		esi,dword ptr[iImagePitch]
-		sub		esi,dword ptr[iImagePitch]
-
-
-		jmp		lb_height;
-lb_exit:
-	}
+	CopyTextImage((char*)lockRect.pBits,lockRect.Pitch,pSrc,iWidth,iHeight);	// in render_asm.cpp, with a C version (#84)
 	pTexture->UnlockRect(0);
 
 	pBlockDesc->rect.right = pBlockDesc->wPosX + iWidth;
@@ -420,13 +374,13 @@ lb_set_vb:
 
 /*
 	if (pBlockDesc->wVBHeight != 12)
-		__asm nop
+		__nop();
 
 	if (texBlockRect.bottom - texBlockRect.top != 12)
-		__asm nop
+		__nop();
 
 	if (pRect->bottom - pRect->top != 12)
-		__asm nop*/
+		__nop();*/
 
 
 	tvRect[0].u = (float)(pBlockDesc->rect.left + 0.5f)	/ (float)m_dwTexWidth;

@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "VLFaceGroup.h"
 #include "CoD3DDevice.h"
 #include "d3d_helper.h"
@@ -21,7 +22,7 @@ BOOL CVLFaceGroup::CreateFaceGroup(CoD3DDevice* pRenderer,LPDIRECT3DDEVICE9 pDev
 
 	DWORD	dwErrorCode;
 	if (!pRenderer->GetIBHeapManaged()->AllocIB(&dwErrorCode,&m_IB,dwTotalVerticesNum,NULL,&m_IB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	m_IB.CheckValid();
 	m_IB.SetIndexList(pIndex,dwTotalVerticesNum);

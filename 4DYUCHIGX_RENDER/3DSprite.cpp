@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "3Dsprite.h"
 #include "CoD3DDevice.h"
 #include "IBHeap.h"
@@ -82,11 +83,11 @@ BOOL C3DSprite::Initialize(CoD3DDevice* pRenderer,char* szFileName,DWORD dwXPos,
 //	m_IB.CreateIndexBuffer(pRenderer->GetD3DResourceManager(),index,D3DUSAGE_WRITEONLY,D3DPOOL_MANAGED,6);
 	DWORD	dwErrorCode;
 	if (!m_pRenderer->GetVBSpriteHeap()->AllocVB(&dwErrorCode,&m_VB,4,NULL,&m_VB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	
 	if (!m_pRenderer->GetIBHeapSprite()->AllocIB(&dwErrorCode,&m_IB,6,NULL,&m_IB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 	
 	m_IB.CheckValid();
 	m_IB.SetIndexList(index,6);
@@ -231,7 +232,7 @@ BOOL C3DSprite::InitializeNameless(CoD3DDevice* pRenderer, DWORD dwWidth,DWORD d
 		break;
 	default:
 		OutputDebugString("C3DSprite::InitializeNameless()   Invalid TextureFormat\n");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 
@@ -256,10 +257,10 @@ BOOL C3DSprite::InitializeNameless(CoD3DDevice* pRenderer, DWORD dwWidth,DWORD d
 	
 	DWORD	dwErrorCode;
 	if (!m_pRenderer->GetVBSpriteHeap()->AllocVB(&dwErrorCode,&m_VB,4,NULL,&m_VB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 
 	if (!m_pRenderer->GetIBHeapSprite()->AllocIB(&dwErrorCode,&m_IB,6,NULL,&m_IB.m_bEnable,NULL))
-		__asm int 3
+		__debugbreak();
 	
 	m_IB.CheckValid();
 	m_IB.SetIndexList(index,6);
@@ -559,7 +560,7 @@ BOOL C3DSprite::LockRect(LOCKED_RECT* pOutLockedRect, RECT* pRect, TEXTURE_FORMA
 	/*if( m_bIsLockable != TRUE)
 	{
 		OutputDebugString("지금 락을 시도한 스프라이트는 락을 걸 수 없는 타입이다.\n");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}*/
 
@@ -578,7 +579,7 @@ BOOL C3DSprite::LockRect(LOCKED_RECT* pOutLockedRect, RECT* pRect, TEXTURE_FORMA
 	hResult	=	pTexture->GetLevelDesc( 0, &TexDesc);
 	if( hResult == D3DERR_INVALIDCALL)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 	D3DFORMAT	d3dTexFormat;
@@ -598,12 +599,12 @@ BOOL C3DSprite::LockRect(LOCKED_RECT* pOutLockedRect, RECT* pRect, TEXTURE_FORMA
 		break;
 	default:
 		OutputDebugString("C3DSprite::InitializeNameless()   Invalid TextureFormat\n");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 	if( d3dTexFormat != TexDesc.Format)
 	{
-		_asm int 3;
+		__debugbreak();
 		OutputDebugString("C3DSprite::LockRect() Invalid Texture format\n");
 		return	FALSE;
 	}

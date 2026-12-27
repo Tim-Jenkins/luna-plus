@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // StaticD3DResourcePool.cpp: implementation of the CStaticD3DResourcePool class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -81,7 +82,7 @@ BOOL CStaticD3DResourcePool::Initialize(CD3DResourceManager* pResourceManager,DW
 	//	hr = m_pResourceManager->CreateVertexBuffer(dwSizePerPool,0,dwFVF,pool,&pVB);
 		if (hr != D3D_OK)
 		{
-			__asm int 3
+			__debugbreak();
 			goto lb_return;
 		}
 
@@ -109,7 +110,7 @@ BOOL CStaticD3DResourcePool::Initialize(CD3DResourceManager* pResourceManager,DW
 	{
 		pCurItem = m_pItemList+i;
 		if (pCurItem->pNext)
-			__asm int 3
+			__debugbreak();
 
 		if (!m_pItemHead)
 			m_pItemHead = pCurItem;
@@ -187,7 +188,7 @@ BOOL CStaticD3DResourcePool::AllocBuffer(
 	if (!m_pItemHead)
 	{
 		m_pRenderer->OutputResourcePoolStatus();
-		__asm int 3
+		__debugbreak();
 	}
 #endif
 
@@ -226,7 +227,7 @@ void CStaticD3DResourcePool::FreeItem(DWORD dwItemNum)
 	}
 
 	if (dwNum != m_dwAllocatedItemNum)
-		__asm int 3
+		__debugbreak();
 
 	pCur = m_pSortLinkTail;
 	while (pCur)
@@ -236,7 +237,7 @@ void CStaticD3DResourcePool::FreeItem(DWORD dwItemNum)
 	}
 
 	if (dwNum)
-		__asm int 3
+		__debugbreak();
 
 
 #endif

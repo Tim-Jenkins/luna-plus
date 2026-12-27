@@ -37,7 +37,7 @@ static void Log(const char* format, ...)
 		fflush(g_logFile);
 	}
 #ifdef _WIN32
-	OutputDebugStringA("RendererGPU: ");
+	OutputDebugStringA("Renderer: ");
 	OutputDebugStringA(text);
 	OutputDebugStringA("\n");
 #endif

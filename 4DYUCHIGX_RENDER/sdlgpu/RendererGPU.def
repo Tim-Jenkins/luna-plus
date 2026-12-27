@@ -1,8 +1,0 @@
-LIBRARY     RendererGPU
-
-EXPORTS
-  DllGetClassObject PRIVATE
-  DllCanUnloadNow PRIVATE
-  DllRegisterServer PRIVATE
-  DllUnregisterServer PRIVATE
-  DllCreateInstance	PRIVATE

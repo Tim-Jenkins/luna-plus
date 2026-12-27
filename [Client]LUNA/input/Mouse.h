@@ -37,6 +37,16 @@ enum eMouseEvent
 	eME_COUNT,
 };
 
+// The keys held with a mouse event (sMOUSEINFO::nKey), as Win32's MK_CONTROL and MK_SHIFT were.
+enum eMouseKey
+{
+	eMK_CONTROL	= 0x01,
+	eMK_SHIFT	= 0x02,
+};
+
+// What one notch of the wheel gives (GetWheel), as Win32's WHEEL_DELTA.
+#define MOUSE_WHEEL_DELTA 120
+
 
 
 
@@ -74,9 +84,13 @@ class CMouse
 
 	int			m_nCombineKey;
 
+	// The cursor's position, from the window's events.
+	int			m_nCursorX;
+	int			m_nCursorY;
+
 protected:
 
-	void RecordMouseEvent( int nEvent, WPARAM wParam, LPARAM lParam );
+	void RecordMouseEvent( int nEvent, int nX, int nY, int nKey );
 	void ParseCurMouseEvent( sMOUSEINFO* pMouseInfo );
 	BOOL PushMouseInfo( sMOUSEINFO* pIn );
 	BOOL PopMouseInfo( sMOUSEINFO* pOut );
@@ -89,7 +103,12 @@ public:
 	void Init();
 	void Release();
 
-	void GetWindowMessage(HWND hWnd, DWORD wmsg,WPARAM wParam,LPARAM lParam);
+	// The SDL window's mouse events (#85), in the game's pixels. nClicks is SDL's click count: the
+	// second press of a double click is a double click, as the Win32 window class (CS_DBLCLKS)
+	// gave it, not a press.
+	void OnButtonEvent( int nButton, BOOL bDown, int nClicks, int nX, int nY, int nKey );
+	void OnMotion( int nX, int nY );
+	void OnWheel( int nDelta );
 	void GetNextMouseEvent();
 	BOOL IsEmptyMouseEvent() { return m_nTail == m_nHead ? TRUE : FALSE; }
 
@@ -118,8 +137,8 @@ public:
 	int		GetWheel()				{ return m_nWheel;					}
 
 //	keyboard¿¡¼­ ¾ò¾î¿Ã¼öµµ ÀÖÀ¸³ª ¸¶¿ì½º¿Í ¿¬µ¿ÇÏ¿© Á¤È®ÇÑ Å¸ÀÌ¹ÖÀÌ ¿ä±¸µÇ¸é ¾Æ·¡ ÇÔ¼ö¸¦ »ç¿ëÇÏ½Ã¿À.
-	BOOL	ControlPressed()		{ return m_nCombineKey & MK_CONTROL; }
-	BOOL	ShiftPressed()			{ return m_nCombineKey & MK_SHIFT;	}
+	BOOL	ControlPressed()		{ return m_nCombineKey & eMK_CONTROL; }
+	BOOL	ShiftPressed()			{ return m_nCombineKey & eMK_SHIFT;	}
 };
 
 

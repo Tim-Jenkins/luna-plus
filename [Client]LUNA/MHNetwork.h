@@ -20,7 +20,11 @@ class CMHNetwork
 public:
 	BOOL m_bDisconnecting;
 private:
-	HWND m_hMainWnd;
+	// TEMPORARY (#87): the sockets report their events as window messages (WSAAsyncSelect), so
+	// the network has a hidden message-only window of its own, apart from the SDL window. #87
+	// takes the network off window messages and removes it.
+	HWND m_hEventWnd;
+	static LRESULT CALLBACK EventWndProc( HWND, UINT, WPARAM, LPARAM );
 	CGameState* m_pCurState;
 
 	ISC_BaseNetwork* m_pBaseNetwork;
@@ -62,7 +66,7 @@ public:
 	CMHNetwork();
 	virtual ~CMHNetwork();
 	
-	BOOL Init(HWND hWnd);
+	BOOL Init();
 	void Release();
 
 	BOOL ConnectToServer(char* ip,WORD port);

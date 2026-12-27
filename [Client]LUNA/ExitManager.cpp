@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "ExitManager.h"
 #include "ChatManager.h"
 #include "ObjectManager.h"
@@ -134,7 +135,7 @@ void CExitManager::Exit()
 	{
 //		MAINGAME->SetGameState( eGAMESTATE_END );
 		WINDOWMGR->MsgBox( MBI_NOBTNMSGBOX, MBT_NOBTN, CHATMGR->GetChatMsg( 307 ) );
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 	}
 	else if( m_nExitKind == eEK_CHARSEL )
 	{

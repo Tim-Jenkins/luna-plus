@@ -1,5 +1,6 @@
 #include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "GameIn.h"
 //#ifdef _CHEATENABLE_
 #include "CheatMsgParser.h"
@@ -673,7 +674,7 @@ void CGameIn::OnDisconnect()
 	{
 		MessageBox( NULL, "Disconnected To Server.\nThe Game is Closing.", 0, 0 );
 		//MAINGAME->SetGameState(eGAMESTATE_END);
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 	}
 }
 

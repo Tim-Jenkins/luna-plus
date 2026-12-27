@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "GameState.h"
 #include "MainGame.h"
 #include "..\interface\cwindowmanager.h"
@@ -83,6 +84,6 @@ void CGameState::OnDisconnect()
 	{
 		MessageBox( NULL, "Disconnected To Server.\nThe Game is Closing.", 0, 0 );
 //		MAINGAME->SetGameState(eGAMESTATE_END);
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 	}
 }

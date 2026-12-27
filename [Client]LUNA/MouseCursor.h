@@ -34,10 +34,9 @@ enum eCURSOR
 class CMouseCursor  
 {
 
-	HCURSOR m_hCursor[eCURSOR_MAX];
+	// SDL cursors made from the game's .cur files (#85): SDL sets the window's cursor itself.
+	SDL_Cursor* m_hCursor[eCURSOR_MAX];
 	eCURSOR m_curCursor;
-	RECT	m_rcOldClip;
-	RECT	m_rcClip;
 
 	BOOL	m_bActive;
 
@@ -49,7 +48,7 @@ public:
 	CMouseCursor();
 	virtual ~CMouseCursor();
 
-	void Init( HINSTANCE hInstance );
+	void Init();
 	void Release();
 	
 	void Process();

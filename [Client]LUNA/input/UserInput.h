@@ -9,9 +9,6 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#include <dinput.h>
-
-
 #include "Mouse.h"
 #include "Keyboard.h"
 
@@ -36,8 +33,6 @@ protected:
 	CMouseEventThrower m_MouseEventThrower;
 
 /////
-	LPDIRECTINPUT8	m_pdi;
-
 	CKeyboard	m_Keyboard;
 	CMouse		m_Mouse;
 	

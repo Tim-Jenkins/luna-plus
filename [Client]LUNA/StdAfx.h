@@ -45,6 +45,9 @@
 #include <algorithm>
 #include <functional>
 #include <queue>
+// The window, input and text input (#85). Before the game's headers, so none of their macros
+// meets SDL's names.
+#include <SDL3/SDL.h>
 #include "resource.h"
 
 #include "..\[lib]yhlibrary\yhlibrary.h"

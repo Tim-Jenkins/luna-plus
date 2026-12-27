@@ -3,6 +3,7 @@
 # so they are build dependencies here only to keep bin/ complete.
 add_executable(LUNAClient WIN32
   "LUNAClient.cpp"
+  "ClientWindow.cpp"
   "MiniDumper.cpp"
   "UserData.cpp"
   "StartFolder.cpp"
@@ -507,6 +508,9 @@ add_library(LUNAClientBrowser OBJECT
   "ItemShopDlg.cpp"
 )
 
+# The window, input and text input (#85; DirectX 9 still draws into the window until #88).
+find_package(SDL3 CONFIG REQUIRED)
+
 foreach(target LUNAClient LUNAClientBrowser)
   target_compile_definitions(${target} PRIVATE _WINDOWS _AES_FILE_)
   target_include_directories(${target} PRIVATE
@@ -518,7 +522,7 @@ foreach(target LUNAClient LUNAClientBrowser)
     "${LUNA_ROOT}/[CC]Header"
     "${CMAKE_CURRENT_SOURCE_DIR}/Audio"
   )
-  target_link_libraries(${target} PRIVATE YHLibrary 4DyuchiGXGFunc SoundLib)
+  target_link_libraries(${target} PRIVATE YHLibrary 4DyuchiGXGFunc SoundLib SDL3::SDL3)
 endforeach()
 luna_legacy_target(LUNAClient MBCS)
 luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
@@ -527,7 +531,7 @@ luna_pointer_checks(LUNAClientBrowser)
 
 target_link_libraries(LUNAClient PRIVATE
   LUNAClientBrowser
-  comctl32 strmiids vfw32 imm32 wsock32 dinput8 dxguid version
+  comctl32 strmiids vfw32 wsock32 dxguid version
 )
 add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)
 

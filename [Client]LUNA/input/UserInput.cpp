@@ -25,7 +25,6 @@
 
 
 CUserInput	g_UserInput;
-extern HWND g_hWnd;
 
 
 //////////////////////////////////////////////////////////////////////
@@ -49,22 +48,13 @@ CUserInput::~CUserInput()
 
 void CUserInput::Init()
 {
-	HRESULT hr;
-
-	hr = DirectInput8Create( GetModuleHandle(NULL), DIRECTINPUT_VERSION, 
-								IID_IDirectInput8, (VOID**)&m_pdi, NULL );
-
-	ASSERT(hr==S_OK);
-
-	m_Keyboard.Init( m_pdi );
+	m_Keyboard.Init();
 	m_Mouse.Init();
 }
 
 
 void CUserInput::Release()
 {
-	SAFE_RELEASE( m_pdi );
-
 	m_Keyboard.Release();
 	m_Mouse.Release();
 }

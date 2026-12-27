@@ -1,5 +1,6 @@
 #include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "GlobalEventFunc.h"
 #include "MainGame.h"
 #include "CharMake.h"
@@ -411,7 +412,7 @@ void CS_BtnFuncChangeServer( LONG lId, void* p, DWORD we )
 
 void CS_BtnFuncLogOut(LONG lId, void* p, DWORD we)
 {
-	PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+	ClientWindow::RequestQuit();
 }
 void CS_BtnFuncCreateChar(LONG lId, void* p, DWORD we)
 {
@@ -619,7 +620,7 @@ void MT_LogInOkBtnFunc(LONG lId, void* p, DWORD we)
 			}
 		}
 
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 		return ;
 #endif
 	}
@@ -2078,7 +2079,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 				if( MAINGAME->GetCurStateNum() != eGAMESTATE_GAMEIN )
 				{
 					//					MAINGAME->SetGameState( eGAMESTATE_END );
-					PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+					ClientWindow::RequestQuit();
 					break;
 				}
 
@@ -2168,7 +2169,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 		break;
 	case MBI_DISCONNECTED_OVERLAPPEDLOGIN:
 		{
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+			ClientWindow::RequestQuit();
 		}
 		break;
 	case MBI_PARTYBREAKUP:
@@ -2508,7 +2509,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 	case MBI_SERVERDISCONNECT:
 		{
 			//			MAINGAME->SetGameState(eGAMESTATE_END);
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+			ClientWindow::RequestQuit();
 		}
 		break;
 	case MBI_DISTCONNECT_ERROR:
@@ -2562,7 +2563,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 	case MBI_NOT_GM:
 		{
 			//			MAINGAME->SetGameState( eGAMESTATE_END );
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+			ClientWindow::RequestQuit();
 		}
 		break;
 
@@ -4383,7 +4384,7 @@ void SL_DlgBtnFunc( LONG lId, void* p, DWORD we )
 
 	case SL_BTN_EXIT:
 		//		MAINGAME->SetGameState( eGAMESTATE_END );
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 		break;
 	}
 }

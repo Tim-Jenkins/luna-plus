@@ -223,6 +223,96 @@ BOOL DeleteFileA(LPCSTR path)
 	return FALSE;
 }
 
+DWORD SetFilePointer(HANDLE handle, LONG distance, PLONG distanceHigh, DWORD method)
+{
+	File* file = ToFile(handle);
+	if (!file)
+		return INVALID_SET_FILE_POINTER;
+	// Without distanceHigh the distance is a signed 32-bit number; with it, the low half of a
+	// 64-bit one.
+	const int64_t offset = distanceHigh ? int64_t((uint64_t(uint32_t(*distanceHigh)) << 32) | uint32_t(distance)) : int64_t(distance);
+	const int whence = method == FILE_BEGIN ? SEEK_SET : method == FILE_CURRENT ? SEEK_CUR : method == FILE_END ? SEEK_END : -1;
+	if (whence < 0)
+	{
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return INVALID_SET_FILE_POINTER;
+	}
+	const off_t position = lseek(file->descriptor, off_t(offset), whence);
+	if (position < 0)
+	{
+		SetLastError(errno == EINVAL ? ERROR_NEGATIVE_SEEK : ErrorFrom(errno));
+		return INVALID_SET_FILE_POINTER;
+	}
+	if (distanceHigh)
+		*distanceHigh = LONG(uint64_t(position) >> 32);
+	SetLastError(ERROR_SUCCESS);	// a position whose low half is 0xFFFFFFFF is told apart this way
+	return DWORD(position);
+}
+
+BOOL MoveFileA(LPCSTR existing, LPCSTR newName)
+{
+	const std::string from = luna_resolve_path(existing);
+	const std::string to = luna_resolve_path(newName);
+	if (access(from.c_str(), F_OK) != 0)
+	{
+		SetLastError(ErrorFrom(errno));
+		return FALSE;
+	}
+	if (access(to.c_str(), F_OK) == 0)	// rename would replace it; Windows doesn't
+	{
+		SetLastError(ERROR_ALREADY_EXISTS);
+		return FALSE;
+	}
+	if (rename(from.c_str(), to.c_str()) == 0)
+		return TRUE;
+	SetLastError(ErrorFrom(errno));
+	return FALSE;
+}
+
+BOOL RemoveDirectoryA(LPCSTR path)
+{
+	if (rmdir(luna_resolve_path(path).c_str()) == 0)
+		return TRUE;
+	SetLastError(errno == ENOTEMPTY ? ERROR_DIR_NOT_EMPTY : ErrorFrom(errno));
+	return FALSE;
+}
+
+DWORD GetTempPathA(DWORD size, LPSTR buffer)
+{
+	const char* directory = getenv("TMPDIR");
+	std::string path = directory && *directory ? directory : "/tmp";
+	if (path.back() != '/')
+		path += '/';
+	// As on Windows: the length without the terminator, or the size needed with it.
+	if (!buffer || path.size() + 1 > size)
+		return DWORD(path.size() + 1);
+	memcpy(buffer, path.c_str(), path.size() + 1);
+	return DWORD(path.size());
+}
+
+DWORD GetCurrentDirectoryA(DWORD size, LPSTR buffer)
+{
+	char directory[4096];
+	if (!getcwd(directory, sizeof(directory)))
+	{
+		SetLastError(ErrorFrom(errno));
+		return 0;
+	}
+	const size_t length = strlen(directory);
+	if (!buffer || length + 1 > size)
+		return DWORD(length + 1);	// the size needed, as on Windows
+	memcpy(buffer, directory, length + 1);
+	return DWORD(length);
+}
+
+BOOL SetCurrentDirectoryA(LPCSTR path)
+{
+	if (chdir(luna_resolve_path(path).c_str()) == 0)
+		return TRUE;
+	SetLastError(ErrorFrom(errno));
+	return FALSE;
+}
+
 BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES)
 {
 	if (mkdir(luna_resolve_path(path).c_str(), 0777) == 0)

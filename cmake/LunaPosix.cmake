@@ -1,11 +1,12 @@
-# The Linux server build (#12): clang in Microsoft-compatibility mode, with platform/ standing in
-# for the Windows headers and calls the servers use. See docs/linux.md.
+# The Linux server build (#12) and the macOS build (#84, #89): clang in Microsoft-compatibility
+# mode, with platform/ standing in for the Windows headers and calls the code uses. See
+# docs/linux.md and docs/macos.md.
 
 if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  message(FATAL_ERROR "The Linux build needs clang (for -fms-compatibility); set CXX=clang++.")
+  message(FATAL_ERROR "Builds off Windows need clang (for -fms-compatibility); set CXX=clang++.")
 endif()
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-  message(FATAL_ERROR "The Linux build is 64-bit only.")
+  message(FATAL_ERROR "Builds off Windows are 64-bit only.")
 endif()
 
 # char is signed, as MSVC has it on every target. On 64-bit ARM it would be unsigned, and code
@@ -27,9 +28,11 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
-# Link with lld, which can be told to ignore the Windows libraries that #pragma comment(lib, ...)
-# names (see luna_legacy_target).
-add_link_options(-fuse-ld=lld)
+# On Linux, link with lld, which can be told to ignore the Windows libraries that
+# #pragma comment(lib, ...) names (see luna_legacy_target). macOS links with Apple's linker.
+if(NOT APPLE)
+  add_link_options(-fuse-ld=lld)
+endif()
 
 add_subdirectory("${LUNA_ROOT}/platform" "${CMAKE_BINARY_DIR}/platform")
 
@@ -54,7 +57,14 @@ function(luna_legacy_target target)
     -Wno-everything       # the code predates these warnings; errors still stop the build
   )
   # #pragma comment(lib, ...) names Windows libraries (winmm.lib and others): lld would look for
-  # them, so it's told to ignore them.
-  target_link_options(${target} PRIVATE -Wl,--no-dependent-libraries)
+  # them, so it's told to ignore them. Apple's linker only warns about the ones it can't find.
+  if(NOT APPLE)
+    target_link_options(${target} PRIVATE -Wl,--no-dependent-libraries)
+  endif()
   target_link_libraries(${target} PRIVATE luna_platform)
+endfunction()
+
+# luna_pointer_checks(<target>): the counterpart of the one in LunaLegacy.cmake. clang already
+# rejects a cast that cuts a pointer to 32 bits in C++, so there is nothing to add.
+function(luna_pointer_checks target)
 endfunction()

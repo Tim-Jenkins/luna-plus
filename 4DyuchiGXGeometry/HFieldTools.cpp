@@ -272,7 +272,8 @@ BOOL CHFieldTools::LoadAlphaMapTemporary(CHFieldObject* pHFieldObj,TILE_BUFFER_D
 	BOOL	bResult = FALSE;
 	if (m_dwTempAlphaMapNum)
 	{
-		for (DWORD i=0; i<dwTileBufferDescNum; i++)
+		DWORD i;
+		for (i=0; i<dwTileBufferDescNum; i++)
 		{
 			DWORD	dwTileIndex = pTileBufferDesc[i].GetTileIndex();
 			if (m_pTempAlphaMapTable[dwTileIndex].pAlphaMapBits)

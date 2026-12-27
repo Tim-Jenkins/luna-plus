@@ -39,7 +39,7 @@ Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so th
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
 
-Tests that need nothing from Windows (`LINUX_COMPARE_TESTS` in the workflow; so far `GXGFuncContainerCompare`) are also built on Linux, and must print the same there.
+Tests that need nothing from Windows (`LINUX_COMPARE_TESTS` in the workflow; so far `GXGFuncContainerCompare`) are also built on Linux, and must print the same there. The tests that build through the platform layer on macOS (`MACOS_COMPARE_TESTS`; all but the network ones) are built there too, on arm64, and must print the same ([macos.md](macos.md)).
 
 In `4DyuchiGXGFunc`, every block is ported to C:
 - the index creator (`IC*`) and the memory pool (`LAL*`, `*StaticMemoryPool`);

@@ -12,9 +12,14 @@ add_library(luna_platform SHARED
   "src/window.cpp"
   "src/files.cpp"
   "src/memory.cpp"
-  "src/iocp.cpp"
 )
-# Exports everything, unlike the game's libraries (cmake/LunaLinux.cmake hides their symbols).
+# Completion ports and overlapped sockets are on epoll, which macOS doesn't have. macOS builds
+# nothing that uses them yet (4DyuchiNET, the servers); a kqueue version comes with the client's
+# networking (#87). Until then the macOS build leaves them out (docs/macos.md).
+if(NOT APPLE)
+  target_sources(luna_platform PRIVATE "src/iocp.cpp")
+endif()
+# Exports everything, unlike the game's libraries (cmake/LunaPosix.cmake hides their symbols).
 set_target_properties(luna_platform PROPERTIES CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN OFF)
 target_include_directories(luna_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_options(luna_platform PRIVATE -include luna_compat.h -fms-extensions)

@@ -1270,7 +1270,8 @@ DWORD __stdcall CoHeightField::GetObjectNum()
 
 void __stdcall CoHeightField::ResetHeight(float h)
 {
-	for (DWORD i=0; i<m_hfDesc.dwYFNumX*m_hfDesc.dwYFNumZ; i++)
+	DWORD i;
+	for (i=0; i<m_hfDesc.dwYFNumX*m_hfDesc.dwYFNumZ; i++)
 	{
 		m_hfDesc.pyfList[i] = h;
 	}
@@ -1696,7 +1697,8 @@ BOOL __stdcall CoHeightField::AdjustHeight(HFIELD_POS* pVertexList,DWORD dwVerte
 	CHFieldObject*	pHFieldObj[128];
 	DWORD			dwUpdateObjNum;
 
-	for (DWORD i=0; i<dwVertexNum; i++)
+	DWORD i;
+	for (i=0; i<dwVertexNum; i++)
 	{
 		if (pVertexList[i].dwX >= m_hfDesc.dwYFNumX)
 			goto lb_return;
@@ -1919,7 +1921,8 @@ BOOL __stdcall CoHeightField::SetTileList(HFIELD_POS* phfStart,HFIELD_POS* pTile
 	CHFieldObject*	pHFObjUpdate[128];
 	DWORD			dwUpdateObjNum = 0;
 
-	for (DWORD i=0; i<dwTileNum; i++)
+	DWORD i;
+	for (i=0; i<dwTileNum; i++)
 	{
 		dwTilePosX = phfStart->dwX + pTileList[i].dwX;
 		dwTilePosZ = phfStart->dwZ + pTileList[i].dwZ;

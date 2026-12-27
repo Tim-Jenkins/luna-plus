@@ -906,7 +906,7 @@ ULONG __stdcall CoGeometry::CreateStaticModel(I3DStaticModel** ppStaticModel,DWO
 		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
-	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,"STM",lstrlen("STM"));
+	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,(void*)"STM",lstrlen("STM"));
 	m_pFileList[dwItemIndex].pFileItem = (void*)pStaticModel;
 	m_pFileList[dwItemIndex].type = FILE_ITEM_TYPE_STATIC_MODEL;
 	pStaticModel->SetIndexInGeometry(dwItemIndex);
@@ -1297,7 +1297,7 @@ ULONG __stdcall CoGeometry::CreateHeightField(IHeightField** ppHeightField,DWORD
 		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
-	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,"HFL",lstrlen("HFL"));
+	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,(void*)"HFL",lstrlen("HFL"));
 	m_pFileList[dwItemIndex].pFileItem = (void*)pHField;
 	m_pFileList[dwItemIndex].type = FILE_ITEM_TYPE_HFIELD;
 	pHField->SetIndexInGeometry(dwItemIndex);

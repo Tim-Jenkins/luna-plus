@@ -33,6 +33,18 @@
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++"
       }
+    },
+    {
+      "name": "macos",
+      "displayName": "macOS arm64 (Apple clang, Ninja): the code portable so far (#84, docs/macos.md)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/macos",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_C_COMPILER": "clang",
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_OSX_ARCHITECTURES": "arm64"
+      }
     }
   ],
   "buildPresets": [
@@ -59,6 +71,10 @@
     {
       "name": "linux-release",
       "configurePreset": "linux"
+    },
+    {
+      "name": "macos-release",
+      "configurePreset": "macos"
     }
   ]
 }

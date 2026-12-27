@@ -3,7 +3,8 @@
 # (LUNA_NO_INLINE_ASM); 64-bit builds have no assembly, so they build only NAME_c. All must print
 # the same: CI compares them. Not built by default.
 #
-# Linux (#12) builds only the tests that need nothing from Windows, as NAME_c (64-bit).
+# Linux (#12) builds only the tests that need nothing from Windows, as NAME_c (64-bit). macOS (#84)
+# builds every test but the network ones, which need sockets (docs/macos.md).
 if(NOT WIN32)
   set(LUNA_64BIT ON)
 endif()
@@ -43,7 +44,7 @@ luna_asm_compare(GXGFuncContainerCompare
   INCLUDES "${GXGFUNC}"
   LIBS ${GXGFUNC_LIBS}
 )
-if(NOT WIN32)
+if(NOT WIN32 AND NOT APPLE)
   return()
 endif()
 
@@ -54,21 +55,23 @@ luna_asm_compare(GXGFuncCompare
     "${GXGFUNC}/performance.cpp"
     "${GXGFUNC}/global.cpp"
   INCLUDES "${GXGFUNC}"
-  LIBS user32 gdi32
+  LIBS ${GXGFUNC_LIBS}
 )
 
-set(NET "${LUNA_ROOT}/4DyuchiNET_Latest")
-luna_asm_compare(NetCompare
-  SOURCES
-    "${NET}/que.cpp"
-    "${NET}/read_memory_handle.cpp"
-    "${NET}/write_memory_handle.cpp"
-    "${NET}/memory_object.cpp"
-    "${NET}/create_index.cpp"
-  INCLUDES "${NET}"
-  DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
-  LIBS ws2_32
-)
+if(WIN32)
+  set(NET "${LUNA_ROOT}/4DyuchiNET_Latest")
+  luna_asm_compare(NetCompare
+    SOURCES
+      "${NET}/que.cpp"
+      "${NET}/read_memory_handle.cpp"
+      "${NET}/write_memory_handle.cpp"
+      "${NET}/memory_object.cpp"
+      "${NET}/create_index.cpp"
+    INCLUDES "${NET}"
+    DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
+    LIBS ws2_32
+  )
+endif()
 
 set(GEOMETRY "${LUNA_ROOT}/4DyuchiGXGeometry")
 luna_asm_compare(GeometryCompare
@@ -108,11 +111,13 @@ luna_asm_compare(PackFileCompare
   LIBS 4DyuchiGXGFunc
 )
 
-set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
-luna_asm_compare(BaseNetworkCompare
-  SOURCES
-    "${BASENETWORK}/create_index.cpp"
-    "${BASENETWORK}/basenetwork_asm.cpp"
-  INCLUDES "${BASENETWORK}"
-  LIBS ws2_32
-)
+if(WIN32)
+  set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
+  luna_asm_compare(BaseNetworkCompare
+    SOURCES
+      "${BASENETWORK}/create_index.cpp"
+      "${BASENETWORK}/basenetwork_asm.cpp"
+    INCLUDES "${BASENETWORK}"
+    LIBS ws2_32
+  )
+endif()

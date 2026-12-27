@@ -1,7 +1,7 @@
 # 2. A new renderer on SDL3's GPU API
 
 Date: 2026-12-16
-Status: Accepted
+Status: Accepted. Done: DirectX 9 is removed and the SDL GPU renderer is the only one ([ADR 5](0005-directx-9-removed.md)).
 
 ## Context
 

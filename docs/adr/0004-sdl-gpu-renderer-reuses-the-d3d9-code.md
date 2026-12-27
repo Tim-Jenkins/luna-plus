@@ -1,7 +1,7 @@
 # 4. The SDL GPU renderer reuses the DirectX 9 renderer's code
 
 Date: 2026-12-28
-Status: Accepted
+Status: Accepted. *Update:* the real DirectX 9 build is gone ([ADR 5](0005-directx-9-removed.md)): the target is `4DyuchiGX_Render` again, it makes `Renderer.dll`, and there is no `--renderer` switch. The rest stands.
 
 ## Context
 

@@ -50,7 +50,7 @@ Everything else the build produces comes from source in this repo. These are the
 
 | Binary | Used by | Notes |
 |---|---|---|
-| `4DYUCHIGX_RENDER/d3d9/Lib/*.lib` | `Renderer.dll` | DirectX 9 SDK, March 2009 |
+| `4DYUCHIGX_RENDER/d3d9/Lib/*.lib` | `Renderer.dll` | DirectX 9 SDK, March 2009. *Update (#88):* removed with DirectX 9; `Renderer.dll` is on SDL3's GPU API ([ADR 5](0005-directx-9-removed.md)). |
 | `SoundLib/mss/mss32.lib` | `SoundLib.dll` | Import library for Miles Sound System 6.5e. *Update (#86):* removed with Miles; `SoundLib` is on miniaudio. |
 
 `lib/` holds nothing the build links. Its only contents are a prebuilt `PackingTool.exe` and `.pdb` in `lib/debug/`, from `[Tool]PackingTool`.
@@ -63,7 +63,7 @@ These are third-party pieces that are not built from source:
 
 | Dependency | Where it comes from | Needed at runtime |
 |---|---|---|
-| DirectX 9 SDK (March 2009) headers and `d3d9.lib`/`d3dx9.lib` | Bundled in `4DYUCHIGX_RENDER/d3d9/` | `d3dx9_41.dll`, from the DirectX End-User Runtime (June 2010), not included in Windows |
+| DirectX 9 SDK (March 2009) headers and `d3d9.lib`/`d3dx9.lib` | Bundled in `4DYUCHIGX_RENDER/d3d9/`. *Update (#88):* removed; the renderer is on SDL3 (vcpkg) and FreeType (vcpkg), [ADR 5](0005-directx-9-removed.md) | Was `d3dx9_41.dll`, from the DirectX End-User Runtime (June 2010); now `SDL3.dll`, built by vcpkg and shipped next to `LUNAClient.exe` |
 | miniaudio (music and sound effects) | vcpkg (`miniaudio`, a single header; its implementation is compiled into `SoundLib.dll`); replaced the bundled Miles Sound System 6.5e (#86) | Nothing: no `mss32.dll` or `System/Miles` plug-ins |
 | stb_image and stb_image_write (guild and family marks, screenshots) | vcpkg (`stb`, header-only); replaced the bundled 32-bit FreeImage 2 DLL (#84) | Nothing: compiled into `LUNAClient.exe` |
 | IE WebBrowser control (`shdocvw.dll`) | Windows | Item shop and housing web pages; deprecated on Windows 10/11, may not work under Wine |

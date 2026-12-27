@@ -39,7 +39,7 @@ The one seam through which the engine and client draw: meshes, sprites, text, te
 _Avoid_: graphics API, D3D device
 
 **SDL GPU renderer**:
-The renderer on SDL3's GPU API (`RendererGPU.dll`) that replaces the DirectX 9 one: the DirectX 9 renderer's code compiled against Direct3D 9 headers of our own that draw with SDL GPU. Chosen with `--renderer sdlgpu`.
+The client's renderer, on SDL3's GPU API (`Renderer.dll`), which replaced the DirectX 9 one: the DirectX 9 renderer's code compiled against Direct3D 9 headers of our own that draw with SDL GPU. Since #88 it is the only renderer.
 _Avoid_: new renderer, Vulkan renderer, D3D12 renderer (it runs on whatever backend SDL picks)
 
 **Cascade**:

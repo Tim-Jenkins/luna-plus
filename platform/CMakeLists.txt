@@ -1,4 +1,5 @@
-# Stand-ins for the Windows headers and calls the servers use, for the Linux build (#12).
+# Stand-ins for the Windows headers and calls the servers and the client use, for the Linux (#12)
+# and macOS (#84) builds.
 # include/ has the headers (windows.h, winsock2.h, ...); src/ implements the calls.
 # A shared library, libluna_platform.so, as kernel32 and ws2_32 are DLLs: the servers,
 # libINetwork.so and libDBThread.so pass handles to each other, so they need one table of
@@ -12,13 +13,8 @@ add_library(luna_platform SHARED
   "src/window.cpp"
   "src/files.cpp"
   "src/memory.cpp"
+  "src/iocp.cpp"  # completion ports and overlapped sockets: epoll on Linux, kqueue on macOS
 )
-# Completion ports and overlapped sockets are on epoll, which macOS doesn't have. macOS builds
-# nothing that uses them yet (4DyuchiNET, the servers); a kqueue version comes with the client's
-# networking (#87). Until then the macOS build leaves them out (docs/macos.md).
-if(NOT APPLE)
-  target_sources(luna_platform PRIVATE "src/iocp.cpp")
-endif()
 # Exports everything, unlike the game's libraries (cmake/LunaPosix.cmake hides their symbols).
 set_target_properties(luna_platform PROPERTIES CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN OFF)
 target_include_directories(luna_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")

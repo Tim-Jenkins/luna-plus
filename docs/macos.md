@@ -16,6 +16,7 @@ cmake --preset macos
 cmake --build --preset macos-release
 build/macos/bin/platform_test
 build/macos/bin/soundlib_test
+build/macos/bin/network_test
 ```
 
 vcpkg installs what `vcpkg.json` lists for macOS (triplet `arm64-osx`): only miniaudio so far. curl, SDL3 and stb are marked Windows-only there until the macOS build needs them.
@@ -24,20 +25,20 @@ The tests from `tools/asm-compare` that build on macOS are not built by default;
 
 ## What it builds
 
-- **`platform/`:** `libluna_platform.dylib` and `platform_test`, which CI runs. Everything but completion ports and overlapped sockets (see below).
+- **`platform/`:** `libluna_platform.dylib` and `platform_test`, which CI runs. Everything the Linux build has; completion ports and overlapped sockets are on kqueue (see "Differences from Linux").
 - **`[Lib]YHLibrary`:** the same parts as on Linux.
 - **`4DyuchiGXGFunc`:** a static library, as on Linux.
+- **`4DyuchiNET_Latest`:** the servers' network, `libINetwork.dylib`, built as on Linux, with `network_test`, which CI runs (#87). The client doesn't use it; it is here because its test checks the completion ports on kqueue the way the servers use them on epoll.
 - **`4DyuchiFileStorage`:** pack files. A static library, without `dllmain.cpp` (the DLL entry points and COM registration).
 - **`4DyuchiGXGeometry`:** models, motion, height fields and collision. A static library, without `dllmain.cpp`.
 - **`SoundLib`:** music and sound effects on miniaudio (#86), `libSoundLib.dylib`, with `soundlib_test`, which CI runs. The test plays to miniaudio's null device (`LUNA_SOUND_DEVICE=null`), so nothing is heard.
-- **The tests in `tools/asm-compare`** but the network ones: `GXGFuncCompare`, `GXGFuncContainerCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare` and `PackFileCompare`, listed in `MACOS_COMPARE_TESTS` in `.github/workflows/build.yml`. CI runs them, and checks that each prints what the 32-bit assembly printed on Windows, kept in `tools/asm-compare/reference` ([64-bit.md](64-bit.md), "Inline assembly"). `RenderCompare` and `ExecutiveCompare` check only the renderer's and the executive's C versions of the assembly, not the libraries themselves.
+- **The tests in `tools/asm-compare`** but `BaseNetworkCompare`: `GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare` and `PackFileCompare`, listed in `MACOS_COMPARE_TESTS` in `.github/workflows/build.yml`. CI runs them, and checks that each prints what the 32-bit assembly printed on Windows, kept in `tools/asm-compare/reference` ([64-bit.md](64-bit.md), "Inline assembly"). `RenderCompare` and `ExecutiveCompare` check only the renderer's and the executive's C versions of the assembly, not the libraries themselves.
 
 ## What it doesn't build yet
 
 | Code | Why | When |
 |---|---|---|
-| Completion ports and overlapped sockets (`platform/src/iocp.cpp`) | They're on epoll, which macOS doesn't have. Left out of `luna_platform` on macOS. | A kqueue version with the client's networking, [#87](https://github.com/Tim-Jenkins/luna-plus/issues/87) |
-| `4DyuchiNET_Latest`, `[Lib]BaseNetwork`, `NetCompare`, `BaseNetworkCompare` | Sockets, through the completion ports above. | [#87](https://github.com/Tim-Jenkins/luna-plus/issues/87) |
+| `[Lib]BaseNetwork`, `BaseNetworkCompare` | The client's network: its own build files for Linux and macOS. | [#87](https://github.com/Tim-Jenkins/luna-plus/issues/87) |
 | `4DYUCHIGXEXECUTIVE` | It loads the renderer, geometry and file storage as DLLs (`LoadLibrary`, `GetProcAddress`) and creates them through COM. How the engine's parts are put together on macOS isn't decided yet. | [#89](https://github.com/Tim-Jenkins/luna-plus/issues/89) |
 | The DLL entry points of the engine libraries (`dllmain.cpp`) | The same. | [#89](https://github.com/Tim-Jenkins/luna-plus/issues/89) |
 | `4DYUCHIGX_RENDER` | DirectX 9. Replaced by a renderer on SDL3's GPU API. | [#88](https://github.com/Tim-Jenkins/luna-plus/issues/88) |
@@ -49,4 +50,5 @@ The tests from `tools/asm-compare` that build on macOS are not built by default;
 - **Linker:** Apple's, not lld. It only warns about the Windows libraries that `#pragma comment(lib, ...)` names, so it needs no `--no-dependent-libraries`.
 - **`malloc.h`:** macOS has none. `platform/include/malloc.h` passes on to the system's where there is one (Linux), and otherwise includes `<stdlib.h>` and `<alloca.h>`.
 - **Random numbers:** `CoCreateGuid` uses `getentropy`, which both have (Linux's `getrandom` isn't on macOS).
+- **Completion ports:** `platform/src/iocp.cpp` watches the sockets with kqueue instead of epoll (#87), the same way: one I/O thread, each socket registered for reading and writing at once, edge-triggered (`EV_CLEAR`, as `EPOLLET`). The rest of the file is shared. Where macOS lacks a Linux call: sockets get `SO_NOSIGPIPE` (a send to a closed connection fails instead of raising `SIGPIPE`), `WSAAccept` and `WSASocket` set close-on-exec with `fcntl` (no `accept4` or `SOCK_CLOEXEC`), and the keep-alive idle time is `TCP_KEEPALIVE` (Linux's `TCP_KEEPIDLE`).
 - **File names:** macOS file systems usually ignore case, so a build there doesn't find an `#include` with the wrong case. The Linux job does (`tools/check_include_case.py`).

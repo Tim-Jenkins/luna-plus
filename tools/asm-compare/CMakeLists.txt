@@ -4,7 +4,8 @@
 # the 32-bit build was removed. Not built by default.
 #
 # Linux (#12) builds only the tests that need nothing from Windows. macOS (#84) builds every test
-# but the network ones, which need sockets (docs/macos.md).
+# but BaseNetworkCompare (docs/macos.md); NetCompare since the platform layer has sockets there
+# (#87).
 function(luna_asm_compare name)
   cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;DEFINES;LIBS" ${ARGN})
   set(target ${name}_c)
@@ -48,20 +49,21 @@ luna_asm_compare(GXGFuncCompare
   LIBS ${GXGFUNC_LIBS}
 )
 
+set(NET "${LUNA_ROOT}/4DyuchiNET_Latest")
 if(WIN32)
-  set(NET "${LUNA_ROOT}/4DyuchiNET_Latest")
-  luna_asm_compare(NetCompare
-    SOURCES
-      "${NET}/que.cpp"
-      "${NET}/read_memory_handle.cpp"
-      "${NET}/write_memory_handle.cpp"
-      "${NET}/memory_object.cpp"
-      "${NET}/create_index.cpp"
-    INCLUDES "${NET}"
-    DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
-    LIBS ws2_32
-  )
+  set(NET_LIBS ws2_32)
 endif()
+luna_asm_compare(NetCompare
+  SOURCES
+    "${NET}/que.cpp"
+    "${NET}/read_memory_handle.cpp"
+    "${NET}/write_memory_handle.cpp"
+    "${NET}/memory_object.cpp"
+    "${NET}/create_index.cpp"
+  INCLUDES "${NET}"
+  DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
+  LIBS ${NET_LIBS}
+)
 
 set(GEOMETRY "${LUNA_ROOT}/4DyuchiGXGeometry")
 luna_asm_compare(GeometryCompare

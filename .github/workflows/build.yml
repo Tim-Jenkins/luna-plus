@@ -167,7 +167,7 @@ jobs:
             echo "$t: the 64-bit C versions print the same as the assembly"
           done
           for t in $LINUX_COMPARE_TESTS; do
-            diff "$t-asm.txt" "$t-linux.txt" || exit 1
+            diff --strip-trailing-cr "$t-asm.txt" "$t-linux.txt" || exit 1 # Windows ends lines with CRLF
             echo "$t: the Linux build prints the same as the assembly"
           done
 

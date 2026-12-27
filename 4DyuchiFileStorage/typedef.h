@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../4DyuchiGRX_Common/IFileStorage.h"
+#include <stddef.h>
 
 #define CURRENT_VERSION		0x00000001
 class CPackFile;
@@ -61,5 +62,11 @@ struct PACK_FILE_HEADER
 	DWORD	dwCRC[4];
 	DWORD	dwReserved[16];
 };
+
+// A pack file is a PACK_FILE_HEADER, then for each file an FSFILE_HEADER (up to szFileName), the
+// file's name with a 0 after it, and its data. These are their sizes on disk, which 64-bit builds
+// must keep (#84): tools/asm-compare/PackFileCompare checks a pack written and read by each build.
+static_assert(sizeof(PACK_FILE_HEADER) == 92, "PACK_FILE_HEADER is 92 bytes in a pack file");
+static_assert(offsetof(FSFILE_HEADER, szFileName) == FSFILE_HEADER_SIZE, "FSFILE_HEADER is 32 bytes in a pack file");
 
 

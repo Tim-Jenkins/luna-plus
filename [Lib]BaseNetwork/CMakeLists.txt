@@ -23,3 +23,4 @@ add_library(BaseNetwork SHARED
 set_target_properties(BaseNetwork PROPERTIES OUTPUT_NAME "Network")
 luna_legacy_target(BaseNetwork)
 target_link_libraries(BaseNetwork PRIVATE ws2_32)
+luna_pointer_checks(BaseNetwork)

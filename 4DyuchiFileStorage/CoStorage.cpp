@@ -547,7 +547,7 @@ DWORD __stdcall CoStorage::FSRead(void* pFP,void* pDest,DWORD dwLen)
 		if (!pScanFP->fp)
 			__debugbreak();
 #endif
-		dwReadBytes = fread(pDest,sizeof(char),dwLen,pScanFP->fp);
+		dwReadBytes = (DWORD)fread(pDest,sizeof(char),dwLen,pScanFP->fp);
 	}
 	return dwReadBytes;
 }

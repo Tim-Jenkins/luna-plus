@@ -266,7 +266,10 @@ void IEPostDisconnectEvent(DWORD dwIndex)
 
 void IEPostConnectEvent(SOCKET s)
 {
-	g_IECommandAcceptThread.m_dwIndex = s;
+	// The accepted socket goes through the message queue as a DWORD connection index, and msgproc.cpp
+	// turns it back into a SOCKET. A socket is a kernel handle, which keeps only 32 significant bits
+	// in 64-bit Windows, so the cast loses nothing (#84).
+	g_IECommandAcceptThread.m_dwIndex = (DWORD)s;
 	g_IECommandAcceptThread.m_dwType = IE_COMMAND_ACCEPT;
 	SetEvent(g_hWorkerEvent[63]);
 	WaitForSingleObject(g_hAcceptThreadEventComplete,INFINITE);

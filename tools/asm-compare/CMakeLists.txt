@@ -96,6 +96,18 @@ luna_asm_compare(StorageCompare
   INCLUDES "${STORAGE}"
 )
 
+# A pack file written and read by 4DyuchiFileStorage (#84): 64-bit builds must write and read the
+# same bytes as 32-bit ones.
+luna_asm_compare(PackFileCompare
+  SOURCES
+    "${STORAGE}/CoStorage.cpp"
+    "${STORAGE}/PackFile.cpp"
+    "${STORAGE}/storage_asm.cpp"
+  INCLUDES "${STORAGE}"
+  DEFINES _MBCS
+  LIBS 4DyuchiGXGFunc
+)
+
 set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
 luna_asm_compare(BaseNetworkCompare
   SOURCES

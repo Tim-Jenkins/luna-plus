@@ -55,11 +55,15 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 # Libraries
-# Ported to 64-bit (#10).
+# Ported to 64-bit (#10, #84).
 add_subdirectory("[Lib]YHLibrary")
 add_subdirectory("4DyuchiGXGFunc")
 add_subdirectory("4DyuchiNET_Latest")
 add_subdirectory("[Lib]DBThread")
+# The engine libraries the client loads (#84).
+add_subdirectory("[Lib]BaseNetwork")
+add_subdirectory("4DyuchiFileStorage")
+add_subdirectory("SoundLib")
 add_subdirectory("tools/asm-compare")
 
 # Servers. MapServer compiles [CC]Header/WireSizes.cpp, so a 64-bit build also checks the size of
@@ -72,12 +76,9 @@ if(LUNA_64BIT)
   return()
 endif()
 
-add_subdirectory("[Lib]BaseNetwork")
-add_subdirectory("4DyuchiFileStorage")
 add_subdirectory("4DYUCHIGX_RENDER")
 add_subdirectory("4DyuchiGXGeometry")
 add_subdirectory("4DYUCHIGXEXECUTIVE")
-add_subdirectory("SoundLib")
 
 add_subdirectory("[Monitoring]Server")
 

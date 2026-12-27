@@ -247,7 +247,7 @@ jobs:
   # the client's phases land.
   macos:
     name: macos (code portable so far)
-    runs-on: macos-latest
+    runs-on: macos-15  # arm64; macos-latest found no runner, twice, for this PR
     steps:
       - uses: actions/checkout@v4
       - name: Install Ninja

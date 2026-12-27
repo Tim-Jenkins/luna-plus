@@ -15,7 +15,7 @@ When the 32-bit build was removed (#84):
 - **Ported:** `[Monitoring]Server` builds as 64-bit. Its own code had no pointer casts, and the server code it shares was ported with the servers. It still creates `INetwork` through COM, as it always did, so it needs `INetwork.dll` registered; nothing here runs it (there's no monitoring server in [running-locally.md](running-locally.md)).
 - **Ported:** `tools/wire-sizes` (`WireSizeDump`) builds as 64-bit. It's still how `[CC]Header/WireSizes.h` is made when a message changes ([wire-format.md](wire-format.md)), and CI checks that it prints the header as it is.
 - **Dropped:** `[Client]LogReporter` (`LunaExecuter.exe`), an MFC helper the launcher ran, which picks a `SS3DGFunc` DLL by testing for SSE with inline assembly. Like the launchers, patcher and crash reporter, it's out of scope (#83), so it's no longer built; its sources are left as they are.
-- **Dropped:** the Miles version of `SoundLib` (see "Engine libraries").
+- **Dropped:** the Miles version of `SoundLib` (see "Engine libraries"). `SoundLib` is now on miniaudio (#86).
 
 | Project | 64-bit | Notes |
 |---|---|---|
@@ -26,10 +26,10 @@ When the 32-bit build was removed (#84):
 | `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. |
 | `[Monitoring]Server` | Yes | Compiles; not run (see above). |
 | `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
-| `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
+| `SoundLib` | Yes | On miniaudio (#86). See "Engine libraries". |
 | `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
 | `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | Links the x64 libraries of the bundled DirectX SDK. See "Engine libraries" (#84). |
-| `[Client]LUNA` (`LUNAClient.exe`) | Yes, without sound | See "Client" (#84). CI uploads it with the engine DLLs in `luna-win64-release`. |
+| `[Client]LUNA` (`LUNAClient.exe`) | Yes | See "Client" (#84). CI uploads it with the engine DLLs in `luna-win64-release`. |
 | `tools/wire-sizes`, `tools/asm-compare` | Yes | Not built by default; CI builds and runs them. |
 | `[Client]LogReporter` | No | Not built: out of scope (#83). See above. |
 
@@ -95,7 +95,7 @@ The rest of the client's inline assembly (#84) is ported to C too:
 - **`[Lib]BaseNetwork`:** the index creator (`ICAllocIndex`, `ICFreeIndex`, `InitializeIndexDesc`, in `create_index.cpp`) and the spin lock around switching the message queue (`SwitchQueEnter`, `SwitchQueLeave`, now in `basenetwork_asm.cpp`), which uses `InterlockedCompareExchange`. The index table had one entry too few, so the last index was written past its end; it now has `dwMaxNum+1`, as `4DyuchiNET_Latest`'s copy already did.
 - **`__asm int 3` and `__asm nop`** in those libraries, `SoundLib`, `[Client]LUNA` and the rest of the `4DyuchiGRX_myself97` files the executive compiles, as in `4DyuchiGXGFunc`.
 
-None of it is floating-point except `SScanf`'s `%f`, which calls `atof` in both versions, so the outputs match exactly. Left alone: blocks inside comments; `RDTSC_BEGIN` and `RDTSC_END` in `4DyuchiGXGFunc/global.h`, which nothing uses; `MSSBreakPoint` in the Miles header (`SoundLib/mss/mss.h`); and the launchers, patcher and crash reporter (`[Client]LogReporter`), which are out of scope (#83).
+None of it is floating-point except `SScanf`'s `%f`, which calls `atof` in both versions, so the outputs match exactly. Left alone: blocks inside comments; `RDTSC_BEGIN` and `RDTSC_END` in `4DyuchiGXGFunc/global.h`, which nothing uses; `MSSBreakPoint` in the Miles header (`SoundLib/mss/mss.h`, since removed with Miles, #86); and the launchers, patcher and crash reporter (`[Client]LogReporter`), which are out of scope (#83).
 
 ## Engine libraries
 
@@ -111,11 +111,10 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
 - **`[Lib]BaseNetwork`:** an accepted socket goes through the message queue as a `DWORD`
   connection index. Sockets are kernel handles, which keep only 32 significant bits in 64-bit
   Windows, so the cast is explicit and loses nothing. The client only connects.
-- **`SoundLib`:** the repo has only Miles' 32-bit import library (`mss32.lib`), and the game ships
-  only the 32-bit `mss32.dll`, so a 64-bit `SoundLib.dll` is built from `SoundLibNoMiles.cpp`
-  alone: its `CreateSoundLib` fails, and the client runs without sound (`CMHAudioManager::Initialize`
-  already handles that). #86 replaces Miles with miniaudio. The 32-bit build used Miles; since it
-  was removed, the Miles sources (`MilesSoundLib.cpp` and the rest) are no longer built.
+- **`SoundLib`:** the repo had only Miles' 32-bit import library (`mss32.lib`), and the game ships
+  only the 32-bit `mss32.dll`, so the 64-bit `SoundLib.dll` first had no sound. #86 rewrote it on
+  miniaudio, behind the same interface (`SoundLib/SoundLib.h`), and removed Miles; see
+  `SoundLib/SoundLib.cpp` for what it keeps from the Miles version.
 
 - **`4DyuchiGXGeometry`, `4DYUCHIGXEXECUTIVE`:**
   - Offsets between pointers are taken as `char*` differences, not `DWORD` differences: the
@@ -181,8 +180,8 @@ map, combat, the UI) against the servers before the 32-bit client was removed.
   The Thai dictionary format (`ftwbrk.cpp`, `TRIE`) has pointers, but only Thai builds
   (`_TL_LOCAL_`) use it.
 - **FreeImage** was a prebuilt 32-bit DLL; the client uses stb_image instead (`ImageFile.cpp`).
-- **Sound:** `SoundLib.dll` has no Miles in 64-bit builds (see "Engine libraries"), so
-  `CMHAudioManager::Initialize` fails quietly and the client runs without sound, with no dialog.
+- **Sound:** `SoundLib.dll` is on miniaudio (#86; see "Engine libraries"). With no sound device
+  it plays to miniaudio's null device, so the client runs the same with or without one.
 
 The 64-bit `Renderer.dll` needs the 64-bit `d3dx9_41.dll` from the DirectX End-User Runtime (June
 2010), which installs it on x64 Windows next to the 32-bit one.

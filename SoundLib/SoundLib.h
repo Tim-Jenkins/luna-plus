@@ -13,7 +13,12 @@
 #define	_SoundLib_h_
 
 
-#ifdef SOUNDLIB_EXPORTS
+// SoundLib.dll plays the game's music and sound effects through miniaudio (#86). It used to
+// wrap the Miles Sound System, hence the interface's name, IMilesSoundLib, kept as the client
+// knows it. Off Windows it is a shared library that exports CreateSoundLib the same way.
+#if !defined(_WIN32)
+#define SOUNDLIB_API extern "C" __attribute__((visibility("default")))
+#elif defined(SOUNDLIB_EXPORTS)
 #define SOUNDLIB_API extern "C" __declspec(dllexport)
 #else
 #define SOUNDLIB_API extern "C" __declspec(dllimport)

@@ -229,9 +229,6 @@ class cHousingDecoModeBtDlg;
 // 091102 NYJ - 트리거 타이머
 class CTriggerTimerDlg;
 
-// 091210 ShinJS --- VideoCaptureDlg 추가
-class CVideoCaptureDlg;
-
 // 100111 ONS 부가적인 버튼 다이얼로그 추가
 class cAdditionalButtonDlg;
 
@@ -496,9 +493,6 @@ class CGameIn : public CGameState
 	cHousingDecoModeBtDlg* m_pHousingDecoModeBtDlg;
 	// 091102 NYJ - 트리거 타이머
 	CTriggerTimerDlg* m_pTriggerTimerDlg;
-
-	// 091210 ShinJS --- VideoCaptureDlg 추가
-	CVideoCaptureDlg*		m_pVideoCaptureDlg;
 
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	cAdditionalButtonDlg*		m_pAdditionalButtonDlg;
@@ -1051,9 +1045,6 @@ public :
 	//091102 NYJ 트리거 타이머
 	void SetTriggerTimerDlg( CTriggerTimerDlg* pDlg )	{ m_pTriggerTimerDlg = pDlg; }
 	CTriggerTimerDlg* GetTriggerTimerDlg()				{return m_pTriggerTimerDlg;}
-
-	void SetVideoCaptureDlg( CVideoCaptureDlg* pDlg )	{ m_pVideoCaptureDlg = pDlg; }
-	CVideoCaptureDlg* GetVideoCaptureDlg()				{ return m_pVideoCaptureDlg; }
 
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	void SetAdditionalButtonDlg( cAdditionalButtonDlg* pDlg ) { m_pAdditionalButtonDlg = pDlg; }

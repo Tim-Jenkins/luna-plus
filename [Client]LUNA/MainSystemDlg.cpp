@@ -49,7 +49,6 @@
 #include "MainTitle.h"
 #include "DealDialog.h"
 
-#include "VideoCaptureManager.h"
 #include "MiniMapDlg.h"
 #include "AdditionalButtonDlg.h"
 #include "ItemShopDialog.h"
@@ -566,47 +565,6 @@ void CMainSystemDlg::OnActionEvent(LONG lId, void* p, DWORD we )
 			}
 			break ;
 
-		// 100106 ONS 녹화메뉴 추가
-		case MSD_SSBTN_RECORD:
-			{
-				// 녹화 Dialog 를 띄운다
-				cDialog* pVideoCaptureDlg = WINDOWMGR->GetWindowForID( VIDEOCAPTURE_DLG );
-				if( !pVideoCaptureDlg )
-					return;
-
-				pVideoCaptureDlg->SetActive( !pVideoCaptureDlg->IsActive() );
-			}
-			break;
-
-		case MSD_SSBTN_RECORD_STOP:
-			{
-				CMiniMapDlg* pMiniMapDlg = GAMEIN->GetMiniMapDialog();
-				if( !pMiniMapDlg )
-					return;
-
-				// 미니맵이 출력되지 않는 맵과 구분해서 처리한다.
-				if( pMiniMapDlg->HaveMinimap() )
-				{
-					pMiniMapDlg->ShowVideoCaptureStartBtn( TRUE );
-				}
-				else
-				{
-					cAdditionalButtonDlg* pAdditionBtnDlg = GAMEIN->GetAdditionalButtonDlg();
-					if( !pAdditionBtnDlg )
-						return;
-					pAdditionBtnDlg->SetActive( FALSE );
-					pAdditionBtnDlg->ShowRecordStartBtn( FALSE );
-				}
-
-
-				if( VIDEOCAPTUREMGR->IsCapturing() )
-				{
-					VIDEOCAPTUREMGR->CaptureStop();
-					m_pMenuSystemSet[eRecordBtnState_Start]->SetActive(TRUE);
-					m_pMenuSystemSet[eRecordBtnState_Stop]->SetActive(FALSE);
-				}
-			}
-			break;
 		case MSD_SSBTN_ENDGAME : 
 			{
 				WINDOWMGR->MsgBox( MBI_EXIT, MBT_YESNO, RESRCMGR->GetMsg( 263 ) );
@@ -926,16 +884,9 @@ void CMainSystemDlg::SetSystemSet()
 	if( m_bShowSystemSet )
 	{
 		m_eMainMenuKind = eMainMenu_GameOption;
-		if(VIDEOCAPTUREMGR->IsCapturing())
-		{
-			m_pMenuSystemSet[eRecordBtnState_Start]->SetActive(FALSE);
-			m_pMenuSystemSet[eRecordBtnState_Stop]->SetActive(TRUE);
-		}
-		else
-		{
-			m_pMenuSystemSet[eRecordBtnState_Start]->SetActive(TRUE);
-			m_pMenuSystemSet[eRecordBtnState_Stop]->SetActive(FALSE);
-		}
+		// Video capture was removed (#84); keep the record menu entries from the window data hidden.
+		m_pMenuSystemSet[eRecordBtnState_Start]->SetActive(FALSE);
+		m_pMenuSystemSet[eRecordBtnState_Stop]->SetActive(FALSE);
 	}
 }
 

@@ -152,7 +152,6 @@
 #include "NpcNoticeDlg.h"
 #include "Trigger/TriggerTimerDlg.h"
 #include "UiSettingManager.h"			// 0911116 ONS UI위치저장 
-#include "VideoCaptureDlg.h"
 #include "AdditionalButtonDlg.h"
 #include "GameRatingDialog.h"
 #include "ChangeClassDlg.h"
@@ -417,9 +416,6 @@ enum ENUM_DLGINFO_TABLES
 	eTRIGGER_TIMER_DLG,
 	// 091106 LUJ, 리미트 던젼
   	eLIMIT_DUNGEON_DLG,
-
-	// 091210 ShinJS --- Video Capture Dialog 추가
-	eVIDEO_CAPTURE_DLG,
 
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	eADDITIONAL_BUTTON_DLG,
@@ -711,8 +707,6 @@ char	g_szDlgInfoTable[][50]	=
 	"$TRIGGERTIMERDLG",
 	"$LIMITDUNGEONDLG",
 
-	// 091210 ShinJS --- Video Capture Dialog 추가
-	"$VIDEO_CAPTURE_DLG",
 	"$ADDITIONAL_BUTTON_DLG",
 	"$CristalEmpireBonusDialog",
 	"$RideOptionDialog",
@@ -2099,13 +2093,6 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				__asm int 3;
 			break;
 
-			// 091210 ShinJS --- Video Capture Dialog 추가
-		case eVIDEO_CAPTURE_DLG:
-			if((fp.GetString())[0] == '{')
-				dlg = (cDialog *)GetInfoFromFile(new CVideoCaptureDlg, &fp);
-			else
-				__asm int 3;
-			break;
 			// 100111 ONS 부가적인 버튼 다이얼로그 추가
 		case eADDITIONAL_BUTTON_DLG:
 			if((fp.GetString())[0] == '{')

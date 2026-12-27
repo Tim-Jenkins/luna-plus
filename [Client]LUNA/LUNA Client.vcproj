@@ -24428,25 +24428,6 @@
 				</File>
 			</Filter>
 			<Filter
-				Name="VideoCaptureMgr"
-				Filter="">
-				<File
-					RelativePath=".\bandicap.h">
-				</File>
-				<File
-					RelativePath=".\VideoCaptureDlg.cpp">
-				</File>
-				<File
-					RelativePath=".\VideoCaptureDlg.h">
-				</File>
-				<File
-					RelativePath=".\VideoCaptureManager.cpp">
-				</File>
-				<File
-					RelativePath=".\VideoCaptureManager.h">
-				</File>
-			</Filter>
-			<Filter
 				Name="PCRoomMgr"
 				Filter="">
 				<File

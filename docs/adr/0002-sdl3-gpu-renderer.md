@@ -7,7 +7,7 @@ Status: Accepted
 
 The client draws through DirectX 9 (`4DYUCHIGX_RENDER`), which exists only on Windows. A native macOS client (#83) needs another renderer. We decided that there is one client for both platforms: the new code replaces DirectX 9 on Windows too, and the old renderer is removed once the new one matches it.
 
-The engine and client reach the renderer only through `I4DyuchiGXRenderer` (`4DyuchiGRX_common/IRenderer.h`): 83 high-level methods for meshes, sprites, fonts, height fields, lights, shadows and fog. Only the video capture (`[Client]LUNA/VideoCaptureManager.cpp`) takes the DirectX 9 device behind it. So a new renderer is a second implementation of that interface, and nothing above it changes.
+The engine and client reach the renderer only through `I4DyuchiGXRenderer` (`4DyuchiGRX_common/IRenderer.h`): 83 high-level methods for meshes, sprites, fonts, height fields, lights, shadows and fog. Only the video capture (`[Client]LUNA/VideoCaptureManager.cpp`, removed in #84) took the DirectX 9 device behind it. So a new renderer is a second implementation of that interface, and nothing above it changes.
 
 The client also moves its window and input to SDL3 (#83).
 

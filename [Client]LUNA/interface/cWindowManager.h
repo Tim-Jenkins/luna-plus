@@ -215,9 +215,6 @@ public:
 	// 091102 NYJ - 트리거 타이머
 	void CreateTriggerTimerDlg();
 
-	// 091210 ShinJS --- Video Capture Dialog 추가
-	void CreateVideoCaptureDlg();
-
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	void CreateAdditionalButtonDlg();
 

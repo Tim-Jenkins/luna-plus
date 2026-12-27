@@ -5,7 +5,6 @@
 #include "../input/Mouse.h"
 #include "GameResourceManager.h"
 #include "../Interface/cWindowManager.h"
-#include "VideoCaptureManager.h"
 
 cAdditionalButtonDlg::cAdditionalButtonDlg()
 {
@@ -38,7 +37,6 @@ void cAdditionalButtonDlg::OnActionEvent(LONG lId, void* p, DWORD we)
 			{
 				ShowRecordStartBtn( TRUE );
 				SetActive( FALSE );
-				VIDEOCAPTUREMGR->CaptureStop();
 			}
 			break;
 		}

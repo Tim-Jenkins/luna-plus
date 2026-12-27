@@ -120,7 +120,8 @@ jobs:
   # since the 32-bit build was removed (docs/64-bit.md, "Inline assembly").
   asm-compare:
     name: C versions match the assembly
-    needs: [windows-win64, linux, macos]
+    # Not macOS: its runners are often unavailable, so the macos job compares its own output.
+    needs: [windows-win64, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -140,7 +141,6 @@ jobs:
           }
           for t in $ASM_COMPARE_TESTS; do compare "$t" x64; done
           for t in $LINUX_COMPARE_TESTS; do compare "$t" linux; done
-          for t in $MACOS_COMPARE_TESTS; do compare "$t" macos; done
 
   linux:
     name: linux (server code ported so far)
@@ -213,6 +213,14 @@ jobs:
           mkdir asm-compare
           for t in $MACOS_COMPARE_TESTS; do
             "build/macos/bin/${t}_c" > "asm-compare/$t-macos.txt"
+          done
+      - name: Check they print what the 32-bit assembly printed
+        run: |
+          ref=tools/asm-compare/reference
+          for t in $MACOS_COMPARE_TESTS; do
+            [ -f "$ref/$t-asm.txt" ] || { echo "$t has no reference output in $ref"; exit 1; }
+            diff --strip-trailing-cr "$ref/$t-asm.txt" "asm-compare/$t-macos.txt" || exit 1
+            echo "$t: the macos build prints the same as the assembly"
           done
       - name: Upload their output
         uses: actions/upload-artifact@v4

@@ -157,7 +157,6 @@
 #include "InputNameDlg.h"
 #include "cchangenamedialog.h"
 #include "BigMapDlg.h"
-#include "VideoCaptureManager.h"
 #include "AdditionalButtonDlg.h"
 #include "ConsignmentDlg.h"
 #include "WorldMapDlg.h"
@@ -371,9 +370,6 @@ FUNC g_mt_func[] =
 
 	//091223 NYJ 하우징 다른집방문
 	{HousingSearchDlgFunc,"HousingSearchDlgFunc"},
-
-	// 091210 ShinJS --- 녹화 Dialog 추가
-	{VideoCaptureDlgFunc, "VideoCaptureDlgFunc"},
 
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	{AdditionalButtonDlgFunc, "AdditionalButtonDlgFunc"},
@@ -4216,31 +4212,6 @@ void MNM_DlgFunc(LONG lId, void * p, DWORD we)
 		}
 		break;
 
-		// 091209 ShinJS --- 녹화 시작(녹화 Dialog 띄우기) 버튼
-	case MNM_VIDEO_REC_START_BTN:
-		{
-			// 녹화 Dialog 를 띄운다
-			cDialog* pVideoCaptureDlg = WINDOWMGR->GetWindowForID( VIDEOCAPTURE_DLG );
-			if( !pVideoCaptureDlg )
-				break;
-
-			pVideoCaptureDlg->SetActive( !pVideoCaptureDlg->IsActive() );
-		}
-		break;
-
-		// 091209 ShinJS --- 녹화 중지 버튼
-	case MNM_VIDEO_REC_STOP_BTN:
-		{
-			CMiniMapDlg* pMiniMapDlg = (CMiniMapDlg*)p;
-			if( !pMiniMapDlg )
-				break;
-
-			pMiniMapDlg->ShowVideoCaptureStartBtn( TRUE );
-
-			VIDEOCAPTUREMGR->CaptureStop();
-		}
-		break;
-
 		// 091209 ShinJS --- PC방 상정
 	case MNM_PCROOM_MALL_BTN:
 		{
@@ -5570,49 +5541,6 @@ void HousingMainPointDlgFunc(LONG lId, void* p, DWORD we )
 void HousingSearchDlgFunc(LONG lId, void* p, DWORD we ) 
 {
 	GAMEIN->GetHouseSearchDlg()->OnActionEvent(lId, p, we);
-}
-
-// 091210 ShinJS --- 녹화 Dialog 추가
-void VideoCaptureDlgFunc(LONG lId, void* p, DWORD we )
-{
-	cDialog* pVideoCaptureDlg = (cDialog*)p;
-	if( !pVideoCaptureDlg )
-		return;
-
-	switch( lId )
-	{
-		// 녹화 시작
-	case VIDEOCAPTURE_START_BTN:
-		{
-			pVideoCaptureDlg->SetActive( FALSE );
-
-			CMiniMapDlg* pMiniMapDlg = GAMEIN->GetMiniMapDialog();
-			if( !pMiniMapDlg )
-				break;
-
-			pMiniMapDlg->ShowVideoCaptureStartBtn( FALSE );
-
-			VIDEOCAPTUREMGR->CaptureStart();
-
-			// 100111 ONS 해당맵에 미니맵이 없을경우 화면 좌상단에 [녹화중]이미지를 출력한다.
-			if( !pMiniMapDlg->HaveMinimap() )
-			{
-				cAdditionalButtonDlg* pAdditionBtnDlg = GAMEIN->GetAdditionalButtonDlg();
-				if( !pAdditionBtnDlg )
-					break;
-
-				pAdditionBtnDlg->SetActive(TRUE);
-				pAdditionBtnDlg->ShowRecordStartBtn( FALSE );
-			}
-		}
-		break;
-		// 녹화 취소
-	case VIDEOCAPTURE_CANCEL_BTN:
-		{
-			pVideoCaptureDlg->SetActive( FALSE );
-		}
-		break;
-	}
 }
 
 // 100111 ONS 부가적인 버튼 다이얼로그 추가

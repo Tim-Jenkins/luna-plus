@@ -299,9 +299,6 @@ void HousingMainPointDlgFunc(LONG lId, void* p, DWORD we ) ;
 //091223 NYJ 하우징 다른집방문
 void HousingSearchDlgFunc(LONG lId, void* p, DWORD we ) ;
 
-// 091210 ShinJS --- 녹화 Dialog 추가
-void VideoCaptureDlgFunc(LONG lId, void* p, DWORD we );
-
 // 100111 ONS 부가적인 버튼 다이얼로그 추가
 void AdditionalButtonDlgFunc( LONG lId, void* p, DWORD we );
 

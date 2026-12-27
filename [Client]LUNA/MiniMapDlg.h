@@ -27,10 +27,6 @@ class CMiniMapDlg : public cDialog
 	// 100614 체널 정보 콤보박스
 	cChannelComboBox*	m_pChannelComboBox;
 
-	// 091210 ShinJS --- 녹화 버튼 추가
-	cButton*	m_pVideoCaptureStartBtn;
-	cButton*	m_pVideoCaptureStopBtn;
-
 	MAPTYPE m_MapNum;
 
 	CMiniMapHeroIcon m_HeroIcon;	
@@ -105,9 +101,6 @@ public:
 
 	// 091209 ShinJS --- 길찾기 실행
 	void Move_UsePath();
-
-	// 091210 ShinJS --- 비디오 녹화 버튼 추가
-	void ShowVideoCaptureStartBtn( BOOL bShow );
 
 	// 100111 ONS 미니맵을 표시하지 않는 맵인지 여부를 알려준다.
 	BOOL HaveMinimap() { return !m_MiniMap.mImage.IsNull(); }

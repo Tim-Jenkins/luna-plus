@@ -148,7 +148,6 @@
 #include "InputNameDlg.h"
 #include "NpcNoticeDlg.h"
 #include "Trigger/TriggerTimerDlg.h"
-#include "VideoCaptureDlg.h"
 #include "AdditionalButtonDlg.h"
 #include "GameRatingDialog.h"
 #include "CharSelect.h"
@@ -467,9 +466,6 @@ void cWindowManager::CreateGameIn()
 	CreateNpcNoticeDlg();
 	// 091102 NYJ - 트리거 타이머
 	CreateTriggerTimerDlg();
-
-	// 091210 ShinJS --- Video Capture Dialog 추가
-	CreateVideoCaptureDlg();
 
 	// 100111 ONS 부가적인 버튼 다이얼로그 추가
 	CreateAdditionalButtonDlg();
@@ -3103,19 +3099,6 @@ void cWindowManager::CreateTriggerTimerDlg()
 	AddWindow( dialog );
 	GAMEIN->SetTriggerTimerDlg(dialog);
 	GAMEIN->GetTriggerTimerDlg()->Linking();
-}
-
-void cWindowManager::CreateVideoCaptureDlg()
-{
-	CVideoCaptureDlg* dialog = ( CVideoCaptureDlg* )GetDlgInfoFromFile("Data/Interface/Windows/VideoCaptureDlg.bin", "rb" );
-	if( ! dialog )
-	{
-		return;
-	}
-
-	AddWindow( dialog );
-	GAMEIN->SetVideoCaptureDlg( dialog );
-	dialog->Linking();
 }
 
 void cWindowManager::CreateAdditionalButtonDlg()

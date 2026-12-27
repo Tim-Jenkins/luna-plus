@@ -49,7 +49,6 @@
 #include "SiegeWarfareMgr.h"
 #include "NpcRecallMgr.h"
 #include "UiSettingManager.h"
-#include "VideoCaptureManager.h"
 
 GLOBALTON(CMainGame);
 CMainGame* pTempMainGame = NULL;
@@ -270,9 +269,6 @@ int CMainGame::Process()
 		g_pExecutive->GetRenderer()->BeginRender(0,0,0);
 		g_pExecutive->GetRenderer()->EndRender();
 	}
-
-	// 091201 ShinJS --- 동영상 Capture 추가작업
-	VIDEOCAPTUREMGR->Process();
 
 	m_pEngine->EndProcess();
 	

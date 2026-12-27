@@ -346,8 +346,6 @@ add_executable(LUNAClient WIN32
   "DungeonMgr.cpp"
   "Trigger/Manager.cpp"
   "Trigger/TriggerTimerDlg.cpp"
-  "VideoCaptureDlg.cpp"
-  "VideoCaptureManager.cpp"
   "PCRoomManager.cpp"
   "ConsignmentDlg.cpp"
   "ConsignmentGuideDlg.cpp"

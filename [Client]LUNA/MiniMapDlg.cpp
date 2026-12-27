@@ -20,7 +20,6 @@
 #include "cHousingMgr.h"
 #include "ObjectManager.h"
 #include "DungeonMgr.h"
-#include "VideoCaptureManager.h"
 #include "MoveManager.h"
 #include "CharacterDialog.h"
 #include "cSkilltreedlg.h"
@@ -94,9 +93,6 @@ CMiniMapDlg::CMiniMapDlg()
 		m_MiniMap.mTranslation.y = 28;
 	}
 
-	m_pVideoCaptureStartBtn = NULL;
-	m_pVideoCaptureStopBtn = NULL;
-
 	m_pLevelUpBTN	=	NULL;
 
 	m_pChannelComboBox	=	NULL;
@@ -166,12 +162,11 @@ void CMiniMapDlg::Linking()
 	m_pMapName	= (cStatic*)GetWindowForID(MNM_MAPNAME);
 	m_pPosXY	= (cStatic*)GetWindowForID(MNM_POSXY);
 
-	m_pVideoCaptureStartBtn = (cButton*)GetWindowForID( MNM_VIDEO_REC_START_BTN );
-	m_pVideoCaptureStopBtn  = (cButton*)GetWindowForID( MNM_VIDEO_REC_STOP_BTN );
-
-
-	// 091214 ShinJS --- 녹화 상태에 맞게 버튼을 설정한다.
-	ShowVideoCaptureStartBtn( ! VIDEOCAPTUREMGR->IsCapturing() );
+	// Video capture was removed (#84); the window data still has its record buttons, so hide them.
+	if( cWindow* pRecStartBtn = GetWindowForID( MNM_VIDEO_REC_START_BTN ) )
+		pRecStartBtn->SetActive( FALSE );
+	if( cWindow* pRecStopBtn = GetWindowForID( MNM_VIDEO_REC_STOP_BTN ) )
+		pRecStopBtn->SetActive( FALSE );
 
 
 	// 100104 ShinJS --- PC방 Mall 버튼
@@ -713,12 +708,6 @@ void CMiniMapDlg::Move_UsePath()
 			if( pWorldToBigMapDlg )	pWorldToBigMapDlg->SetMovePoint( &destPos );
 		}
 	}
-}
-
-void CMiniMapDlg::ShowVideoCaptureStartBtn( BOOL bShow )
-{
-	m_pVideoCaptureStartBtn->SetActive( bShow );
-	m_pVideoCaptureStopBtn->SetActive( !bShow );
 }
 
 //레벨업 버튼의 활성여부에 따라 버튼의 상태를 바꾼다.

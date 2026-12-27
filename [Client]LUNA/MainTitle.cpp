@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 
 #include "MainTitle.h"
 #include "MainGame.h"
@@ -161,7 +162,7 @@ BOOL CMainTitle::Init(void* pInitParam)
 			}
 		}
 
-		PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+		ClientWindow::RequestQuit();
 		return FALSE;
 #endif
 	}
@@ -396,7 +397,7 @@ void CMainTitle::Process()
 						}
 					}
 
-					PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+					ClientWindow::RequestQuit();
 					return;
 #endif
 

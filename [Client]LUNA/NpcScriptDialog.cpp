@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "WindowIDEnum.h"
 #include "GameIn.h"
 #include "Quest.h"
@@ -1567,16 +1568,13 @@ void cNpcScriptDialog::MoveCursorToLink()
 		selectedRow = firstLinkedRow;
 	}
 
-	POINT point = {LONG(listDialog->GetAbsX()), LONG(listDialog->GetAbsY())};
-	ClientToScreen(
-		_g_hWnd,
-		&point);
+	const POINT point = {LONG(listDialog->GetAbsX()), LONG(listDialog->GetAbsY())};
 
 	const LONG textWidth = CFONT_OBJ->GetTextExtentEx(
 		listDialog->GetFontIdx(),
 		LPTSTR(listItem->string),
 		_tcslen(listItem->string));
-	SetCursorPos(
+	ClientWindow::WarpMouse(
 		point.x + textWidth,
 		point.y + (selectedRow - listDialog->GetTopListItemIdx()) * listDialog->GetLineHeight() + listDialog->GetLineHeight() / 2);
 }

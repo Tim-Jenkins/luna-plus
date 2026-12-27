@@ -31,6 +31,7 @@ CMHNetwork::CMHNetwork()
 	gNetwork = this;
 
 	m_bDisconnecting = FALSE;
+	m_hEventWnd = NULL;
 
 
 	
@@ -55,6 +56,12 @@ void CMHNetwork::Release()
 	
 	SAFE_RELEASE(m_pBaseNetwork);
 
+	if(m_hEventWnd)
+	{
+		DestroyWindow( m_hEventWnd );
+		m_hEventWnd = NULL;
+	}
+
 	if(g_hBaseNetworkHandle)
 	{
 		FreeLibrary( g_hBaseNetworkHandle );
@@ -64,9 +71,36 @@ void CMHNetwork::Release()
 
 #define WM_SOCKEVENTMSG WM_USER+155
 
-BOOL CMHNetwork::Init(HWND hWnd)
+// TEMPORARY (#87): see m_hEventWnd. The main loop's SDL_PumpEvents dispatches the messages of
+// every window of the thread, this one too, and so do the modal loops of message boxes.
+LRESULT CALLBACK CMHNetwork::EventWndProc( HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam )
 {
-	m_hMainWnd = hWnd;
+	if( message == WM_SOCKEVENTMSG )
+	{
+		ISC_BaseNetwork* lpNet = NETWORK->GetBaseNetwork();
+		if(lpNet)
+			lpNet->SocketEventProc();
+		return TRUE;
+	}
+
+	return DefWindowProc( hWnd, message, wParam, lParam );
+}
+
+BOOL CMHNetwork::Init()
+{
+	WNDCLASSEX windowClass = { 0 };
+	windowClass.cbSize = sizeof( windowClass );
+	windowClass.lpfnWndProc = EventWndProc;
+	windowClass.hInstance = GetModuleHandle( NULL );
+	windowClass.lpszClassName = "LunaNetworkEvents";
+	RegisterClassEx( &windowClass );
+
+	m_hEventWnd = CreateWindowEx( 0, windowClass.lpszClassName, "", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, windowClass.hInstance, NULL );
+	if( ! m_hEventWnd )
+	{
+		MessageBox(NULL,"Failed to create the network's message window.","Error",MB_OK);
+		return FALSE;
+	}
 	
 	HRESULT hr;
 	
@@ -90,7 +124,7 @@ BOOL CMHNetwork::Init(HWND hWnd)
 	Desc.OnDisconnect		= OnDisCon;
 	Desc.ReceivedMsg		= OnRecv;
 	
-	m_pBaseNetwork->InitNetwork(m_hMainWnd,5,&Desc);
+	m_pBaseNetwork->InitNetwork(m_hEventWnd,5,&Desc);
 
 	if(m_pBaseNetwork == NULL)
 		return FALSE;

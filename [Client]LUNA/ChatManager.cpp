@@ -18,6 +18,7 @@
 #include "cIMEex.h"
 #include "cMsgBox.h"
 #include "Input/cIMEWnd.h"
+#include "Input/Keyboard.h"
 
 #include "Interface/cWindowManager.h"
 #include "Interface/cEditBox.h"
@@ -451,10 +452,28 @@ int CChatManager::GetFaceNum( const TCHAR* str ) const
 }
 
 
-void CChatManager::MsgProc( UINT msg, WPARAM wParam )
+void CChatManager::OnKeyDown( DWORD dwKey )
 {
-	if(		msg		== WM_KEYDOWN	&& 
-		wParam	== VK_RETURN	&&
+	MsgProc( TRUE, dwKey );
+}
+
+void CChatManager::OnText( const char* text )
+{
+	// English only: characters outside ASCII are left out, as cIMEWnd::OnText does.
+	for( const unsigned char* p = (const unsigned char*)text; *p; ++p )
+	{
+		if( *p >= 0x20 && *p < 0x7F )
+			MsgProc( FALSE, *p );
+	}
+}
+
+// A key going down (bKeyDown, dwParam a KEY_* code) or a character typed (dwParam the character).
+// These were WM_KEYDOWN and WM_CHAR until #85.
+void CChatManager::MsgProc( BOOL bKeyDown, DWORD dwParam )
+{
+	const BOOL bEnter = bKeyDown && ( dwParam == KEY_RETURN || dwParam == KEY_PADENTER );
+
+	if(		bEnter	&&
 		!	CIMEWND->IsDocking() )
 	{
 		cMsgBox* pMsgBox = WINDOWMGR->GetFirstMsgBox();
@@ -488,22 +507,18 @@ void CChatManager::MsgProc( UINT msg, WPARAM wParam )
 		return ;
 	}
 
-	switch( msg )
-	{
-	case WM_CHAR:
-	case WM_IME_CHAR:
-	case WM_IME_COMPOSITION:
+	if( ! bKeyDown )
 		{
-			if( MACROMGR->IsChatMode()	&& !pEdit->IsFocus() && !CIMEWND->IsDocking() && pEdit->GetIME()->IsValidChar((unsigned char*)&wParam) && !pChatRoomCtrl->IsFocus())		
+			char szChar[2] = { char( dwParam ), 0 };
+
+			if( MACROMGR->IsChatMode()	&& !pEdit->IsFocus() && !CIMEWND->IsDocking() && pEdit->GetIME()->IsValidChar((unsigned char*)szChar) && !pChatRoomCtrl->IsFocus())		
 			{
 				pEdit->SetFocusEdit( TRUE );
 			}
 		}
-		break;
-
-	case WM_KEYDOWN :
+	else
 		{
-			if( wParam == VK_RETURN )
+			if( bEnter )
 			{
 				// 080410 LYW --- ChatManager : Modified message proc.
 				cEditBox*  pInputBox = GAMEIN->GetDateMatchingDlg()->GetChatingDlg()->GetEditBox() ;
@@ -550,8 +565,6 @@ void CChatManager::MsgProc( UINT msg, WPARAM wParam )
 				}
 			}		
 		}
-		break ;
-	}
 }
 
 void CChatManager::OnInputChatMsg( char* str )

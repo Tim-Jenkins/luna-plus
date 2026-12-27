@@ -212,7 +212,13 @@ public:
 	char* GetChatMsg(int nMsgNum);
 	void AddMsg(eTextClass, LPCTSTR, ...);
 	int GetFaceNum(LPCTSTR) const;
-	void MsgProc(UINT msg, WPARAM);
+	// The window's keys going down (KEY_*, auto-repeat included) and text typed (UTF-8), before
+	// the edit box with the focus gets them (cIMEWnd).
+	void OnKeyDown( DWORD dwKey );
+	void OnText( const char* text );
+private:
+	void MsgProc( BOOL bKeyDown, DWORD dwParam );
+public:
 	void NetworkMsgParse(BYTE Protocol, LPVOID);
 	void SaveChatList() ;
 	void RestoreChatList();

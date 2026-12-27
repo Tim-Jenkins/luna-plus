@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "UserData.h"
 #ifdef _GMTOOL_
 #include "GMToolManager.h"
@@ -119,8 +120,7 @@ CMacroManager::~CMacroManager()														// 매크로 매니져 소멸자 함수.
 
 void CMacroManager::KeyboardInput_Normal( BOOL bDock, CKeyboard* keyInfo )
 {
-	extern HWND _g_hWnd;
-	if(_g_hWnd != GetFocus())
+	if( ! ClientWindow::HasKeyboardFocus() )
 	{
 		return;
 	}
@@ -1916,8 +1916,7 @@ void CMacroManager::ForceSetFocus()
 {
 	// 웹브라우저 등으로 _g_hWnd가 포커스를 되돌려 받지 못하는 경우
 	// 다시 세팅해준다.
-	extern HWND _g_hWnd;
-	SetFocus(_g_hWnd);
+	ClientWindow::TakeKeyboardFocus();
 }
 
 void CMacroManager::Init()

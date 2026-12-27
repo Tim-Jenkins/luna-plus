@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "WindowIDEnum.h"
 #include "./Input/Keyboard.h"
 #include "cIMEex.h"
@@ -449,7 +450,7 @@ BOOL cMsgBox::ForcePressButton( LONG lBtnID )
 	case MBT_YESNO_EXIT_PROGRAM:
 	case MBT_CANCEL_EXIT_PROGRAM:
 		{
-			PostMessage( _g_hWnd, WM_CLOSE, NULL, NULL );
+			ClientWindow::RequestQuit();
 		}
 		break;
 	}

@@ -4,8 +4,7 @@
 
 #include "stdafx.h"
 #include "Mouse.h"
-
-extern HWND _g_hWnd;
+#include "../ClientWindow.h"
 
 
 //////////////////////////////////////////////////////////////////////
@@ -33,11 +32,12 @@ void CMouse::Init()
 //
 
 //Init Mouse
-	POINT pt;
-	GetCursorPos( &pt );
-	ScreenToClient( _g_hWnd, &pt );
-	m_nMouseOldX = m_nMouseX = pt.x;
-	m_nMouseOldY = m_nMouseY = pt.y;
+	float x = 0;
+	float y = 0;
+	SDL_GetMouseState( &x, &y );
+	ClientWindow::ToPixels( x, y, m_nCursorX, m_nCursorY );
+	m_nMouseOldX = m_nMouseX = m_nCursorX;
+	m_nMouseOldY = m_nMouseY = m_nCursorY;
 	m_nMouseEventX = 0;
 	m_nMouseEventY = 0;
 
@@ -52,34 +52,45 @@ void CMouse::Release()
 	//SAFE_DELETE( m_pMouseInfo );
 }
 
-void CMouse::GetWindowMessage( HWND hWnd, DWORD wmsg, WPARAM wParam, LPARAM lParam )
+void CMouse::OnButtonEvent( int nButton, BOOL bDown, int nClicks, int nX, int nY, int nKey )
 {
-	switch(wmsg)
+	int nEvent = -1;
+	const BOOL bDouble = bDown && nClicks > 0 && nClicks % 2 == 0;
+
+	switch( nButton )
 	{
-	case WM_LBUTTONDOWN:	SetCapture( _g_hWnd ); RecordMouseEvent( eME_LDOWN, wParam, lParam );	break;
-	case WM_RBUTTONDOWN:	SetCapture( _g_hWnd ); RecordMouseEvent( eME_RDOWN, wParam, lParam );	break;
-	case WM_MBUTTONDOWN:	SetCapture( _g_hWnd ); RecordMouseEvent( eME_MDOWN, wParam, lParam );	break;
-	case WM_LBUTTONUP:		ReleaseCapture(); RecordMouseEvent( eME_LUP, wParam, lParam );	break;
-	case WM_RBUTTONUP:		ReleaseCapture(); RecordMouseEvent( eME_RUP, wParam, lParam );	break;
-	case WM_MBUTTONUP:		ReleaseCapture(); RecordMouseEvent( eME_MUP, wParam, lParam );	break;
-	case WM_LBUTTONDBLCLK:	//RecordMouseEvent( eME_LDOWN, wParam, lParam );
-							RecordMouseEvent( eME_LDBL, wParam, lParam );	break;
-	case WM_RBUTTONDBLCLK:	//RecordMouseEvent( eME_RDOWN, wParam, lParam );
-							RecordMouseEvent( eME_RDBL, wParam, lParam );	break;
-	case WM_MBUTTONDBLCLK:	//RecordMouseEvent( eME_MDOWN, wParam, lParam );
-							RecordMouseEvent( eME_MDBL, wParam, lParam );	break;
-	case 0x020A/*WM_MOUSEWHEEL*/:		m_nWheelMsg = int(wParam)>>16;	break;	//for wheel
-	}	
+	case SDL_BUTTON_LEFT:	nEvent = bDown ? ( bDouble ? eME_LDBL : eME_LDOWN ) : eME_LUP;	break;
+	case SDL_BUTTON_RIGHT:	nEvent = bDown ? ( bDouble ? eME_RDBL : eME_RDOWN ) : eME_RUP;	break;
+	case SDL_BUTTON_MIDDLE:	nEvent = bDown ? ( bDouble ? eME_MDBL : eME_MDOWN ) : eME_MUP;	break;
+	default:				return;
+	}
+
+	// SDL captures the mouse while a button is down (SetCapture before #85).
+	m_nCursorX = nX;
+	m_nCursorY = nY;
+	RecordMouseEvent( nEvent, nX, nY, nKey );
 }
 
-void CMouse::RecordMouseEvent( int nEvent, WPARAM wParam, LPARAM lParam )
+void CMouse::OnMotion( int nX, int nY )
+{
+	m_nCursorX = nX;
+	m_nCursorY = nY;
+}
+
+void CMouse::OnWheel( int nDelta )
+{
+	// The last notch counts, as with WM_MOUSEWHEEL.
+	m_nWheelMsg = nDelta;
+}
+
+void CMouse::RecordMouseEvent( int nEvent, int nX, int nY, int nKey )
 {
 	sMOUSEINFO MouseInfo;
 
 	MouseInfo.nEvent	= nEvent;
-	MouseInfo.nX		= LOWORD(lParam);
-	MouseInfo.nY		= HIWORD(lParam);
-	MouseInfo.nKey		= wParam;
+	MouseInfo.nX		= nX;
+	MouseInfo.nY		= nY;
+	MouseInfo.nKey		= nKey;
 
 	PushMouseInfo( &MouseInfo );
 }
@@ -88,11 +99,8 @@ void CMouse::RecordMouseEvent( int nEvent, WPARAM wParam, LPARAM lParam )
 
 void CMouse::GetNextMouseEvent()
 {
-	POINT pt;
-	GetCursorPos( &pt );
-	ScreenToClient( _g_hWnd, &pt );
-	m_nMouseX	= pt.x;
-	m_nMouseY	= pt.y;
+	m_nMouseX	= m_nCursorX;
+	m_nMouseY	= m_nCursorY;
 
 	m_nMouseAxisX	= m_nMouseOldX - m_nMouseX;
 	m_nMouseAxisY	= m_nMouseOldY - m_nMouseY;

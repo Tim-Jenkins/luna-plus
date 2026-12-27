@@ -26,6 +26,8 @@
 #include <atlhost.h>
 #include <exdispid.h>
 #include "MainTitle.h"
+#include "ClientWindow.h"
+#include <SDL3/SDL_main.h>
 
 #ifdef _TESTCLIENT_
 	#include "TSToolManager.h"
@@ -96,18 +98,14 @@ char g_szHeroIDName[MAX_NAME_LENGTH+1];
 int	g_nServerSetNum;
 ScriptCheckValue g_Check;
 
-HIMC g_hIMC = NULL;
-
 
 CComModule _Module; 
 BEGIN_OBJECT_MAP(ObjectMap) 
 END_OBJECT_MAP() 
 
 // Foward declarations of functions included in this code module:
-ATOM				MyRegisterClass(HINSTANCE hInstance);
-BOOL				InitInstance(HINSTANCE, int);
-LRESULT CALLBACK	WndProc(HWND, UINT, WPARAM, LPARAM);
-LRESULT CALLBACK	About(HWND, UINT, WPARAM, LPARAM);
+BOOL				InitClient();
+static void			HandleEvent( const SDL_Event& );
 void LeaveClientApplication();
 BOOL EnterClientApplication();
 
@@ -150,33 +148,35 @@ void ClearDirectory( LPCTSTR pStrName )
 	FindClose( hFind );	
 }
 
-int APIENTRY WinMain(HINSTANCE hInstance,
-                     HINSTANCE hPrevInstance,
-                     LPSTR     lpCmdLine,
-                     int       nCmdShow)
+// The entry point: SDL3's (SDL_main.h), which gives Windows its WinMain and calls main with the
+// command line as UTF-8 arguments (#85).
+int main( int argc, char* argv[] )
 {
+#ifdef _WIN32
+	// The web pages the game shows (cBrowser) are ActiveX controls in ATL's host window.
 	GUID guid; 
 	AtlAxWinInit(); 
-	_Module.Init(ObjectMap, hInstance, &guid); 
+	_Module.Init(ObjectMap, GetModuleHandle( NULL ), &guid); 
+#endif
 
 #ifdef _TW_LOCAL_
-	sscanf( lpCmdLine, "%s %s", g_szHeroIDName, g_szHeroKey );
+	if( argc > 2 )
+	{
+		SafeStrCpy( g_szHeroIDName, argv[1], sizeof( g_szHeroIDName ) );
+		SafeStrCpy( g_szHeroKey, argv[2], sizeof( g_szHeroKey ) );
+	}
 #endif
 
 	SetScriptCheckValue( g_Check );
 
-	char buf[MAX_PATH]={0,};
+	// The launcher starts the client with this token first.
 	char commandToken[MAX_PATH]={0,};
-	const char* delimit = " ";
-	strncpy( buf, lpCmdLine, sizeof(buf) );
-	char* token = strtok( buf, delimit );
-	if( token )
-		strncpy( commandToken, token, sizeof(commandToken) );
+	if( argc > 1 )
+		SafeStrCpy( commandToken, argv[1], sizeof( commandToken ) );
 
 #ifdef _KOR_WEBLAUNCHER_
 
 #ifdef _GMTOOL_
-	if( lpCmdLine )
 	{
 		FILE* fpLog = NULL;
 		fpLog = fopen( "./ClientStartLog.txt", "a+" );
@@ -185,24 +185,25 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 			SYSTEMTIME sysTime;
 			GetLocalTime( &sysTime );
 
-			fprintf( fpLog, "[%04d-%02d-%02d %02d:%02d:%02d] Execute Command Line : %s\n", 
-				sysTime.wYear, sysTime.wMonth, sysTime.wDay, sysTime.wHour, sysTime.wMinute, sysTime.wSecond,
-				lpCmdLine );
+			fprintf( fpLog, "[%04d-%02d-%02d %02d:%02d:%02d] Execute Command Line :", 
+				sysTime.wYear, sysTime.wMonth, sysTime.wDay, sysTime.wHour, sysTime.wMinute, sysTime.wSecond );
+			for( int i = 1; i < argc; ++i )
+				fprintf( fpLog, " %s", argv[i] );
+			fprintf( fpLog, "\n" );
 
 			fclose( fpLog );
 		}	
 	}
 #endif
 
-	token = strtok( 0, delimit );
-	if( token == NULL )
+	if( argc < 3 )
 	{
-		// 홈페이지
+		// The home page
 		ShellExecute( 0, "open", "explorer", "http://lunaplus.enpang.com/", 0, SW_SHOWNORMAL );
 		return 0;
 	}
 
-	TITLE->SetLoginKey(token);
+	TITLE->SetLoginKey(argv[2]);
 #endif
 
 	FILE* fp = NULL;
@@ -211,7 +212,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 #ifndef _GMTOOL_
 	if( strcmp( commandToken, "anrgideoqkr" ) != 0)
 	{
-		MessageBox( NULL, "You should not execute directly this file!!", "Error!!", MB_OK );
+		ClientWindow::ShowMessage( "You should not execute directly this file!!", "Error!!" );
 		return 0;
 	}
 
@@ -237,6 +238,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 
 	GAMERESRCMNGR->LoadGameDesc();
 
+
 #ifdef _KOR_
 #ifdef _TESTCLIENT_
 	sprintf(szTitle,"루나플러스(TEST) %s %s ExeVer:%s PatchVer:%s",__DATE__,__TIME__,g_CLIENTVERSION,g_PATCHVERSION);
@@ -260,8 +262,6 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	sprintf(szWindowClass,"LUNA Online");
 #endif
 #endif
-	MyRegisterClass(hInstance);
-	//LOGEX(lpCmdLine, PT_MESSAGEBOX);
 
 	GAMERESRCMNGR->LoadDeveloperInfo();
 	// quest data load
@@ -271,8 +271,9 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	QUESTMGR->LoadQuestNpc( "./system/Resource/QuestNpcList.bin" );
 
 	// Perform application initialization:
-	if (!InitInstance (hInstance, nCmdShow)) 
+	if (!InitClient()) 
 	{
+		ClientWindow::Destroy();
 		LeaveClientApplication();
 		return FALSE;
 	}
@@ -288,7 +289,7 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	init.iFtpServerPort	=	21;
 	strcpy( init.szUserName, "lunasrv_ftp");
 	strcpy( init.szPass, "fnskeksehrftp~!");
-	init.hApplicationInstance = hInstance;
+	init.hApplicationInstance = GetModuleHandle( NULL );
 	init.bUseDescriptionDialog = TRUE;
 
 	InitErrorDumpHandler(NULL);		// szFtpServerIP == NULL 일 경우 dump 만 생성.
@@ -296,145 +297,69 @@ int APIENTRY WinMain(HINSTANCE hInstance,
 	SetUnhandledExceptionFilter( ErrorDumpHandler);
 #endif
 
-//	HACCEL hAccelTable;
-//	hAccelTable = LoadAccelerators(hInstance, (LPCTSTR)IDC_TEST);
+	// The main loop: the window's events, then a frame.
+	for(;;)
+	{
+		SDL_Event event;
+		while( SDL_PollEvent( &event ) )
+		{
+			HandleEvent( event );
+		}
 
-	// Main message loop:
-	MSG msg;
-	while (1) //GetMessage(&msg, NULL, NULL, NULL));
-    {
-		if(PeekMessage(&msg,NULL,0,0,PM_REMOVE))
-		{
-//			if (!TranslateAccelerator(msg.hwnd, hAccelTable, &msg)) 
-//			{
-#ifdef _GMTOOL_
-			if( !GMTOOLMGR->IsGMDialogMessage(&msg) )
-#elif _TESTCLIENT_
-			if( !TSTOOLMGR->IsTSDialogMessage(&msg) )
-#endif
-			{
-				TranslateMessage(&msg);
-				DispatchMessage(&msg); 
-			}
-//			}
-		}
-		else
-		{
-			if(MAINGAME->Process() == -1)
-				break;
-		}
+		if(MAINGAME->Process() == -1)
+			break;
 	}
 
-//	DeleteFile("recv.txt");
+	ClientWindow::Destroy();
 
 	LeaveClientApplication();
 
-//	_ASSERTE( _CrtCheckMemory( ) );
-
-	return msg.wParam;
+	return 0;
 }
 
 
-ATOM MyRegisterClass(HINSTANCE hInstance)
+#if defined(_GMTOOL_) || defined(_TESTCLIENT_)
+// The GM and test tools' dialogs are Win32 dialogs: they get their keys (Tab, Enter) before SDL
+// takes the messages.
+static bool SDLCALL ToolDialogMessageHook( void* userdata, MSG* msg )
 {
-	WNDCLASSEX wcex;
-
-	wcex.cbSize = sizeof(WNDCLASSEX); 
-#ifndef _GMTOOL_
-	wcex.style			= CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS | CS_NOCLOSE;
+#ifdef _GMTOOL_
+	return ! GMTOOLMGR->IsGMDialogMessage( msg );
 #else
-	wcex.style			= CS_HREDRAW | CS_VREDRAW | CS_DBLCLKS;
+	return ! TSTOOLMGR->IsTSDialogMessage( msg );
 #endif
-	wcex.lpfnWndProc	= (WNDPROC)WndProc;
-	wcex.cbClsExtra		= 0;
-	wcex.cbWndExtra		= 0;
-	wcex.hInstance		= hInstance;
-//	wcex.hIcon			= LoadIcon(hInstance, (LPCTSTR)IDI_TEST);
-//	wcex.hIcon			= NULL;
-	wcex.hIcon			= LoadIcon( hInstance, MAKEINTRESOURCE(IDI_GAMEICON) );
-
-	wcex.hCursor		= NULL;
-//	wcex.hbrBackground	= (HBRUSH)(COLOR_WINDOW+1);
-	wcex.hbrBackground	= (HBRUSH)GetStockObject(BLACK_BRUSH);
-	wcex.lpszMenuName	= NULL;
-	wcex.lpszClassName	= szWindowClass;
-//	wcex.hIconSm		= LoadIcon(wcex.hInstance, (LPCTSTR)IDI_SMALL);
-	wcex.hIconSm		= NULL;
-
-	return RegisterClassEx(&wcex);
 }
+#endif
 
-BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
+BOOL InitClient()
 {
-	//if(!EnterClientApplication()) return FALSE;	//A¨Iⓒª=8￠®￠´I ¡E?A￠®¨¡a¡E¡IU. //KES
-
-	CURSOR->Init( hInstance );
-	
-	HWND hWnd;
-	g_hInst = hInstance; // Store instance handle in our global variable
-
-#ifndef _GMTOOL_
-	DWORD dwStyle = WS_OVERLAPPED | WS_CAPTION | WS_CLIPCHILDREN |
-		WS_SYSMENU;
-#else
-	DWORD dwStyle = WS_OVERLAPPED | WS_CAPTION | WS_CLIPCHILDREN |
-		WS_SYSMENU | WS_MINIMIZEBOX;
-#endif
-	// 070201 LYW --- Modified window style and whidth height.
-	//_g_hWnd = hWnd = CreateWindow(szWindowClass, szTitle, dwStyle, //WS_OVERLAPPEDWINDOW,
-		//CW_USEDEFAULT, 0, 1280+x, 1024+y, NULL, NULL, hInstance, NULL);	//WINDOW SIZE
-
-#ifdef _TESTCLIENT_
-	dwStyle |= WS_THICKFRAME;
-#endif
-	DWORD width		= 0 ;
-	DWORD height	= 0 ;
+	g_hInst = GetModuleHandle( NULL );
 
 	const DISPLAY_INFO& dispInfo = GAMERESRCMNGR->GetResolution();
-	width	= dispInfo.dwWidth ;
-	height	= dispInfo.dwHeight ;
 
+	ClientWindow::eMode mode = ClientWindow::eMode_Window;
+	if( GAMERESRCMNGR->m_GameDesc.bBorderless )
+		mode = ClientWindow::eMode_Borderless;
+	else if( dispInfo.dispType != WINDOW_WITH_BLT )
+		mode = ClientWindow::eMode_FullScreen;
 
-	// Size the window so its client area is exactly the game resolution. AdjustWindowRectEx
-	// knows the real border of the running Windows version; adding SM_CXFIXEDFRAME and the
-	// caption height doesn't on Windows 10/11, which left the client area smaller than the
-	// back buffer and the picture scaled down (#7). If the window is wider than the screen,
-	// as when the game and screen resolutions match, line the client area up with the
-	// screen's left edge and let the border hang off.
-	RECT windowRect = { 0, 0, LONG(width), LONG(height) };
-	AdjustWindowRectEx(&windowRect, dwStyle, FALSE, 0);
-	const int windowWidth = windowRect.right - windowRect.left;
-	int windowX = windowWidth > GetSystemMetrics(SM_CXSCREEN) ? windowRect.left : CW_USEDEFAULT;
-
-	// Borderless: a window without a frame, covering the screen (#7).
-	if(GAMERESRCMNGR->m_GameDesc.bBorderless)
-	{
-		dwStyle = WS_POPUP | WS_CLIPCHILDREN | WS_SYSMENU;
-		windowRect.left = windowRect.top = 0;
-		windowRect.right = LONG(width);
-		windowRect.bottom = LONG(height);
-		windowX = 0;
-	}
-
-	_g_hWnd = hWnd = CreateWindow(szWindowClass, szTitle, dwStyle,
-		windowX, 0, windowRect.right - windowRect.left, windowRect.bottom - windowRect.top, NULL, NULL, hInstance, NULL);
-	
-	if (!hWnd)
+	if( ! ClientWindow::Create( szTitle, int( dispInfo.dwWidth ), int( dispInfo.dwHeight ), mode ) )
 	{
 		return FALSE;
 	}
 
-//	gMp3 = new CBGMLoader(hInstance,hWnd);
+	// Win32: DirectX 9, the GDI text and the web pages use the window's handle (see ClientWindow.h).
+	_g_hWnd = ClientWindow::GetNativeHandle();
 
-	ShowWindow(hWnd, nCmdShow);
-	
-//	if( g_bWindowMode )
-//		ShowWindow(hWnd, nCmdShow);
-//	else
-//		ShowWindow(hWnd, SW_HIDE);
+#if defined(_GMTOOL_) || defined(_TESTCLIENT_)
+	INITCOMMONCONTROLSEX icex;
+	icex.dwSize = sizeof( icex );
+	icex.dwICC	= ICC_DATE_CLASSES;
+	InitCommonControlsEx( &icex );
+	SDL_SetWindowsMessageHook( ToolDialogMessageHook, 0 );
+#endif
 
-	UpdateWindow(hWnd);
-	ShowCursor(TRUE);
+	CURSOR->Init();
 
 	CoInitialize(NULL);
 
@@ -444,7 +369,7 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
 	//////////////////////////////////////////////////////////////////////////
 	// MAININIT
-	MAINGAME->Init(hWnd);
+	MAINGAME->Init(_g_hWnd);
 		
 #ifndef _TESTCLIENT_
 	MAINGAME->SetGameState(eGAMESTATE_CONNECT);
@@ -464,160 +389,139 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 }
 
 
-
-LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
+// Alt+F4, and the window's close button. Was WM_SYSKEYDOWN's VK_F4: on the title screen the game
+// ends, at character select and creation it asks first, and in the game nothing happens (the
+// Win32 window had no close button, CS_NOCLOSE).
+static void HandleCloseRequest()
 {
-	MOUSE->GetWindowMessage(hWnd, message, wParam, lParam);
-	CHATMGR->MsgProc( message, wParam ) ;
-	CIMEWND->OnMsg(hWnd, message, wParam, lParam);
-	
-	switch (message) 
+	switch( MAINGAME->GetCurStateNum() )
 	{
-		// 100209 LUJ, 아래 메시지 처리를 지우면, IME 입력이 정상적으로 되지 않는다
-	case WM_IME_CHAR:
-#ifndef _TW_LOCAL_
-	case WM_IME_STARTCOMPOSITION:
-#endif
-	case WM_CHAR:
-	case WM_SYSKEYUP:
-		return 0;
-	case WM_SYSCOMMAND:
-		{
-			if(SC_KEYMENU == wParam)
-			{
-				return 0;
-			}
-		}
-		break;
-	case WM_ACTIVATEAPP:
-		{
-			g_bActiveApp = (BOOL)wParam;
-
-			if( !g_bActiveApp )
-			{
-				AUDIOMGR->MuteBGM( TRUE );
-
-				CIMEWND->SetCtrlPushed( FALSE );
-			}
-			else
-			{
-				AUDIOMGR->MuteBGM( FALSE );
-			}
-		}
+	case eGAMESTATE_TITLE:
+		MAINGAME->SetGameState( eGAMESTATE_END );
 		break;
 
-	case WM_ACTIVATE:
-		
-		if( g_UserInput.GetKeyboard()->GetDirectInput() )
-		{
-			if( WA_INACTIVE != wParam )
-			{
-				// Make sure the device is acquired, if we are gaining focus.
-				g_UserInput.GetKeyboard()->ClearKeyState();
-				g_UserInput.GetKeyboard()->UpdateKeyboardState();
-				//g_UserInput.SetInputFocus( TRUE );
-				OBJECTMGR->SetAllNameShow( FALSE );
-			}
-		}
+	case eGAMESTATE_CHARSELECT:
+	case eGAMESTATE_CHARMAKE:
+		WINDOWMGR->MsgBox( MBI_EXIT, MBT_YESNO, RESRCMGR->GetMsg( 263 ) );
+		break;
+	}
+}
+
+// The keys held, for a mouse event (sMOUSEINFO::nKey).
+static int GetMouseKeys()
+{
+	const SDL_Keymod mod = SDL_GetModState();
+	int keys = 0;
+	if( mod & SDL_KMOD_CTRL )	keys |= eMK_CONTROL;
+	if( mod & SDL_KMOD_SHIFT )	keys |= eMK_SHIFT;
+	return keys;
+}
+
+// The window's events, which were Win32 messages to WndProc until #85.
+static void HandleEvent( const SDL_Event& event )
+{
+	switch( event.type )
+	{
+	// The game asked to end (ClientWindow::RequestQuit, was WM_CLOSE), or the system did.
+	case SDL_EVENT_QUIT:
+		MAINGAME->SetGameState( eGAMESTATE_END );
 		break;
 
-	case WM_USER+155:
-		{
-			ISC_BaseNetwork* lpNet = NETWORK->GetBaseNetwork();
-			if(lpNet)
-				lpNet->SocketEventProc();
-		}
-		return TRUE;		
-		
-	case WM_CLOSE:
-		{
-			MAINGAME->SetGameState( eGAMESTATE_END );
-
-		}
+	case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+		HandleCloseRequest();
 		break;
 
-	case WM_SETFOCUS:
-	case WM_SETCURSOR:
-		{ 
-			CURSOR->Process();
-		}
-		return 0;
-	case WM_SYSKEYDOWN:		//Alt + F4 ¨Io¨I￠®Ao
-		{
-			if( wParam == VK_F4 )
-			{
-				if( MAINGAME->GetCurStateNum() == eGAMESTATE_TITLE )
-				{
-					break;		// ￠®¨¡OAO E¡EcAI ¡§uE￠®¨¡i ~￠®￠´a
-				}
-				else if( MAINGAME->GetCurStateNum() == eGAMESTATE_CHARSELECT ||
-					MAINGAME->GetCurStateNum() == eGAMESTATE_CHARMAKE )
-				{
-					WINDOWMGR->MsgBox( MBI_EXIT, MBT_YESNO, RESRCMGR->GetMsg( 263 ) );
-					return 0;
-				}
-			}
-		}
-		return 0;
-	case WM_MOVE:
+	// Was WM_ACTIVATEAPP and WM_ACTIVATE.
+	case SDL_EVENT_WINDOW_FOCUS_GAINED:
+		g_bActiveApp = TRUE;
+		AUDIOMGR->MuteBGM( FALSE );
+
+		// What was typed while the game wasn't active doesn't count.
+		g_UserInput.GetKeyboard()->ClearKeyState();
+		g_UserInput.GetKeyboard()->UpdateKeyboardState();
+		OBJECTMGR->SetAllNameShow( FALSE );
+		break;
+
+	case SDL_EVENT_WINDOW_FOCUS_LOST:
+		g_bActiveApp = FALSE;
+		AUDIOMGR->MuteBGM( TRUE );
+		break;
+
+#if defined(_GMTOOL_) || defined(_TESTCLIENT_)
+	case SDL_EVENT_WINDOW_MOVED:
 #ifdef _GMTOOL_
 		GMTOOLMGR->SetPositionByMainWindow();
-#elif _TESTCLIENT_
+#else
 		TSTOOLMGR->SetPositionByMainWindow();
 		TSTOOLMGR->SetPositionByOutputWindow();
 #endif
 		break;
+#endif
 
-
-	case WM_CREATE:
+	case SDL_EVENT_MOUSE_MOTION:
 		{
-#ifdef _GMTOOL_
-			INITCOMMONCONTROLSEX icex;
-			icex.dwSize = sizeof( icex );
-			icex.dwICC	= ICC_DATE_CLASSES;
-			InitCommonControlsEx( &icex );
-#elif _TESTCLIENT_
-			INITCOMMONCONTROLSEX icex;
-			icex.dwSize = sizeof( icex );
-			icex.dwICC	= ICC_DATE_CLASSES;
-			InitCommonControlsEx( &icex );
-#endif
-
-#ifdef _JAPAN_LOCAL_
-			HIMC hImc = ImmGetContext( hWnd );
-			DWORD dwConversion, dwSentence;
-			ImmGetConversionStatus( hImc, &dwConversion, &dwSentence );
-			dwSentence |= IME_SMODE_SINGLECONVERT;
-			ImmSetConversionStatus( hImc, dwConversion, dwSentence );
-			ImmReleaseContext( hWnd, hImc );
-#endif
+			int x = 0, y = 0;
+			ClientWindow::ToPixels( event.motion.x, event.motion.y, x, y );
+			MOUSE->OnMotion( x, y );
 		}
 		break;
-	}
-	
-	return DefWindowProc(hWnd, message, wParam, lParam);
-}
 
+	case SDL_EVENT_MOUSE_BUTTON_DOWN:
+	case SDL_EVENT_MOUSE_BUTTON_UP:
+		{
+			int x = 0, y = 0;
+			ClientWindow::ToPixels( event.button.x, event.button.y, x, y );
+			MOUSE->OnButtonEvent( event.button.button, event.button.down, event.button.clicks, x, y, GetMouseKeys() );
+		}
+		break;
 
+	case SDL_EVENT_MOUSE_WHEEL:
+		{
+			float wheel = event.wheel.y;
+			if( event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED )
+				wheel = -wheel;
+			MOUSE->OnWheel( int( wheel * MOUSE_WHEEL_DELTA ) );
+		}
+		break;
 
-// Mesage handler for about box.
-LRESULT CALLBACK About(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
-{
-	switch (message)
-	{
-		case WM_INITDIALOG:
-				return TRUE;
+	case SDL_EVENT_KEY_DOWN:
+		{
+			const DWORD key = KeyFromScancode( event.key.scancode );
 
-		case WM_COMMAND:
-			if (LOWORD(wParam) == IDOK || LOWORD(wParam) == IDCANCEL) 
+			// Alt+F4 (was WM_SYSKEYDOWN's VK_F4).
+			if( event.key.scancode == SDL_SCANCODE_F4 && ( event.key.mod & SDL_KMOD_ALT ) )
 			{
-				EndDialog(hDlg, LOWORD(wParam));
-				return TRUE;
+				if( ! event.key.repeat )
+					HandleCloseRequest();
 			}
-			break;
+
+			// The game's hotkeys go by keys going down and up, without auto-repeat, as they came
+			// from DirectInput.
+			if( ! event.key.repeat )
+				g_UserInput.GetKeyboard()->OnKeyEvent( key, TRUE );
+
+			// The edit boxes get auto-repeat, as they did with WM_KEYDOWN. With Alt held, or F10,
+			// Windows sent WM_SYSKEYDOWN instead, which they didn't get.
+			if( ! ( event.key.mod & SDL_KMOD_ALT ) && event.key.scancode != SDL_SCANCODE_F10 )
+			{
+				CHATMGR->OnKeyDown( key );
+				CIMEWND->OnKeyDown( key );
+			}
+		}
+		break;
+
+	case SDL_EVENT_KEY_UP:
+		g_UserInput.GetKeyboard()->OnKeyEvent( KeyFromScancode( event.key.scancode ), FALSE );
+		break;
+
+	// Was WM_CHAR.
+	case SDL_EVENT_TEXT_INPUT:
+		CHATMGR->OnText( event.text.text );
+		CIMEWND->OnText( event.text.text );
+		break;
 	}
-    return FALSE;
 }
+
 
 
 BOOL GetPatchVersion()

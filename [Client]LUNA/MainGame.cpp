@@ -137,7 +137,7 @@ void CMainGame::Init(HWND hMainWnd)
 		RESRCMGR->Init( fileName, FILE_IMAGE_MSG );
 	}
 
-	NETWORK->Init(hMainWnd);
+	NETWORK->Init();
 	WINDOWMGR->Init();
 
 	gHwnd = hMainWnd;

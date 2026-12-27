@@ -4,11 +4,12 @@
 
 #include "stdafx.h"
 #include "cIMEWnd.h"
+#include "Keyboard.h"
 #include "../Interface/cEditBox.h"
 #include "../cIMEex.h"
 #include "../Interface/cWindowManager.h"
+#include "../ClientWindow.h"
 
-extern HWND _g_hWnd;
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
 //////////////////////////////////////////////////////////////////////
@@ -18,8 +19,6 @@ GLOBALTON(cIMEWnd);
 cIMEWnd::cIMEWnd()
 {
 	m_pDockingEx = NULL;
-	m_bCompositing = FALSE;
-	m_bCtrlPushed = FALSE;
 }
 
 cIMEWnd::~cIMEWnd()
@@ -33,14 +32,8 @@ void cIMEWnd::SetDockingEx(cIMEex * box, BOOL bDock )
 	{
 		m_pDockingEx = box;
 
-		HWND curFocus = 0;
-		curFocus = GetFocus();
-
-		if(curFocus != _g_hWnd)
-		{
-			SetFocus(_g_hWnd);
-			SetActiveWindow(_g_hWnd);
-		}
+		// Keys go to the game window, not a web page it shows (cBrowser).
+		ClientWindow::TakeKeyboardFocus();
 	}
 	else
 	{
@@ -49,209 +42,121 @@ void cIMEWnd::SetDockingEx(cIMEex * box, BOOL bDock )
 	}
 }
 
-BOOL cIMEWnd::OnMsg(HWND hWnd, UINT msg, WPARAM wparam, LPARAM lparam)
+void cIMEWnd::OnKeyDown( DWORD dwKey )
 {
-	if(!m_pDockingEx ) return FALSE;
+	if( ! m_pDockingEx )
+		return;
 
-	switch(msg)
+	switch( dwKey )
 	{
-	case WM_IME_COMPOSITION:
-	case WM_IME_CHAR:
-		{
-			return OnIMEComposition(hWnd, msg, wparam, lparam);
-		}
-		break;
-	case WM_CHAR:
-		{
-			return OnChar(hWnd, msg, wparam, lparam);
-		}
-		break;
-	case WM_KEYDOWN:
-		{
-			return OnKey(hWnd, msg, wparam, lparam);
-		}
-		break;
-	case WM_KEYUP:
-		{
-			if( wparam == VK_CONTROL )
-				m_bCtrlPushed = FALSE;
-		}
-		break;
-	}
-	return TRUE;
-}
-
-BOOL cIMEWnd::OnKey(HWND hWnd, UINT msg, WPARAM wparam, LPARAM lparam)
-{
-	switch(wparam)
-	{
-	case VK_LEFT:
+	case KEY_LEFT:
 		if( m_pDockingEx->GetValidCheckMethod() != VCM_NUMBER )
 			m_pDockingEx->CaretMoveLeft();
 		break;
 
-	case VK_RIGHT:
+	case KEY_RIGHT:
 		m_pDockingEx->CaretMoveRight();
 		break;
 
-	case VK_UP:
+	case KEY_UP:
 		m_pDockingEx->CaretMoveUp();
 		break;
 
-	case VK_DOWN:
+	case KEY_DOWN:
 		m_pDockingEx->CaretMoveDown();
 		break;
 
-	case VK_HOME:
+	case KEY_HOME:
 		if( m_pDockingEx->GetValidCheckMethod() != VCM_NUMBER )
 			m_pDockingEx->CaretMoveHome();
 		break;
 
-	case VK_END:
+	case KEY_END:
 		m_pDockingEx->CaretMoveEnd();
 		break;
 
-	case VK_RETURN:
+	case KEY_RETURN:
+	case KEY_PADENTER:
 		{
 			m_pDockingEx->Enter();
 
-//			if( m_pDockingEx->GetParentEdit() )
-//				m_pDockingEx->GetParentEdit()->IMEEvent( eIMEE_ENTER );
-			if( m_pDockingEx->GetParentEdit() )
+			if( m_pDockingEx && m_pDockingEx->GetParentEdit() )
 				m_pDockingEx->GetParentEdit()->ExcuteCBFunc( WE_RETURN );
 		}
 		break;
 
-	case VK_DELETE:
+	case KEY_DELETE:
 		m_pDockingEx->DeleteAfter();
 		break;
 
-	case VK_BACK:	//IME COMPOSING 시에는 안들어온다...
+	case KEY_BACK:
 		m_pDockingEx->DeleteBefore();
 		break;
 
-	case VK_TAB:
-		{
-			//
-			WINDOWMGR->SetNextEditFocus();
-		}
-		break;
-
-	case VK_CONTROL:
-		{
-			m_bCtrlPushed = TRUE;
-		}
+	case KEY_TAB:
+		WINDOWMGR->SetNextEditFocus();
 		break;
 
 #ifndef _TL_LOCAL_
-	case 'V':
-		{
-			if( m_bCtrlPushed )
-			if( IsClipboardFormatAvailable(CF_TEXT) )
-			{
-				if( OpenClipboard(hWnd) )
-				{
-					m_pDockingEx->Paste( (char*)GetClipboardData( CF_TEXT ) );
-					CloseClipboard();
-				}
-			}
-		}
+	case KEY_V:
+		// Ctrl+V pastes (Cmd+V on macOS).
+		if( SDL_GetModState() & ( SDL_KMOD_CTRL | SDL_KMOD_GUI ) )
+			Paste();
 		break;
 #endif
 	}
-
-	return TRUE;
 }
 
-//one byte character
-BOOL cIMEWnd::OnChar(HWND hWnd, UINT msg, WPARAM wparam, LPARAM lparam)
+void cIMEWnd::OnText( const char* text )
 {
-	char szChar[2] = {
-		char(wparam),
-		0};
+	if( ! m_pDockingEx )
+		return;
+
+	// English only: characters outside ASCII are left out.
+	for( const unsigned char* p = (const unsigned char*)text; *p; ++p )
+	{
+		if( *p >= 0x20 && *p < 0x7F )
+			InsertChar( char( *p ) );
+
+		// The edit box's callbacks can take the focus away.
+		if( ! m_pDockingEx )
+			return;
+	}
+}
+
+// One single-byte character, as WM_CHAR gave it.
+void cIMEWnd::InsertChar( char c )
+{
+	char szChar[2] = { c, 0 };
 
 	if( m_pDockingEx->IsValidChar( (unsigned char*)szChar ) )
 		m_pDockingEx->Insert( szChar );
-	
-	m_bCompositing = FALSE;
 
-	if( m_pDockingEx )
-	if( m_pDockingEx->IsChanged() )	//
+	m_pDockingEx->SetCompositing( FALSE );
+
+	if( m_pDockingEx->IsChanged() )
 	{
 		m_pDockingEx->CheckAfterChange();
 	}
-
-	return TRUE;
 }
 
-BOOL cIMEWnd::OnIMEComposition(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+void cIMEWnd::Paste()
 {
+	char* clipboard = SDL_GetClipboardText();
+	if( ! clipboard )
+		return;
 
-	switch(msg)
+	// The clipboard is UTF-8: keep its ASCII, as OnText does.
+	char* end = clipboard;
+	for( const unsigned char* p = (const unsigned char*)clipboard; *p; ++p )
 	{
-	case WM_IME_COMPOSITION:
-		{
-			char szCompText[3] = {0};
-
-			if (lParam & GCS_COMPSTR)
-			{
-				szCompText[0] = char(wParam >> 8);
-				szCompText[1] = char(wParam);
-				szCompText[2] = 0;
-
-				if( szCompText[0] == 0 )
-				{
-					m_bCompositing = FALSE;
-					m_pDockingEx->Insert( szCompText );
-				}
-				else if( m_pDockingEx->IsValidChar( (unsigned char*)szCompText ) )
-				{
-					if( m_pDockingEx->Insert( szCompText ) )
-						m_bCompositing = TRUE;
-					else
-						m_bCompositing = FALSE;
-				}
-				else
-				{
-					m_bCompositing = TRUE;
-				}
-
-				m_pDockingEx->SetCompositing( m_bCompositing );
-			}
-		}
-		break;
-
-	case WM_IME_CHAR:
-		{
-			char szChar[3];
-			if(IsDBCSLeadByte((BYTE)(wParam>>8)))
-			{
-				szChar[0]=HIBYTE(LOWORD(wParam));
-				szChar[1]=LOBYTE(LOWORD(wParam));
-				szChar[2]=0;
-			}
-			else
-			{
-				szChar[0]=(BYTE)wParam;
-				szChar[1]=0;
-			}
-
-			if( m_pDockingEx->IsValidChar( (unsigned char*)szChar ) )
-				m_pDockingEx->Insert( szChar );
-
-			m_pDockingEx->SetCompositing( FALSE );
-			m_bCompositing=FALSE;
-
-		}
-		break;
+		if( *p >= 0x20 && *p < 0x7F )
+			*end++ = char( *p );
 	}
+	*end = 0;
 
-	return TRUE;
+	if( *clipboard )
+		m_pDockingEx->Paste( clipboard );
+
+	SDL_free( clipboard );
 }
-
-void cIMEWnd::SetCompositing( BOOL bCompositing )
-{
-	m_pDockingEx->SetCompositing( FALSE );
-	m_bCompositing=bCompositing;
-}
-

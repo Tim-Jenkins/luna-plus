@@ -30,7 +30,7 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
 - `_asm`: 32-bit, with the assembly;
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
@@ -71,6 +71,14 @@ In `4DYUCHIGX_RENDER` (#84), every block is ported to C. The three real function
 - `__asm int 3` and `__asm nop`, as in `4DyuchiGXGFunc`.
 
 None of it is floating-point, so the outputs match exactly. The SSE normal calculation in `VLMeshObject.cpp` and the other blocks inside comments are left as they are.
+
+The rest of the client's inline assembly (#84) is ported to C too:
+- **`4DYUCHIGXEXECUTIVE`:** `CreateGXObject`, `CreateGXLight` and `CreateGXDecal` take their objects from memory pools, not `new`, and each copied the vtable pointer of a dummy made with `new` into the object with `movsd`. That's now `CopyVTable` in `executive_asm.cpp`, which copies one pointer (8 bytes in a 64-bit build, where `movsd` copied 4).
+- **`4DyuchiFileStorage`:** `IsSpace`, `SScanf` (sscanf for a file in a pack file) and the call in `CoStorage::FSScanf` that passed its own arguments on to `SScanf` or `fscanf`, now `ScanWithArgs`, which uses `vfscanf` in C. They're in `storage_asm.cpp` with the `Search*` functions `SScanf` uses, whose pointer comparisons and offsets no longer go through `int`. `SScanf` returns how many bytes it read. If a field is left once it's at the end, the assembly's release build moved on by the field's address, which `FSScanf` then clamped to the end of the file; the C version stays at the end, so `FSScanf` ends in the same place. `StorageCompare` doesn't run that case, since the address differs from build to build.
+- **`[Lib]BaseNetwork`:** the index creator (`ICAllocIndex`, `ICFreeIndex`, `InitializeIndexDesc`, in `create_index.cpp`) and the spin lock around switching the message queue (`SwitchQueEnter`, `SwitchQueLeave`, now in `basenetwork_asm.cpp`), which uses `InterlockedCompareExchange`. The index table had one entry too few, so the last index was written past its end; it now has `dwMaxNum+1`, as `4DyuchiNET_Latest`'s copy already did.
+- **`__asm int 3` and `__asm nop`** in those libraries, `SoundLib`, `[Client]LUNA` and the rest of the `4DyuchiGRX_myself97` files the executive compiles, as in `4DyuchiGXGFunc`.
+
+None of it is floating-point except `SScanf`'s `%f`, which calls `atof` in both versions, so the outputs match exactly. Left alone: blocks inside comments; `RDTSC_BEGIN` and `RDTSC_END` in `4DyuchiGXGFunc/global.h`, which nothing uses; `MSSBreakPoint` in the Miles header (`SoundLib/mss/mss.h`); and the launchers, patcher and crash reporter (`[Client]LogReporter`), which are out of scope (#83).
 
 ## 4DyuchiNET
 

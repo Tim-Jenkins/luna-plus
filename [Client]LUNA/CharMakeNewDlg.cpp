@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 //=================================================================================================
 //	FILE		: CCharMakeNewDlg.cpp
 //	PURPOSE		: For new dialog for create character.
@@ -1038,7 +1039,7 @@ void CCharMakeNewDlg::ChangeText()
 //cStatic* GetStatic( LONG num ) { return m_pStatic[ num ] ; }
 cStatic* CCharMakeNewDlg::GetStatic( LONG num )
 {
-	if( num >= MAX_STATIC_COUNT ) _asm int 3 ;
+	if( num >= MAX_STATIC_COUNT ) __debugbreak();
 
 	return m_pStatic[ num ] ;
 }

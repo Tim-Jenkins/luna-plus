@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "create_index.h"
+#include "../4DyuchiGRX_common/InlineAsm.h"
 
 void InitializeIndexDesc(void* pEntry,DWORD dwNum);
 
@@ -15,14 +16,17 @@ BOOL CIndexCreator::Initialize(DWORD dwMaxNum)
 	InitializeIndexDesc(m_pIndexList,m_dwMaxIndexNum);
 	m_pBaseDesc = m_pIndexList;
 
-	m_ppIndexDescTable = new INDEX_DESC*[m_dwMaxIndexNum];
-	memset(m_ppIndexDescTable,0,sizeof(INDEX_DESC*)*m_dwMaxIndexNum);
+	// Indexes run from 1 to dwMaxNum, so the table needs dwMaxNum+1 entries; it had dwMaxNum, and
+	// the last index was written past its end (as 4DyuchiNET's copy already fixed).
+	m_ppIndexDescTable = new INDEX_DESC*[m_dwMaxIndexNum+1];
+	memset(m_ppIndexDescTable,0,sizeof(INDEX_DESC*)*(m_dwMaxIndexNum+1));
 
 	m_dwMaxIndexNum--;
 
 	return TRUE;
 }
 
+#if LUNA_INLINE_ASM
 DWORD __declspec(naked) ICAllocIndex(CIndexCreator* pIC)
 {
 	__asm
@@ -60,7 +64,23 @@ lb_return:
 		ret
 	}
 }
+#else
+// Takes the first free index off the list (0 if there's none).
+DWORD ICAllocIndex(CIndexCreator* pIC)
+{
+	INDEX_DESC*	pDesc = pIC->m_pBaseDesc;
+	if (!pDesc)
+		return 0;
 
+	DWORD	dwIndex = pDesc->m_dwIndex;
+	pIC->m_pBaseDesc = pDesc->m_pNext;
+	pIC->m_ppIndexDescTable[dwIndex] = pDesc;
+	pIC->m_dwIndexNum++;
+	return dwIndex;
+}
+#endif
+
+#if LUNA_INLINE_ASM
 void __declspec(naked) ICFreeIndex(CIndexCreator* pIC,DWORD dwIndex)
 {
 	__asm
@@ -102,6 +122,20 @@ lb_return:
 		ret
 	}
 }
+#else
+// Puts an index back at the front of the free list; nothing if it isn't allocated.
+void ICFreeIndex(CIndexCreator* pIC,DWORD dwIndex)
+{
+	INDEX_DESC*	pDesc = pIC->m_ppIndexDescTable[dwIndex];
+	if (!pDesc)
+		return;
+
+	pIC->m_ppIndexDescTable[dwIndex] = NULL;
+	pDesc->m_pNext = pIC->m_pBaseDesc;
+	pIC->m_pBaseDesc = pDesc;
+	pIC->m_dwIndexNum--;
+}
+#endif
 
 CIndexCreator::~CIndexCreator()
 {
@@ -118,6 +152,7 @@ CIndexCreator::~CIndexCreator()
 
 }
 
+#if LUNA_INLINE_ASM
 void __declspec(naked) InitializeIndexDesc(void* pEntry,DWORD dwNum)
 {
 	__asm
@@ -161,3 +196,17 @@ lb_loop:
 	}
 
 }
+#else
+
+// Links the descriptors into a free list holding the indexes 1 .. dwNum.
+void InitializeIndexDesc(void* pEntry,DWORD dwNum)
+{
+	INDEX_DESC*	pDesc = (INDEX_DESC*)pEntry;
+
+	for (DWORD i = 0; i < dwNum; i++)
+	{
+		pDesc[i].m_dwIndex = i + 1;
+		pDesc[i].m_pNext = (i + 1 < dwNum ? pDesc + i + 1 : NULL);
+	}
+}
+#endif

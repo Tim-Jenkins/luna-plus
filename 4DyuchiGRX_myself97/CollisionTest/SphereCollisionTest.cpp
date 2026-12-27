@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 //#include	"../../4DyuchiGXExecutive/GXObject.h"
 #include	"../myself97common.h"
@@ -117,7 +118,7 @@ void	SphereCollisionTest(CoExecutive* pExecutive, CoGXObject* pThis, COLLISION_T
 	gColl.dwDObj	=	pClipper->GetTargetBuffer( (CGXMapObject***)&ppFoundDObjTmp, GX_MAP_OBJECT_TYPE_OBJECT);
 	// 버퍼보다 더 많이 들어온 경우 체크.
 	if( gColl.dwDObj > cMaxObjCount)
-		_asm int 3;
+		__debugbreak();
 	// 이쪽의 버퍼로 카피한다.
 	if( gColl.dwDObj)
 		memcpy( gColl.pDFound, ppFoundDObjTmp, sizeof(CGXMapObject*)*gColl.dwDObj);
@@ -130,7 +131,7 @@ void	SphereCollisionTest(CoExecutive* pExecutive, CoGXObject* pThis, COLLISION_T
 	gColl.dwSObj	=	pClipper->GetTargetBuffer( (CGXMapObject***)&ppFoundSObj, GX_MAP_OBJECT_TYPE_STRUCT);
 	// 버퍼보다 더 많이 들어온 경우.
 	if( gColl.dwSObj > cMaxSObjCount)
-		_asm int 3;
+		__debugbreak();
 	// 버퍼 카피.
 	if( gColl.dwSObj)
 		memcpy( gColl.pSObj, ppFoundSObj, sizeof(CGXStaticMapObject*)*gColl.dwSObj);
@@ -159,7 +160,7 @@ lbPassStaticTree:
 	
 	gColl.dwEventBoxCount =	pClipper->GetTargetBuffer( (CGXMapObject***)&ppFoundDObjTmp, GX_MAP_OBJECT_TYPE_TRIGGER);
 	if( gColl.dwEventBoxCount > cMaxEventBoxCount)
-		_asm int 3;
+		__debugbreak();
 	if( gColl.dwEventBoxCount)
 		memcpy( gColl.pEventBox, ppFoundDObjTmp, sizeof(CGXMapObject*)*gColl.dwEventBoxCount);
 
@@ -262,7 +263,7 @@ lbPassStaticTree:
 							float		fGab	=	VECTOR3Length( &Gab);
 							if( fGab > 0.1f)
 							{
-								_asm int 3;		// 그런데 그게 황당할 정도로 빗나가면 좀 곤란하다.
+								__debugbreak();		// 그런데 그게 황당할 정도로 빗나가면 좀 곤란하다.
 							}
 						}
 						lastMeetOut	=	out;
@@ -273,7 +274,7 @@ lbPassStaticTree:
 						dwLastMeetObjNum	=	dwTriIndex;
 					}
 				}
-				_asm nop;
+				__nop();
 			}
 		}
 
@@ -284,7 +285,7 @@ lbPassStaticTree:
 			{
 				if( gColl.pbObjCheck[dwLastMeetObjNum] == TRUE)
 				{
-					_asm nop;
+					__nop();
 					// 충돌 끝내고 딱 여기까지 민 다음 리턴.
 //					*pCandidate		=	lastMeetOut.MeetPivot;
 					pCollTestResult->Candidate	=	lastMeetOut.MeetPivot;
@@ -301,11 +302,11 @@ lbPassStaticTree:
 			{
 				if( gColl.pbTriChecked[dwLastMeetObjNum] == TRUE)
 				{
-					_asm nop;
+					__nop();
 //					*pCandidate		=	lastMeetOut.MeetPivot;
 //					goto	lbReturn;
 				}
-				_asm nop;
+				__nop();
 				gColl.pbTriChecked[dwLastMeetObjNum]		=	TRUE;
 			}
 
@@ -339,7 +340,7 @@ lbPassStaticTree:
 //				case	GXSCHEDULE_PROC_MSG_COLLISION_RETURN_REFLECT:
 //					break;
 				default:
-					_asm int 3;
+					__debugbreak();
 			}
 
 		}
@@ -368,7 +369,7 @@ lbPassStaticTree:
 
 		if( dwTempLoopCount > 100)
 		{
-			_asm int 3;				// 너무 루프를 많이 돌았다.
+			__debugbreak();				// 너무 루프를 많이 돌았다.
 		}
 	} //while
 
@@ -409,7 +410,7 @@ lbReturn:
 
 	if( dwTempLoopCount > 5)
 	{
-		_asm nop;
+		__nop();
 	}
 
 	return	;
@@ -497,7 +498,7 @@ BOOL TestMovingSphereMeetSphere( COLLISION_OUT* pOut,  COLLISION_IN* pIn, BOUNDI
 		// 약간 겹치는걸로 판별.
 		if( pOut->fMeetTime < 0.01f)
 		{
-			_asm nop;			// 도대체 어느정도나 들어갈 것인가.?
+			__nop();			// 도대체 어느정도나 들어갈 것인가.?
 		}
 
 	}
@@ -534,7 +535,7 @@ void	PushSphere(VECTOR3* pOutCandidate, COLLISION_OUT* pIn, VECTOR3* pTo, float 
 	{
 		//	이런 결과가 나와선 안된다.
 		//	충돌 테스트 하는 함수에서 처음부터 t를 '-'를 내놓으면 안된다.
-//		_asm int 3;
+//		__debugbreak();
 //		a		=	fRadius;			// 어느 a가 옳은가?
 	}
 
@@ -619,7 +620,7 @@ lbReturn:
 
 
 //	if( pOut->MeetPlane.v3Up.x < 600000.0f)
-//		_asm int 3;
+//		__debugbreak();
 
 	return	TRUE;			// 끝.
 }
@@ -804,7 +805,7 @@ BOOL	TestMovingSphereMeetLine( COLLISION_OUT* pOut, COLLISION_IN* pIn, VECTOR3* 
 		float	fDist	=	VECTOR3Length( &(A-M)  );
 		if( fDist > pIn->fRadius)
 			return	FALSE;		
-		_asm nop;
+		__nop();
 	}
 
 	pOut->fMeetTime	=	t;

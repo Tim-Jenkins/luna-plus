@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "map.h"
 #include "gxdefault.h"
 #include "GXObject.h"
@@ -17,7 +18,7 @@ CGXMap::CGXMap()
 BOOL CGXMap::Initialize(CoExecutive* pExecutive,GXMapSchedulePROC pProc,DWORD dwMaxObjectNum)
 {
 	if (m_pClipper)
-		__asm int 3
+		__debugbreak();
 
 	m_pExecutive = pExecutive;
 
@@ -120,7 +121,7 @@ BOOL CGXMap::InsertSTM(I3DStaticModel* pStaticModel, DWORD BuildFlag)
 
 #ifdef _DEBUG
 	if (m_pSTMGXMapObjList)
-		__asm int 3
+		__debugbreak();
 #endif
 	DWORD		i;
 	if (!pStaticModel)
@@ -155,7 +156,7 @@ BOOL CGXMap::InsertHField(IHeightField* pHField)
 		goto lb_return;
 #ifdef _DEBUG
 	if (m_pGXHFieldMapObjList)
-		__asm int 3
+		__debugbreak();
 #endif
 	m_pHField = pHField;
 	m_pHField->AddRef();

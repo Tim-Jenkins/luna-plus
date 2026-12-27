@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // MStaticObjectTree.cpp: implementation of the MStaticObjectTree class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -54,12 +55,12 @@ DWORD MStaticObjectTree::AddTriangle( VECTOR3* IN pTri)
 {
 	if( muiTemp >= muiTriCount)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	0;
 	}
 	if( muiTriCount == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	0;
 	}
 //	memcpy( mpTri[muiTemp].pVertex, pTri, sizeof(VECTOR3)*3);
@@ -76,7 +77,7 @@ DWORD MStaticObjectTree::AddTriangle( VECTOR3* IN pTri)
 	Box.Max	=	Box.Min	=	mpTri[muiTemp].BS.v3Point;
 
 	if( muiTemp == 9)
-		_asm nop;
+		__nop();
 
 	int		i;
 	for( i = 0; i < 3; i++)
@@ -132,7 +133,7 @@ BOOL MStaticObjectTree::BuildTree(UINT dwDensity)
 	for( i = 0; i*i*i <= muiGridCount; i++)	;
 	muiGridCount	=	i+1;			// mdwGridCount는 한 축당 그리드의 갯수.
 	if( muiGridCount > 11)
-		_asm int 3;		// 너무 크지 않은가...
+		__debugbreak();		// 너무 크지 않은가...
 
 //	muiGridCount	=	2;
 
@@ -362,7 +363,7 @@ DWORD MStaticObjectTree::FindTriWithSphere( DWORD* pBuff, DWORD dwBuffSize, BOUN
 #ifdef	_DEBUG
 		if( j > dwBuffSize)
 		{
-			_asm int 3;			// 주어진 버퍼보다 결과물이 많다.
+			__debugbreak();			// 주어진 버퍼보다 결과물이 많다.
 			return	j-1;
 		}
 #endif
@@ -520,7 +521,7 @@ DWORD MStaticObjectTree::FindTriWithBOUNDING_CAPSULE( DWORD* pIndexBuff, DWORD d
 #ifdef	_DEBUG
 		if( j > dwBuffSize)
 		{
-			_asm int 3;			// 주어진 버퍼보다 결과물이 많다.
+			__debugbreak();			// 주어진 버퍼보다 결과물이 많다.
 			return	j-1;
 		}
 #endif

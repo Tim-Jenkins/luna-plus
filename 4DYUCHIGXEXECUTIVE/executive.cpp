@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "gxobject.h"
 #include "GXEventTriggerObject.h"
 #include "executive.h"
@@ -6,6 +7,7 @@
 #include "../4DyuchiGRX_myself97/CheckClock.h"
 #include <crtdbg.h>
 #include "GXDefault.h"
+#include "executive_asm.h"
 
 extern LONG			g_lComponent;
 
@@ -52,13 +54,13 @@ DWORD __stdcall DefaultErrorHandleProc(ERROR_TYPE type,DWORD dwErrorPriority,voi
 		szErrorType	=	"ERROR_TYPE_FILE_NOT_FOUND";
 		break;
 	default:
-		_asm int 3;
+		__debugbreak();
 	}
 
 	PrintfDebugString(":DefaultErrorHandleProc %s, %s\n",szErrorType, szStr);
 
 	if (!dwErrorPriority)
-		__asm int 3
+		__debugbreak();
 	return 0;
 }
 
@@ -70,7 +72,7 @@ void CoExecutive::CheckHandle(GXMAP_OBJECT_HANDLE gxh)
 		char	txt[512];
 		wsprintf(txt,"Invalid GXMapObjectHandle : %x\n",gxh);
 		OutputDebugString(txt);
-		__asm int 3;
+		__debugbreak();
 	}
 
 }
@@ -83,7 +85,7 @@ void CoExecutive::CheckGXLightsList(CoGXLight* pInLight)
 	{
 		pLight = (CoGXLight*)ITGetItemSequential(m_pIndexItemTableGXLight,i);
 		if (pLight == pInLight)
-			__asm int 3
+			__debugbreak();
 	}
 }
 
@@ -95,7 +97,7 @@ void CoExecutive::CheckGXObjectsList(CoGXObject* pInObject)
 	{
 		pGXO = (CoGXObject*)ITGetItemSequential(m_pIndexItemTableGXObject,i);
 		if (pGXO == pInObject)
-			__asm int 3
+			__debugbreak();
 	}
 }
 
@@ -107,7 +109,7 @@ void CoExecutive::CheckGXTriggersList(CoGXEventTrigger* pInTrigger)
 	{
 		pGXT = (CoGXEventTrigger*)ITGetItemSequential(m_pIndexItemTableGXTrigger,i);
 		if (pGXT == pInTrigger)
-			__asm int 3
+			__debugbreak();
 	}
 }
 void CoExecutive::CheckGXDecalsList(CGXDecal* pInDecal)
@@ -118,7 +120,7 @@ void CoExecutive::CheckGXDecalsList(CGXDecal* pInDecal)
 	{
 		pGXD = (CGXDecal*)ITGetItemSequential(m_pIndexItemTableGXDecal,i);
 		if (pGXD == pInDecal)
-			__asm int 3
+			__debugbreak();
 	}
 }
 
@@ -286,7 +288,7 @@ BOOL __stdcall CoExecutive::InitializeFileStorage(DWORD dwMaxFileNum,DWORD dwMax
 
 	if (hr != S_OK)
 	{
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 	bResult = InitializeFileStorageCommon(dwMaxFileNum,dwMaxFileHandleNumAtSameTime,dwMaxFileNameLen,accessMethod,pPackFileList,dwNum, bFileShareMode);
@@ -1559,7 +1561,7 @@ lb_load:
 				}
 			}
 lb_search_exit:
-			__asm nop
+			__nop();
 		}
 	}
 lb_return:
@@ -1745,7 +1747,7 @@ lb_load:
 				}
 			}
 lb_search_exit:
-			__asm nop
+			__nop();
 		}/*
 		for (i=0; i<dwLoadModelNum; i++)
 		{
@@ -1845,7 +1847,7 @@ GXMAP_HANDLE __stdcall CoExecutive::CreateGXMap(GXMapSchedulePROC pProc,void* pD
 	{
 #ifdef _DEBUG
 		PrintfDebugString("이미 GXMap이 존재하는 상태에서 CreateGXMap()을 호출하였다. (Did you forget to delete previous GXMap?\n");
-		__asm int 3
+		__debugbreak();
 #endif
 		delete m_pgxMap;
 	}
@@ -1864,7 +1866,7 @@ GXMAP_HANDLE __stdcall CoExecutive::CreateGXMap(GXMapSchedulePROC pProc,void* pD
 	{
 #ifdef _DEBUG
 		PrintfDebugString("Fail to CreateGXMap(), number of GXMapObjects is over than initiali number\n");
-		__asm int 3
+		__debugbreak();
 #endif
 		m_dwMaxMapObjectsNum  =  dwCurGXMapObjectNum + 1024;
 	}
@@ -2022,13 +2024,7 @@ CoGXObject*	CoExecutive::AddGXObject(MODEL_HANDLE* pModelHandle,DWORD dwModelNum
 	
 
 
-	__asm
-	{
-		; new 를 사용하지 않으므로 더미 인스턴스를 하나 만들어 함수테이블을 복사한다.
-		mov		esi,dword ptr[pDummy]
-		mov		edi,dword ptr[pObj]
-		movsd		
-	}
+	CopyVTable(pObj,pDummy);	// in executive_asm.cpp, with a C version (#84)
 
 lb_return:
 	return pObj;
@@ -2049,7 +2045,7 @@ GXLIGHT_HANDLE CoExecutive::CreateGXLight(LIGHT_DESC* pDesc,GXLightSchedulePROC 
 	{
 #ifdef _DEBUG
 		PrintfDebugString("Fail to CreateGXLight(),Fail to LALAlloc()\n");
-		__asm int 3
+		__debugbreak();
 #endif
 		goto lb_return;
 	}
@@ -2066,7 +2062,7 @@ GXLIGHT_HANDLE CoExecutive::CreateGXLight(LIGHT_DESC* pDesc,GXLightSchedulePROC 
 		pLight = NULL;
 #ifdef _DEBUG
 		PrintfDebugString("Fail to CreateGXLight(),Fail to ITAddItem()\n");
-		__asm int 3
+		__debugbreak();
 #endif
 		goto lb_return;
 	}
@@ -2078,13 +2074,7 @@ GXLIGHT_HANDLE CoExecutive::CreateGXLight(LIGHT_DESC* pDesc,GXLightSchedulePROC 
 	
 
 
-	__asm
-	{
-		; new 를 사용하지 않으므로 더미 인스턴스를 하나 만들어 함수테이블을 복사한다.
-		mov		esi,dword ptr[pDummy]
-		mov		edi,dword ptr[pLight]
-		movsd		
-	}
+	CopyVTable(pLight,pDummy);	// in executive_asm.cpp, with a C version (#84)
 
 
 	if (m_pgxMap)
@@ -2847,7 +2837,7 @@ BOOL __stdcall CoExecutive::GXMStaticShadeMap(DWORD dwAmbientColor,LIGHT_DESC* p
 	
 		dwObjNumPerLight = m_Clipper.GetMeshObjects(pMapObjectShade,8192);
 		if (dwObjNumPerLight > 8192)
-			__asm int 3
+			__debugbreak();
 
 
 		if (!dwObjNumPerLight)
@@ -3217,7 +3207,7 @@ BOOL __stdcall CoExecutive::LoadMapScript(char* szFileName,LOAD_CALLBACK_FUNC pF
 	if( m_pgxMap)
 	{
 		PrintfDebugString("CoExecutive::LoadMapScript() 이전 맵이 해제가 안되었는데 LoadMapScript가 다시 호출됬다. (Previous map is not Released!!!)\n");
-		_asm int 3;
+		__debugbreak();
 	}
 	DeleteGXMap(m_pgxMap);
 	m_pgxMap = (CGXMap*)CreateGXMap(NULL,0,NULL);	
@@ -3848,7 +3838,7 @@ DWORD __stdcall CoExecutive::Process()
 
 	if( m_dwTickIncrease >= 2)
 	{
-//		_asm int 3;
+//		__debugbreak();
 	}
 
 	frame_inc	=	0;
@@ -4013,7 +4003,7 @@ void __stdcall CoExecutive::Render()
 	DWORD		dwTickPerFrame		=	m_dwTicksPerFrame;
 	float		fTimeScale	=	float( dwTickIncrease)	/	float(dwTickPerFrame);
 	if( fTimeScale > 1.0f || fTimeScale < 0.0f)
-		_asm int 3;
+		__debugbreak();
 
 
 	
@@ -4130,7 +4120,7 @@ void __stdcall CoExecutive::Render()
 
 
 	DWORD	j;
-	_asm nop;
+	__nop();
 
 	// 랜더링 위치 보간.
 	iObjNum		=	m_pgxMap->GetRenderTargetBuffer(&ppGXMapObjList, GX_MAP_OBJECT_TYPE_OBJECT);
@@ -4495,7 +4485,7 @@ BOOL __stdcall CoExecutive::ImmDeleteGXLight(GXLIGHT_HANDLE gxh)
 	if (!pLight)
 	{
 		
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 	
@@ -4653,13 +4643,7 @@ lb_fail:
 
 	CGXDecal*	pDummy;
 	pDummy = m_pDummyGXDecal;
-	__asm
-	{
-		; new 를 사용하지 않으므로 더미 인스턴스를 하나 만들어 함수테이블을 복사한다.
-		mov		esi,dword ptr[pDummy]
-		mov		edi,dword ptr[pDecal]
-		movsd		
-	}
+	CopyVTable(pDecal,pDummy);	// in executive_asm.cpp, with a C version (#84)
 
 
 
@@ -4678,7 +4662,7 @@ lb_fail:
 		dwFindTri		=	GetLowClock()	-	dwFindTri;
 		if( dwResult > dwMaxTriCount)
 		{
-			_asm int 3;
+			__debugbreak();
 			dwResult	=	dwMaxTriCount;			// 만약 한계를 넘으면 할 수 있는 한 끝까지 채우고,
 		}
 		if( dwResult == 0)
@@ -4690,14 +4674,14 @@ lb_fail:
 			VECTOR3*	pSTriBuff	=	ppSObjBuff[i]->GetTree()->GetTriBuffer();
 			DWORD	TriCount	=	pDecal->AddTri( &(pSTriBuff[pTempTriIndexBuff[j]*3]));
 			if( TriCount != 0)
-				_asm nop;
+				__nop();
 
 
 		}
 		dwAddTri	=	GetLowClock()	-	dwAddTri;
 
 		dwAddOneObject	=	GetLowClock()	-	dwAddOneObject;
-		_asm nop;
+		__nop();
 	}
 	dwFindTriClock	=	GetLowClock()	-	dwFindTriClock;
 
@@ -4710,7 +4694,7 @@ lb_fail:
 
 	if( bResult == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 		goto lb_fail;
 	}
 
@@ -4844,7 +4828,7 @@ void CoExecutive::GXOSetAcceleratedVelocity( GXOBJECT_HANDLE gxh, VECTOR3* pv3Ve
 	CheckHandle(gxh);
 #endif
 //	((CoGXObject*)gxh)->SetAcceleratedVelocity(pv3Velocity);
-	_asm int 3;
+	__debugbreak();
 }
 */
 
@@ -4862,7 +4846,7 @@ BOOL CoExecutive::GXOIsLanding( GXOBJECT_HANDLE gxh)
 /*
 void CoExecutive::GXOSetApplyVelocityFlag( GXOBJECT_HANDLE gxh, BOOL bApply)
 {
-	_asm int 3;
+	__debugbreak();
 #ifdef	_DEBUG
 	CheckHandle(gxh);
 #endif
@@ -4879,7 +4863,7 @@ DWORD CoExecutive::GetCurrentGameFrame(void)
 /*
 void CoExecutive::GXOGetVelocity( GXOBJECT_HANDLE gxo, VECTOR3* pOutVelocity)
 {
-	_asm int 3;
+	__debugbreak();
 #ifdef	_DEBUG
 	CheckHandle(gxo);
 #endif

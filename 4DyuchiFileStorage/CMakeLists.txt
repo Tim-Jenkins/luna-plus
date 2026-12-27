@@ -6,6 +6,7 @@ add_library(4DyuchiFileStorage SHARED
   "dllmain.cpp"
   "factory.cpp"
   "PackFile.cpp"
+  "storage_asm.cpp"
   "Script1.rc"
 )
 set_target_properties(4DyuchiFileStorage PROPERTIES OUTPUT_NAME FileStorage)

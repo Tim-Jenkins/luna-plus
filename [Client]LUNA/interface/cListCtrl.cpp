@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // cListCtrl.cpp: implementation of the cListCtrl class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -107,7 +108,7 @@ void cListCtrl::Render()
 		headRect.bottom = headRect.top + 1;
 #ifdef	_DEBUG
 		if( pColumnSize[l] == 0)
-			_asm int 3;
+			__debugbreak();
 //		리스트 컨트롤 ui 스크립트에서 #CREATE 에 집어넣은 숫자가 #COLS 에 집어넣은 숫자보다 크면 이런 일이 일어난다.
 //		스크립트 체크																											2007/03/27 - 이진영
 #endif

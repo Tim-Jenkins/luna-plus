@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "cScriptManager.h"
 #include "../GlobalEventFunc.h"
@@ -1102,503 +1103,503 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCHARGAGE :			// $CHARGAGE
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CGuageDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eLISTDLG :				// $LISTDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cListDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eLISTDLGEX :			// $LISTDLGEX
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cListDialogEx, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCHARINFODLG :			// $CHARINFODLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CCharacterDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eINVENTORYDLG :		// $INVENTORYDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CInventoryExDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eSTALLOPTIONDLG :		// $STALLOPTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CStallKindSelectDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eBUYSTALLDLG :			// $BUYSTALLDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CStreetBuyStall, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eBUYREGDLG :			// $BUYREGDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CBuyRegDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eSTALLSELLDLG :		// $STALLSELLDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CStreetStall, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eNPCCHATDLG :			// $NPCCHATDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cNpcScriptDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCHARMAKEDLG :			// $CHARMAKEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CCharMakeNewDlg *)GetInfoFromFile(new CCharMakeNewDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMONEYDLG :			// $MONEYDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CMoneyDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eNPCSHOPDLG :			// $NPCSHOPDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CDealDialog, &fp);
 			else
-				__asm int 3;	
+				__debugbreak();	
 			break;
 		case eQUICKSLOTDLG :		// $QUICKSLOTDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cQuickDlg, &fp);
 			else
-				__asm int 3;	
+				__debugbreak();	
 			break;
 		case ePA_MEMBER1DLG :		// $PA_MEMBER1DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePA_MEMBER2DLG :		// $PA_MEMBER2DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePA_MEMBER3DLG :		// $PA_MEMBER3DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePA_MEMBER4DLG :		// $PA_MEMBER4DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePA_MEMBER5DLG :		// $PA_MEMBER5DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePA_MEMBER6DLG :		// $PA_MEMBER6DLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyMemberDlg *)GetInfoFromFile(new CPartyMemberDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePARTYSETDLG :			// $PARTYSETDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyBtnDlg *)GetInfoFromFile(new CPartyBtnDlg, &fp);
 			else
-				__asm int 3;			
+				__debugbreak();			
 			break;
 		case ePA_CREATEDLG :		// $PA_CREATEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyCreateDlg *)GetInfoFromFile(new CPartyCreateDlg, &fp);
 			else
-				__asm int 3;			
+				__debugbreak();			
 			break;
 		case ePA_INVITEDLG :		// $PA_INVITEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CPartyInviteDlg *)GetInfoFromFile(new CPartyInviteDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eANI :					// $ANI
 			if((fp.GetString())[0] == '{')
 				dlg = (cAni *)GetInfoFromFile(new cAni, &fp);
 			else
-				__asm int 3;	
+				__debugbreak();	
 			break;
 		case eMOUSEPOINTER :		// $MOUSEPOINTER
 			if((fp.GetString())[0] == '{')
 				dlg = (CMousePointer *)GetInfoFromFile(new CMousePointer, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eSTORAGEDLG :			// $STORAGEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CStorageDialog *)GetInfoFromFile(new CStorageDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eFRIENDDLG :			// $FRIENDDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CFriendDialog *)GetInfoFromFile(new CFriendDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eNOTEDLG :				// $NOTEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CNoteDialog *)GetInfoFromFile(new CNoteDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMINNOTEDLG :			// $MINNOTEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CMiniNoteDialogWrite *)GetInfoFromFile(new CMiniNoteDialogWrite, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eFRIENDINVITEDLG :		// $FRIENDINVITEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CMiniFriendDialog *)GetInfoFromFile(new CMiniFriendDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eREVIVALDLG :			// $REVIVALDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CReviveDialog*)GetInfoFromFile(new CReviveDialog, &fp);
 			else
-				__asm int 3;			
+				__debugbreak();			
 			break;
 		case eCHANNELDLG :			// $CHANNELDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CChannelDialog*)GetInfoFromFile(new CChannelDialog, &fp);
 			else
-				__asm int 3;			
+				__debugbreak();			
 			break;
 		case eMAINMENUDLG :			// $MAINMENUDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CExitDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMONSTERMETERDLG :		// $MONSTERMETERDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHMonstermeterDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eOPTIONDLG :			// $OPTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new COptionDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eTRADEDLG :			// $TRADEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CExchangeDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePKLOOTINGDLG :		// $PKLOOTINGDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CPKLootingDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCNADVICEDLG :			// $CNADVICEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChinaAdviceDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eDISSOLUTIONDLG :		// $DISSOLUTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CDissolveDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMINIMAPDLG :			// $MINIMAPDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CMiniMapDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eBIGMAPDLG :			// $BIGMAPDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CBigMapDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eTARGETDLG :			// $TARGETDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CMonsterGuageDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eDIVIDEBOX :			// $DIVIDEBOX
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cDivideBox, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMONEYDIVIDEBOX :			// $MONEYDIVIDEBOX
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cMoneyDivideBox, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eLOADINGDLG :			// $LOADINGDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CLoadingDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eUPGRADEDLG :			// $UPGRADEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CEnchantDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eMIXDLG :				// $MIXDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CMixDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 			// 080916 LUJ, 아이템 합성 창, $COMPOSEDLG
 		case eCOMPOSEDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CComposeDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eREINFORCEDLG :		// $REINFORCEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CReinforceDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		// 080218 LUJ, 옵션 부여 창
 		case eAPPLYOPTIONDLG :		// $APPLYOPTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CApplyOptionDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;		
 		case eSERVERSELECTDLG :		// $SERVERSELECTDLG
 			if( (fp.GetString())[0] == '{' )
 				dlg = (cDialog*)GetInfoFromFile( new CServerListDialog, &fp );
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eQUESTDLG :			// $QUESTDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CQuestTotalDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eGUILDCREATEDLG :		// $GUILDCREATEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildCreateDialog, &fp);
 				else
-					__asm int 3;	
+					__debugbreak();	
 				break;
 		case eGUILDUNIONCREATEDLG :	// $GUILDUNIONCREATEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog*)GetInfoFromFile(new CGuildUnionCreateDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDDLG :			// $GUILDDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDINVITEDlG :		// $GUILDINVITEDlG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildInviteDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 			break;
 		case eGUILDMARKDLG :		// $GUILDMARKDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildMarkDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDLEVELUPDLG :		// $GUILDLEVELUPDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildLevelUpDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDNICKNAMEDLG :	// $GUILDNICKNAMEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildNickNameDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDRANKDLG :		// $GUILDRANKDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildRankDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDWAREHOUSEDLG :	// $GUILDWAREHOUSEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildWarehouseDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eITEMMALLWAREHOUSE :	// $ITEMMALLWAREHOUSE
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CItemShopDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGFWARDECLAREDLG:		// $GFWARDECLAREDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGFWarDeclareDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGFWARRESULTDLG :		// $GFWARRESULTDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGFWarResultDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGFWARINFODLG :		// $GFWARINFODLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGFWarInfoDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDWARINFODLG :		// $GUILDWARINFODLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGuildWarInfoDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eCHALLWORLDCREATEDLG :	// $CHALLWORLDCREATEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CShoutDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGTBATTLETABLE_8:
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGTStandingDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGDTVIEWDLG :			// $GDTVIEWDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGTBattleListDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGTSCORETIMEDLG :	// $GTSCORETIMEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CGTScoreInfoDialog, &fp);
 				else
-					__asm int 3;			
+					__debugbreak();			
 				break;
 		case eRFDATAGUIDEDLG :		// $RFDATAGUIDEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CReinforceGuideDialog, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eKSDLG :				// $KSDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (cDialog *)GetInfoFromFile(new CKeySettingTipDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eGUILDNOTEDLG :		// $GUILDNOTEDLG
 				if((fp.GetString())[0] == '{')
 					dlg = (CGuildNoteDlg *)GetInfoFromFile(new CGuildNoteDlg, &fp);
 				else
-					__asm int 3;
+					__debugbreak();
 				break;
 		case eALLYNOTEDLG :			// $ALLYNOTEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CUnionNoteDlg *)GetInfoFromFile(new CUnionNoteDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eGUILDNOTICEDLG :		// $GUILDNOTICEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (CGuildNoticeDlg *)GetInfoFromFile(new CGuildNoticeDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCHATWINDOWDLG:		// $CHATWINDOWDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CChattingDlg, &fp);
 			else
-				__asm int 3;	
+				__debugbreak();	
 			break;
 		case eCHARMAKEPROFILEDLG :	//$CHARMAKEPROFILEDLG
 				if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CProfileDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 				break;
 		case eCHARDEL :				// $CHARDEL
 				if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CCertificateDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 				break;
 		case eMENUDLG :				// $MENUDLG
 				if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CMainSystemDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 				break;
 		case eJOINOPTIONDLG :		// $JOINOPTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog*)GetInfoFromFile(new CGuildJoinDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eSKILLDLG :			// $SKILLDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog*)GetInfoFromFile(new cSkillTreeDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eNIDLG :				// $NIDLG
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog*)GetInfoFromFile(new cNpcImageDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eDATEMATCHINGDLG :		// $DATEMATCHINGDLG
 			if((fp.GetString())[0] == '{')
@@ -1607,7 +1608,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(pDateMatching, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eIDENTIFICATIONDLG :	// $IDENTIFICATIONDLG
 			if((fp.GetString())[0] == '{')
@@ -1615,7 +1616,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CIdentification, &fp) ;
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eFAVORICONDLG :		// $FAVORICONDLG
 			if((fp.GetString())[0] == '{')
@@ -1623,14 +1624,14 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CFavorIcon, &fp) ;					
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eCHATTING :			// $CHATTING
 			if((fp.GetString())[0] == '{')
 			{					
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eTRAININGDLG :			// $TRAININGDLG
 			if((fp.GetString())[0] == '{')
@@ -1638,7 +1639,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new cSkillTrainingDlg, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eFAMILYDLG :			// $FAMILYDLG
 			if((fp.GetString())[0] == '{')
@@ -1646,7 +1647,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CFamilyDialog, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eFAMILYCREATEDLG :		// $FAMILYCREATEDLG
 			if((fp.GetString())[0] == '{')
@@ -1654,7 +1655,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CFamilyCreateDialog, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eFAMILYMARKDLG :		// $FAMILYMARKDLG
 			if((fp.GetString())[0] == '{')
@@ -1662,7 +1663,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CFamilyMarkDialog, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eFAMILYNICKNAMEDLG :	// $FAMILYNICKNAMEDLG
 			if((fp.GetString())[0] == '{')
@@ -1670,7 +1671,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile(new CFamilyNickNameDialog, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 		case eGUILDWAREHOUSERANKDLG :	// $GUILDWAREHOUSERANKDLG
 			if((fp.GetString())[0] == '{')
@@ -1678,7 +1679,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile( new CGuildWarehouseRankDialog, &fp);
 			}
 			else
-				_asm int 3;
+				__debugbreak();
 			break;
 
 		case eQUESTQUICKVIEWDLG :	// "$QUESTQUICKVIEWDLG											// 퀘스트 알림이 다이얼로그를 위한 파트.
@@ -1687,7 +1688,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile((cWindow*)(new CQuestQuickViewDialog), &fp) ;		// 퀘스트 알림이 다이얼로그를 생성하여 윈도우를 초기화 한다.
 			}
 			else
-				_asm int 3 ;
+				__debugbreak();
 			break ;
 		case eGUILDREVIVALDLG :		// "$GUILDREVIVALDLG
 			if((fp.GetString())[0] == '{')
@@ -1695,74 +1696,74 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = (cDialog*)GetInfoFromFile((cWindow*)(new CGuildRevivalDialog), &fp);
 			}
 			else
-				_asm int 3 ;
+				__debugbreak();
 			break ;
 		case eFARM_BUY_DLG :		// $FARM_BUY_DLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHFarmBuyDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eFARM_UPGRADE_DLG :	// $FARM_UPGRADE_DLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHFarmUpgradeDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePROGRESSDLG :			// $PROGRESSDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CProgressDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eFARM_MANAGE_DLG :		// $FARM_MANAGE_DLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHFarmManageDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eTUTORIALDLG :			// $TUTORIALDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cTutorialDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eHELPERDLG :			// $HELPERDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cHelperDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eTUTORIALBTNDLG :		//$TUTORIALBTNDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cTutorialBtnDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eITEMPOPUPDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cItemPopupDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eMAPMOVEDLG :			//$MAPMOVEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cMapMoveDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eDATEZONELISTDLG :		//$DATEZONELISTDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHDateZoneListDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eCHALLENGEZONELISTDLG ://$CHALLENGEZONELISTDLG   2007.11.15
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHChallengeZoneListDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		// desc_hseos_데이트 존_01
 		// S 데이트 존 추가 added by hseos 2008.01.24
@@ -1770,20 +1771,20 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSHChallengeZoneClearNo1Dlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		// E 데이트 존 추가 added by hseos 2008.01.24
 		case eCHANGENAMEDLG :		// $CHANGENAMEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cChangeNameDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		case eNUMBERPAD_DLG :		// "$NUMBERPAD_DLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cNumberPadDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		//---KES AUTONOTE
@@ -1791,14 +1792,14 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CAutoNoteDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eAUTOANSWERDLG:		// "$AUTOANSWERDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CAutoAnswerDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		//-----------------
 
@@ -1807,42 +1808,42 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CShoutDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		//---KES 상점점검색
 		case eSTORESEARCHDLG:		// "$STORESEARCHDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CStoreSearchDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 		// 080414 LUJ, 외양 변경 창
 		case eBODYCHANGEDLG:		// "$SBODYCHANGEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CBodyChangeDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eFISHINGDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CFishingDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break;
 
 		case eFISHINGGAUGEDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CFishingGaugeDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break;
 
 		case eFISHINGPOINTDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CFishingPointDialog, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break;
 
 		// 080403 LYW --- cScriptManager : Add dialogs for chatroom system.
@@ -1850,97 +1851,97 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomMainDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eCHATROOMCREATEDLG :	// "$CHATROOMCREATEDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomCreateDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eCHATROOMDLG :				// "$CHATROOMDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eCHATROOMGUESTLISTDLG :	// "$CHATROOMGUESTLISTDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomGuestListDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eCHATROOMOPTIONDLG :		// "$CHATROOMOPTIONDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomOptionDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		case eCHATROOMJOINDLG :			// "$CHATROOMJOINDLG
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CChatRoomJoinDlg, &fp) ;
 			else
-				__asm int 3 ;
+				__debugbreak();
 			break ;
 
 		//case eCHATROOMLOBBYDLG :			// "$CHATROOMLOBBYDLG
 		//	if((fp.GetString())[0] == '{')
 		//		dlg = GetInfoFromFile(new CChatRoomLobbyDlg, &fp) ;
 		//	else
-		//		__asm int 3 ;
+		//		__debugbreak();
 		//	break ;	
 		case eFARMANIMALDLG :
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CAnimalDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case ePET_INFO_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CPetInfoDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case ePET_UI_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new cDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case ePET_RES_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CPetResurrectionDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eGTRESULTDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CGTResultDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eGTBATTLETABLE_16:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CGTStandingDialog16, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eGTENTRYEDITDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CGTEntryEditDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eCOOKDLG:
@@ -1948,14 +1949,14 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 				dlg = GetInfoFromFile(new CCookDlg, &fp);
 			// 080929 LYW --- cScriptManager : 공성 깃발 정보 다이얼로그 추가.
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eSIEGEWARFALGDLG :
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CSiegeWarFlagDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 			// 080930 LYW --- cScriptManager : 페이드 인/아웃 다이얼로그 추가.
@@ -1963,27 +1964,27 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CFadeDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case ePOPUPMENUDLG :
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CPopupMenuDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		// 090422 ShinJS --- 탈것을 위한 팝업메뉴 다이얼로그 추가
 		case eRIDEPOPUPMENUDLG :
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CRidePopupMenuDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		// 090413 ONS 전직 가이드 다이얼로그 추가.
 		case eGRADECLASS_TU_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CGradeClassDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090323 pdy 하우징 설치 UI추가
@@ -1991,7 +1992,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CHousingRevolDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090330 pdy 하우징 창고 UI추가
@@ -1999,7 +2000,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingWarehouseDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090409 pdy 하우징 하우스 검색 UI추가
@@ -2007,7 +2008,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHouseSearchDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090410 pdy 하우징 하우스 이름설정 UI추가
@@ -2015,7 +2016,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHouseNameDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090414 pdy 하우징 꾸미기포인트 보상 UI추가
@@ -2023,7 +2024,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingDecoPointDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		//090507 pdy 하우징 액션 팝업매뉴 UI추가
@@ -2031,14 +2032,14 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingActionPopupMenuDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eHOUSING_MAINPOINT_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingMainPointDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		
@@ -2046,14 +2047,14 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingWarehouseButtonDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eHOUSINGWEBDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingWebDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		// 090525 ShinJS --- Party 다른맵에 있는 유저에 대해 초대시 이름을 입력하는 Dialog 추가
@@ -2061,28 +2062,28 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = GetInfoFromFile(new CInputNameDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eHOUSING_DECOMODE_BT_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cHousingDecoModeBtDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		
 		case eNPC_NOTICE_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cNpcNoticeDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		case eTRIGGER_TIMER_DLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CTriggerTimerDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 			// 091106 LUJ, 리미트 던젼 창 추가
@@ -2090,7 +2091,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new CLimitDungeonDialog, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 			// 100111 ONS 부가적인 버튼 다이얼로그 추가
@@ -2098,7 +2099,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (cDialog *)GetInfoFromFile(new cAdditionalButtonDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCristalEmpireBonusDialog:
 			if((fp.GetString())[0] == '{')
@@ -2127,50 +2128,50 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 			if((fp.GetString())[0] == '{')
 				dlg = (CMiniNoteDialogRead *)GetInfoFromFile(new CMiniNoteDialogRead, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCONSIGNMENTGUIDEDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (CConsignmentDlg *)GetInfoFromFile(new CConsignmentGuideDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCONSIGNMENTDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (CConsignmentDlg *)GetInfoFromFile(new CConsignmentDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eWORLDMAPDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (CWorldMapDlg *)GetInfoFromFile(new CWorldMapDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		//Monster TargetDlg 추가
 		case eMONSTERTARGETDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cMonsterTargetDlg*)GetInfoFromFile(new cMonsterTargetDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eBOSSTARGETDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cMonsterTargetDlg*)GetInfoFromFile(new cBossTargetDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eBATTLEGUAGEDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cBattleGuageDlg*)GetInfoFromFile(new cBattleGuageDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 		case eCHARACTERGUAGEDLG:
 			if((fp.GetString())[0] == '{')
 				dlg = (cCharacterTargetDlg*)GetInfoFromFile(new cCharacterTargetDlg, &fp);
 			else
-				__asm int 3;
+				__debugbreak();
 			break;
 
 		}
@@ -2182,7 +2183,7 @@ cWindow * cScriptManager::GetDlgInfoFromFile(char * filePath, char* mode)
 cWindow * cScriptManager::GetCtrlInfo(cWindow * wnd, char * buff, CMHFile * fp)
 {
 	if( 0 == strcmp( "$CHATTING", buff))
-		_asm nop;
+		__nop();
 	ASSERT(wnd);
 	cWindow*	window		=	NULL;
 		DWORD	dwItem;
@@ -2395,12 +2396,12 @@ cWindow * cScriptManager::GetCtrlInfo(cWindow * wnd, char * buff, CMHFile * fp)
 				break;
 
 			default:
-				_asm int 3;
+				__debugbreak();
 				break;
 				}
 		}
 		else 
-			_asm int 3;			// 모르는 키워드.
+			__debugbreak();			// 모르는 키워드.
 
 
 	return wnd;
@@ -2413,19 +2414,19 @@ void cScriptManager::InitTokenHash()
 	//// GetDlgInfoFromFile()용 해시.
 	//m_hDlgInfoHash	=	VBHCreate();
 	//if( m_hDlgInfoHash == 0)
-	//	_asm int 3;
+	//	__debugbreak();
 
 	////GLOBAL_FUNC_DLL	BOOL			__stdcall	VBHInitialize(VBHASH_HANDLE pHash,DWORD dwMaxBucketNum,DWORD dwMaxSize,DWORD dwMaxItemNum);
 	//DWORD	dwDlgInfoTableSize	=	sizeof( g_szDlgInfoTable);
 	//DWORD	dwDlgInfoTableNum	=	dwDlgInfoTableSize / 50;				// 50은 char[50].
 	//BOOL	bInit	=	VBHInitialize( m_hDlgInfoHash, dwDlgInfoTableNum, 50, dwDlgInfoTableNum + 4 );
 	//if( bInit == FALSE)
-	//	_asm int 3;
+	//	__debugbreak();
 	//for( DWORD i = 0; i < dwDlgInfoTableNum; i++)
 	//{
 	//	void* pTemp	=	VBHInsert( m_hDlgInfoHash, i, g_szDlgInfoTable[i], strlen( g_szDlgInfoTable[i]) );
 	//	if( pTemp == 0)
-	//		_asm int 3;
+	//		__debugbreak();
 	//}
 
 	BOOL	bInit = FALSE ;
@@ -2433,38 +2434,38 @@ void cScriptManager::InitTokenHash()
 	// GetCtrlInfo()용 해시.
 	m_hCtrlInfoHash	=	VBHCreate();
 	if( m_hCtrlInfoHash == 0)
-		_asm int 3;
+		__debugbreak();
 	DWORD	dwCtrlInfoTableSize	=	sizeof( g_szCtrlInfoTable);
 	DWORD	dwCtrlInfoTableNum	=	dwCtrlInfoTableSize / 50;				// 50은 char[50].
 	bInit	=	VBHInitialize( m_hCtrlInfoHash, dwCtrlInfoTableNum+4, 50, dwCtrlInfoTableNum+4);
 	if( bInit == FALSE)
-		_asm int 3;
+		__debugbreak();
 	for( DWORD i = 0; i < dwCtrlInfoTableNum; i++)
 	{
 		int	iLen	=	strlen( g_szCtrlInfoTable[i]);
 		void* pTemp	=	VBHInsert( m_hCtrlInfoHash, i, g_szCtrlInfoTable[i], iLen);
 		if( pTemp == 0)
-			_asm int 3;
+			__debugbreak();
 	}
 
 	// GetInfoFromFile()용 해시.
 	m_hPropertyInfoHash		=	VBHCreate();
 	if( m_hPropertyInfoHash == 0)
-		_asm int 3;
+		__debugbreak();
 	DWORD	dwPropertyInfoTableSize	=	sizeof( g_szPropertyInfoTable);
 	DWORD	dwPropertyInfoTableNum	=	dwPropertyInfoTableSize / 50;				// 50은 char[50].
 	bInit	=	VBHInitialize( m_hPropertyInfoHash, dwPropertyInfoTableNum+4, 50, dwPropertyInfoTableNum+4);
 	if( bInit == FALSE)
-		_asm int 3;
+		__debugbreak();
 	for( DWORD i = 0; i < dwPropertyInfoTableNum; i++)
 	{
 		int	iLen	=	strlen( g_szPropertyInfoTable[i]);
 		void* pTemp	=	VBHInsert( m_hPropertyInfoHash, i, g_szPropertyInfoTable[i], iLen);
 		if( pTemp == 0)
-			_asm int 3;
+			__debugbreak();
 	}
 
-	_asm nop;
+	__nop();
 }
 
 // 파서를 위한 해시 말기화(?).
@@ -2476,7 +2477,7 @@ void cScriptManager::ReleaseTokenHash()
 		VBHRelease( m_hPropertyInfoHash);
 	}
 	else
-		_asm int 3;
+		__debugbreak();
 
 	if( m_hCtrlInfoHash)
 	{
@@ -2484,7 +2485,7 @@ void cScriptManager::ReleaseTokenHash()
 		VBHRelease( m_hCtrlInfoHash);
 	}
 	else
-		_asm int 3;
+		__debugbreak();
 
 	// 080114 LYW --- cScriptManager : Dialog 해쉬 테이블을 사용하지 않도록 처리 함.
 	/*if( m_hDlgInfoHash)
@@ -2493,9 +2494,9 @@ void cScriptManager::ReleaseTokenHash()
 		VBHRelease( m_hDlgInfoHash);
 	}
 	else
-		_asm int 3;*/
+		__debugbreak();*/
 
-	_asm nop;
+	__nop();
 }
 
 cWindow * cScriptManager::GetInfoFromFile(cWindow * wnd, CMHFile * fp)
@@ -3586,7 +3587,7 @@ cWindow * cScriptManager::GetInfoFromFile(cWindow * wnd, CMHFile * fp)
 					break;
 
 				default:
-					_asm int 3;
+					__debugbreak();
 			}
 		}
 	}

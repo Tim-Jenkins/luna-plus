@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // StatusIconDlg.cpp: implementation of the CStatusIconDlg class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -72,7 +73,7 @@ void CStatusIconDlg::AddIcon(CObject* pObject,WORD StatusIconNum, DWORD ItemIdx,
 		return;
 
 	if(StatusIconNum >= eStatusIcon_Max)
-		__asm int 3;
+		__debugbreak();
 	
 	++m_IconCount[StatusIconNum];
 
@@ -96,7 +97,7 @@ void CStatusIconDlg::AddQuestTimeIcon( CObject* pObject,WORD StatusIconNum )
 {
 	if( pObject != m_pObject )	return;
 	if(StatusIconNum >= eStatusIcon_Max)
-		__asm int 3;
+		__debugbreak();
 	
 	++m_IconCount[StatusIconNum];
 
@@ -116,7 +117,7 @@ void CStatusIconDlg::RemoveIcon(CObject* pObject,WORD StatusIconNum, DWORD ItemI
 		return;
 
 	if(StatusIconNum >= eStatusIcon_Max)
-		__asm int 3;
+		__debugbreak();
 
 	if(m_IconCount[StatusIconNum] == 0)
 		return;
@@ -146,7 +147,7 @@ void CStatusIconDlg::RemoveQuestTimeIcon( CObject* pObject,WORD StatusIconNum )
 	if(pObject != m_pObject)	return;
 
 	if(StatusIconNum >= eStatusIcon_Max)
-		__asm int 3;
+		__debugbreak();
 
 	if(m_IconCount[StatusIconNum] == 0)	return;
 	

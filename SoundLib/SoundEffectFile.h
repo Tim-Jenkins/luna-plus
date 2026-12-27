@@ -7,6 +7,7 @@
 
 #if _MSC_VER > 1000
 #pragma once
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #endif // _MSC_VER > 1000
 
 class CMilesSoundLib;
@@ -29,7 +30,7 @@ public:
 	SOUND_ERROR_CODE Create( char* szFileName, void* hHashHandle, DWORD dwIndex, CMilesSoundLib* pSoundLib);			// 생성자.
 	void Delete();// 소멸자. Release하는 순간 레퍼런스 카운터가 0이면 외부에서 호출된다.
 
-	void*	GetHashIndex(void)	{if( (DWORD)m_hHashHandle == 0xffffffff) _asm {int 3}	return m_hHashHandle;	}
+	void*	GetHashIndex(void)	{if( (DWORD)m_hHashHandle == 0xffffffff) __debugbreak();	return m_hHashHandle;	}
 	DWORD	GetSoundLibIndex(void) { return	m_dwSoundLibIndex; }
 
 	void*	GetWaveBuffer(void){ return m_pWaveData;}

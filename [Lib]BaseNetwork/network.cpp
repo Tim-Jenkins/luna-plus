@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "network.h"
 #include "define.h"
@@ -23,7 +24,7 @@ void CNetwork::ReleaseSocket()
 {
 	if( WSACleanup() == SOCKET_ERROR )
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 
 }
@@ -278,7 +279,7 @@ CNetwork::~CNetwork()
 {	
 	if( !_CrtCheckMemory() )
 	{
-		_asm int 3
+		__debugbreak();
 	}
 	if (m_socketListen != INVALID_SOCKET)
 		closesocket(m_socketListen);
@@ -292,7 +293,7 @@ CNetwork::~CNetwork()
 
 	if( !_CrtCheckMemory() )
 	{
-		_asm int 3
+		__debugbreak();
 	}
 	
 	if (m_ppConnectionTable)
@@ -308,7 +309,7 @@ CNetwork::~CNetwork()
 	}
 	if( !_CrtCheckMemory() )
 	{
-		_asm int 3
+		__debugbreak();
 	}
 
 	ReleaseSocket();
@@ -316,7 +317,7 @@ CNetwork::~CNetwork()
 
 	if( !_CrtCheckMemory() )
 	{
-		_asm int 3
+		__debugbreak();
 	}
 
 }

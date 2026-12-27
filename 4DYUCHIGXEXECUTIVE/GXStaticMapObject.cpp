@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "GXStaticMapObject.h"
 #include "map.h"
 #include "executive.h"
@@ -154,7 +155,7 @@ void	CGXStaticMapObject::BuildBSPTree()
 		GetEIP(&dwAddr);
 		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
 #else
-		__asm int 3;
+		__debugbreak();
 #endif
 		this->m_pTree->DeleteAll();
 

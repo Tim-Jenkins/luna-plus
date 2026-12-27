@@ -33,7 +33,7 @@
 	#include "FamilyDialog.h"
 	#include "ObjectBalloon.h"
 	#include "OBalloonName.h"
-	#include "../FreeImage/FreeImage.h"
+	#include "ImageFile.h"
 	#include "cImageSelf.h"
 	#include "../Monstermeter/SHMonstermeterDlg.h"
 	#include "../Farm/SHFarmManageDlg.h"
@@ -3811,37 +3811,13 @@ BOOL CSHFamilyManager::CLI_RequestRegistEmblem(char* pszBmpName)
 #if !defined(_AGENTSERVER) && !defined(_MAPSERVER_)
 	char cImgData[EMBLEM_BUFSIZE];
 
- 	FIBITMAP* pBitMap = FreeImage_Load(FIF_BMP, pszBmpName, BMP_DEFAULT);
-	BITMAPINFO* pBitInfo = FreeImage_GetInfo(pBitMap);
-
-	if( (pBitMap == 0) || (pBitInfo == 0) )
+	if(FALSE == LoadMarkImage565(pszBmpName, EMBLEM_WIDTH, EMBLEM_HEIGHT, cImgData))
 	{
 		char szTmp[256];
 		sprintf(szTmp, "%s.bmp", pszBmpName);
-		pBitMap = FreeImage_Load(FIF_BMP, szTmp, BMP_DEFAULT);
-		pBitInfo = FreeImage_GetInfo(pBitMap);
-		if( (pBitMap == 0) || (pBitInfo == 0) )
+		if(FALSE == LoadMarkImage565(szTmp, EMBLEM_WIDTH, EMBLEM_HEIGHT, cImgData))
 			return FALSE;
 	}
-	//사이즈가 틀림
-	if( pBitInfo->bmiHeader.biHeight != EMBLEM_HEIGHT ||
-		pBitInfo->bmiHeader.biWidth != EMBLEM_WIDTH )
-		return FALSE;
-
-	FIBITMAP* pConvertedBitmap = FreeImage_ConvertTo16Bits565(pBitMap);
-
-	int bytesPerLine = EMBLEM_WIDTH*EMBLEM_BPP;
-	BYTE* pData = FreeImage_GetBits(pConvertedBitmap);
-	for(int y=0;y<EMBLEM_HEIGHT;++y)
-	{
-		memcpy(
-			&cImgData[(EMBLEM_HEIGHT-y-1)*bytesPerLine],
-			&pData[y*bytesPerLine],
-			bytesPerLine);
-	}
-	
-	FreeImage_Unload(pBitMap);
-	FreeImage_Unload(pConvertedBitmap);
 
 	PACKET_FAMILY_EMBLEM msg;
 

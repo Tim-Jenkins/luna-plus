@@ -363,6 +363,7 @@ add_executable(LUNAClient WIN32
   "input/UserInput.cpp"
   "MHNetwork.cpp"
   "Crypt.cpp"
+  "ImageFile.cpp"
   "../[CC]Header/AESFile.cpp"
   "../[CC]Header/CommonCalcFunc.cpp"
   "../[CC]Header/CommonGameFunc.cpp"
@@ -523,13 +524,11 @@ luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
 
 target_link_libraries(LUNAClient PRIVATE
   LUNAClientBrowser
-  "${CMAKE_CURRENT_SOURCE_DIR}/FreeImage/FreeImage.lib"
   comctl32 strmiids vfw32 imm32 wsock32 dinput8 dxguid version
 )
 add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)
 
-# FreeImage (guild/family marks, screenshots) is a prebuilt third-party DLL kept in the repo.
-add_custom_command(TARGET LUNAClient POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "${CMAKE_CURRENT_SOURCE_DIR}/FreeImage/FreeImage.dll" "$<TARGET_FILE_DIR:LUNAClient>"
-)
+# stb_image reads the guild and family mark .bmp files and turns screenshots into .jpg files
+# (ImageFile.cpp). It replaced FreeImage, a prebuilt 32-bit DLL (#84). Header-only, from vcpkg.
+find_path(STB_INCLUDE_DIRS "stb_image.h" REQUIRED)
+target_include_directories(LUNAClient PRIVATE "${STB_INCLUDE_DIRS}")

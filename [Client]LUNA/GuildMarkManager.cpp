@@ -4,7 +4,7 @@
 #include "GuildMarkImg.h"
 #include "GuildMark.h"
 #include "cImageSelf.h"
-#include "FreeImage/FreeImage.h"
+#include "ImageFile.h"
 #include "MHFile.h"
 #include "ObjectManager.h"
 
@@ -227,33 +227,10 @@ BOOL CGuildMarkManager::ChangeGuildMarkSyn(DWORD GuildIdx, const char* filename)
 
 BOOL CGuildMarkManager::ReadBitInfoFromFile(char* filename,char* imgData)
 {
-//	FIBITMAP* pBitMap = FreeImage_LoadBMP(filename);
-	FIBITMAP* pBitMap = FreeImage_Load(FIF_BMP, filename, BMP_DEFAULT);
-
-	const BITMAPINFO* pBitInfo = FreeImage_GetInfo(pBitMap);
-
-	if( !	pBitInfo											||
-		!	pBitInfo											||
-			pBitInfo->bmiHeader.biHeight	!= GUILDMARKHEIGHT	||
-			pBitInfo->bmiHeader.biWidth		!= GUILDMARKWIDTH )
+	if(FALSE == LoadMarkImage565(filename, GUILDMARKWIDTH, GUILDMARKHEIGHT, imgData))
 	{
 		return FALSE;
 	}
-
-	FIBITMAP*	pConvertedBitmap	= FreeImage_ConvertTo16Bits565( pBitMap );
-	const int	bytesPerLine		= GUILDMARKWIDTH * GUILDMARKBPP;
-	BYTE*		pData				= FreeImage_GetBits( pConvertedBitmap );
-
-	for(int row=0;row< GUILDMARKHEIGHT; ++row)
-	{
-		memcpy(
-			&imgData[ ( GUILDMARKHEIGHT - row - 1 ) * bytesPerLine ],
-			&pData[ row * bytesPerLine ],
-			bytesPerLine );
-	}
-	
-	FreeImage_Unload(pBitMap);
-	FreeImage_Unload(pConvertedBitmap);
 
 	return TRUE;
 }

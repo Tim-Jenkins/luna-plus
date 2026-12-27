@@ -37,7 +37,7 @@
 #include "BigmapDlg.h"
 #include "cMsgBox.h"
 #include "PartyIconManager.h"
-#include "FreeImage/FreeImage.h"
+#include "ImageFile.h"
 #include "ItemShopDialog.h"
 #include "StatusIconDlg.h"
 #include "ItemManager.h"
@@ -975,22 +975,8 @@ void CMacroManager::PM_ScreenCapture()
 		CHATMGR->AddMsg( CTC_SYSMSG, CHATMGR->GetChatMsg(386) );					// 스크린 캡쳐 실패 메시지를 출력한다.
 	}
 
-	FIBITMAP* pBitmap = FreeImage_Load(FIF_TARGA, fname, TARGA_DEFAULT);			// 프리 이미지 정보를 로드한다.
-	
-	if(pBitmap)																		// 이미지 정보가 유효하면,
-	{
-		DeleteFile(fname);															// 파일을 삭제한다.
-
-		int len = strlen(fname);													// 파일명의 길이를 구한다.
-
-		fname[len-3] = 'j';															// 파일명에 jpg를 추가한다.
-		fname[len-2] = 'p';
-		fname[len-1] = 'g';
-
-		FreeImage_SaveJPEG(pBitmap,fname,JPEG_QUALITYSUPERB);						// jpg 이미지로 저장을 한다.
-
-		FreeImage_Unload(pBitmap);													// 받아온 이미지 정보를 반환한다.
-	}
+	// CaptureScreen writes a .tga under the .jpg name; this makes it a real .jpg.
+	ConvertScreenshotToJpeg(fname, fname);
 }
 
 void CMacroManager::PM_UseMainQuickSlotItem( int nMacroEvent )

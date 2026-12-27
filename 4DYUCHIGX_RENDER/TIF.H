@@ -34,6 +34,7 @@ struct STRIPINFO
     unsigned int StripOffsets;
 	unsigned int StripByteCounts;
 };
+static_assert(sizeof(STRIPINFO) == 8, "STRIPINFO is read from TIF files");
 struct IFDHEADER
 {
 	unsigned short Tag;
@@ -41,6 +42,7 @@ struct IFDHEADER
 	unsigned int Count;
 	unsigned int Value;
 };
+static_assert(sizeof(IFDHEADER) == 12, "IFDHEADER is read from TIF files");
 
 
 struct TIFHEADER
@@ -51,6 +53,7 @@ struct TIFHEADER
 };
 
 #pragma pack(pop)
+static_assert(sizeof(TIFHEADER) == 8, "TIFHEADER is read from TIF files");
 
 class CTiff
 {

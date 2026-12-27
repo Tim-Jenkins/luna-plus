@@ -2,7 +2,7 @@
 
 CBaseMeshObject::CBaseMeshObject()
 {
-	memset((char*)this+4,0,sizeof(CBaseMeshObject)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CBaseMeshObject)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 
 

@@ -59,7 +59,9 @@ BOOL CD3DResourceBufferHeap::Initialize(CD3DResourceManager* pResourceManager,DW
 	m_dwUnitNumPerD3DRCBufferPool = dwMaxUnitsNumPerBuffer;
 	m_dwSizePerD3DRCBufferPool = m_dwUnitNumPerD3DRCBufferPool*m_dwUnitSize;
 	m_dwMassMemorySize = m_dwSizePerD3DRCBufferPool*m_dwMaxD3DRCBufferNum;
-	m_pMassMemory = (char*)m_dwUnitSize;
+	// A fake base address (the heap only hands out offsets into the D3D buffers), as GXGFunc's heap
+	// does it (#84).
+	m_pMassMemory = (char*)(DWORD_PTR)m_dwUnitSize;
 
 	
 
@@ -190,7 +192,7 @@ lb_alloc:
 	}
 
 	DWORD	dwFrontBoundaryIndex,dwRelativeMemAddr;
-	dwRelativeMemAddr = (DWORD)p - (DWORD)m_pMassMemory;
+	dwRelativeMemAddr = (DWORD)(p - m_pMassMemory);
 	dwFrontBoundaryIndex = dwRelativeMemAddr / m_dwSizePerD3DRCBufferPool;
 
 #ifdef _DEBUG
@@ -237,7 +239,7 @@ lb_alloc:
 		wsprintf(txt,"Fail toCD3DResourceBufferHeap::AllocVB() (p - m_pMassMemory) is not aligned, File : %s , Line : %d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 
@@ -283,7 +285,7 @@ void CD3DResourceBufferHeap::ReleaseBuffer(void* pHandle)
 #ifdef _DEBUG
 
 	DWORD	dwRelativeMemAddr;
-	dwRelativeMemAddr = (DWORD)pHeapItemDesc->pMem - (DWORD)m_pMassMemory;
+	dwRelativeMemAddr = (DWORD)(pHeapItemDesc->pMem - m_pMassMemory);
 	dwFrontBoundaryIndex = dwRelativeMemAddr / m_dwSizePerD3DRCBufferPool;
 
 	if (pHeapItemDesc->dwD3DRCBufferVBPoolIndex != dwFrontBoundaryIndex)
@@ -321,7 +323,7 @@ void CD3DResourceBufferHeap::ReleaseBuffer(void* pHandle)
 	VHPFree(m_pHeap,pHeapItemDesc->pMem);
 #endif
 	
-	pHeapItemDesc->pMem = (char*)0xcccccccc;
+	pHeapItemDesc->pMem = (char*)(DWORD_PTR)0xcccccccc;
 
 	m_dwAllocatedItemNum--;
 }

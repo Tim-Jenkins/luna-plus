@@ -17,7 +17,7 @@ public:
 	DWORD						GetTexFlag() {return m_dwTexFlag;}
 	BOOL						HasTexture()	{return dwSuccessMask;}
 	LPDIRECT3DTEXTURE9			GetTexture();
-	IMAGE_HEADER*				GetImageHeader() {return (IMAGE_HEADER*)( dwSuccessMask & (DWORD)(m_pTexContainer->GetImageHeader()) );}
+	IMAGE_HEADER*				GetImageHeader() {return dwSuccessMask ? m_pTexContainer->GetImageHeader() : NULL;}
 	CBaseTextureContainer*		GetTexContainer() {return m_pTexContainer;}
 	
 

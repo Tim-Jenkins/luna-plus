@@ -135,7 +135,7 @@ VBCACHE_ITEM* CVBCache::AllocVBCacheItem(VBCACHE_KEY* pKey,DWORD dwVerticesNum)
 		wsprintf(txt,"Fail to CVBCache::AllocVBCacheItem() !pVBItem->VB.GetVerticesNum(), File : %s , Line : %d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 
@@ -166,14 +166,14 @@ void CVBCache::FreeVBCacheItem(DWORD dwNum)
 	{
 		pDelItem = m_ppVBCacheItemAllocated[i];
 #ifdef _DEBUG
-		if (!pDelItem->pSearchHandle || (DWORD)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)pDelItem->pSearchHandle == 0xdddddddd)
+		if (!pDelItem->pSearchHandle || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xdddddddd)
 		{
 			char	txt[512];
 			memset(txt,0,512);
 			wsprintf(txt,"Fail toCVBCache::FreeVBCacheItem() !pDelItem->pSearchHandle, File : %s , Line : %d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			
 		}
 #endif
@@ -183,8 +183,8 @@ void CVBCache::FreeVBCacheItem(DWORD dwNum)
 		
 #ifdef _DEBUG
 		pDelItem->dwIndexInAllocatedTable = 0xcccccccc;
-		pDelItem->pSearchHandle = (ITEM_CONTAINER*)0xcccccccc;
-		pDelItem->pMem = (BYTE*)0xcccccccc;
+		pDelItem->pSearchHandle = (ITEM_CONTAINER*)(DWORD_PTR)0xcccccccc;
+		pDelItem->pMem = (BYTE*)(DWORD_PTR)0xcccccccc;
 #else
 		pDelItem->dwIndexInAllocatedTable = NULL;
 		pDelItem->pSearchHandle = NULL;
@@ -228,14 +228,14 @@ lb_search:
 
 		
 #ifdef _DEBUG
-		if (!pDelItem->pSearchHandle || (DWORD)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)pDelItem->pSearchHandle == 0xdddddddd)
+		if (!pDelItem->pSearchHandle || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xdddddddd)
 		{
 			char	txt[512];
 			memset(txt,0,512);
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithIDIMeshObject() !pDelItem->pSearchHandle, File : %s , Line : %d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			
 		}
 #endif
@@ -244,8 +244,8 @@ lb_search:
 	
 #ifdef _DEBUG
 		pDelItem->dwIndexInAllocatedTable = 0xcccccccc;
-		pDelItem->pSearchHandle = (ITEM_CONTAINER*)0xcccccccc;
-		pDelItem->pMem = (BYTE*)0xcccccccc;
+		pDelItem->pSearchHandle = (ITEM_CONTAINER*)(DWORD_PTR)0xcccccccc;
+		pDelItem->pMem = (BYTE*)(DWORD_PTR)0xcccccccc;
 #else
 		pDelItem->dwIndexInAllocatedTable = NULL;
 		pDelItem->pSearchHandle = NULL;
@@ -281,7 +281,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithIDIMeshObject() !m_ppVBCacheItemAllocated[i], File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	for (i=0; i<m_dwReservedVBCacheItemNum; i++)
@@ -290,7 +290,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithIDIMeshObject() !m_ppVBCacheItemReserved[i], File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	for (i=0; i<m_dwAllocatedVBCacheItemNum; i++)
@@ -299,7 +299,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithIDIMeshObject() m_ppVBCacheItemAllocated[i]->key.pObject == pObject, File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 
@@ -326,14 +326,14 @@ lb_search:
 
 		
 #ifdef _DEBUG
-		if (!pDelItem->pSearchHandle || (DWORD)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)pDelItem->pSearchHandle == 0xdddddddd)
+		if (!pDelItem->pSearchHandle || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xcccccccc || (DWORD)(DWORD_PTR)pDelItem->pSearchHandle == 0xdddddddd)
 		{
 			char	txt[512];
 			memset(txt,0,512);
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithMotionUID() !pDelItem->pSearchHandle, File : %s , Line : %d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			
 		}
 #endif
@@ -342,8 +342,8 @@ lb_search:
 	
 #ifdef _DEBUG
 		pDelItem->dwIndexInAllocatedTable = 0xcccccccc;
-		pDelItem->pSearchHandle = (ITEM_CONTAINER*)0xcccccccc;
-		pDelItem->pMem = (BYTE*)0xcccccccc;
+		pDelItem->pSearchHandle = (ITEM_CONTAINER*)(DWORD_PTR)0xcccccccc;
+		pDelItem->pMem = (BYTE*)(DWORD_PTR)0xcccccccc;
 #else
 		pDelItem->dwIndexInAllocatedTable = NULL;
 		pDelItem->pSearchHandle = NULL;
@@ -379,7 +379,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithMotionUID() !m_ppVBCacheItemAllocated[i], File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	for (i=0; i<m_dwReservedVBCacheItemNum; i++)
@@ -388,7 +388,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithMotionUID() !m_ppVBCacheItemReserved[i], File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	for (i=0; i<m_dwAllocatedVBCacheItemNum; i++)
@@ -397,7 +397,7 @@ lb_return:
 		{
 			wsprintf(txt,"Fail toCVBCache::ClearCacheWithMotionUID() m_ppVBCacheItemAllocated[i]->key.pMotionUID == pMotionUID, File : %s , Line : %d \n",__FILE__,__LINE__);
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 
@@ -432,7 +432,7 @@ lb_public_vb:
 			wsprintf(txt,"Fail to CVBCache::GetVB() dwVertexNum != pVBItem->VB.GetVerticesNum(), File : %s , Line : %d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 

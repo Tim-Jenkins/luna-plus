@@ -624,7 +624,7 @@ void OutputErrorMsg(CoD3DDevice* pRenderer,HRESULT hr,char* szMsg)
 	MessageBox(NULL,txt,"Error",MB_OK);
 	DWORD	dwAddr;
 	GetEIP(&dwAddr);
-	g_pErrorHandleFunc(ERROR_TYPE_DEVICE_NOT_SUPPROT,0,(void*)dwAddr,txt);
+	g_pErrorHandleFunc(ERROR_TYPE_DEVICE_NOT_SUPPROT,0,(void*)(DWORD_PTR)dwAddr,txt);
 }
 
 

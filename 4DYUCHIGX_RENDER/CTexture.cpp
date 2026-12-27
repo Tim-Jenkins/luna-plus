@@ -24,7 +24,8 @@ LPDIRECT3DTEXTURE9 CTexture::GetTexture()
 	if (!m_pTexContainer)
 		goto lb_return;
 
-	pTex = (LPDIRECT3DTEXTURE9)( dwSuccessMask & (DWORD)(m_pTexContainer->GetTexture()) );
+	if (dwSuccessMask)
+		pTex = m_pTexContainer->GetTexture();
 lb_return:
 	return pTex;
 	

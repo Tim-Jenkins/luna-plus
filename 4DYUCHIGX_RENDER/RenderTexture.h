@@ -48,12 +48,9 @@ public:
 	
 	LPDIRECT3DTEXTURE9			GetTexture()
 	{
-		DWORD	dwMask = ~(m_bEnable - 1); 
-		DWORD	pTex = 
-
-			(DWORD)( (dwMask) & (DWORD)m_pTexture ) |		// 1일때 렌더텍스쳐 선택 ,0일때 null
-			(DWORD)( (~dwMask) & (DWORD)m_pDefaultTexture ) ;	// 1일때 null, 0일때 디폴트 텍스쳐
-		return (LPDIRECT3DTEXTURE9)pTex;
+		// The texture when enabled, else the default one (#84: the old code masked the pointers as
+		// DWORDs).
+		return m_bEnable ? m_pTexture : m_pDefaultTexture;
 	};
 	DWORD						GetWidth() {return m_dwWidth;}
 	DWORD						GetHeight() {return m_dwHeight;}

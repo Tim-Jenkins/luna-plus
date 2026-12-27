@@ -6,7 +6,7 @@
 
 C3DSprite::C3DSprite()
 {
-	memset((char*)this+4,0,sizeof(C3DSprite)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(C3DSprite)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 STDMETHODIMP C3DSprite::QueryInterface(REFIID refiid, PPVOID ppv)
 {

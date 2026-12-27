@@ -1,4 +1,5 @@
 #include "hashsearch.h"
+#include <stddef.h>
 
 
 CHashSearch::CHashSearch()
@@ -12,7 +13,10 @@ CHashSearch::CHashSearch()
 BOOL CHashSearch::Initialize(DWORD dwMaxItemNum,DWORD dwUIDNum)
 {
 	m_dwMaxItemNum = dwMaxItemNum;
-	m_dwItemContainerSize = sizeof(ITEM_CONTAINER) - sizeof(DWORD) + sizeof(DWORD)*dwUIDNum;;
+	// Rounded up to a multiple of the pointer size, so the containers' pointers stay aligned in
+	// 64-bit builds (#84). In 32-bit builds it's the size it always was.
+	m_dwItemContainerSize = (DWORD)(offsetof(ITEM_CONTAINER,dwUID) + sizeof(DWORD)*dwUIDNum);
+	m_dwItemContainerSize = (DWORD)((m_dwItemContainerSize + sizeof(void*) - 1) & ~(sizeof(void*) - 1));
 
 	m_dwMaxItemNum = dwMaxItemNum;
 	

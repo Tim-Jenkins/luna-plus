@@ -21,13 +21,20 @@ enum VBCACHE_ITEM_FLAG
 	VBCACHE_ITEM_FLAG_DISABLE = 0x00000001
 };
 
+// CHashSearch hashes and compares a key as sizeof(VBCACHE_KEY)/sizeof(DWORD) DWORDs, so every byte
+// of it counts: keys are cleared before they're filled in, and 64-bit builds name the 4 bytes
+// before the pointers, which would otherwise be padding that copies may leave out (#84).
 struct VBCACHE_KEY
 {
 	DWORD			dwFrame;
+#ifdef _WIN64
+	DWORD			dwReserved;
+#endif
 	void*			pMotionUID;
 	void*			pObject;
 //	DWORD			dwObjCount;
 };
+static_assert(offsetof(VBCACHE_KEY,pMotionUID) == sizeof(void*) && sizeof(VBCACHE_KEY) == sizeof(void*)*3, "VBCACHE_KEY has no padding");
 
 struct VBCACHE_ITEM
 {

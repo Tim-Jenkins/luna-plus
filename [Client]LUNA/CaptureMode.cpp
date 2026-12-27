@@ -19,6 +19,9 @@
 #include "ClientWindow.h"
 #include "GlobalEventFunc.h"
 #include "cChatTipManager.h"
+#include "TutorialManager.h"
+#include "TutorialDlg.h"
+#include "TutorialBtnDlg.h"
 #include "WindowIDEnum.h"
 #include "./Interface/cWindowManager.h"
 #include "./Interface/cEditBox.h"
@@ -354,6 +357,12 @@ namespace
 		// The chat window's tips change at random.
 		CHATTIPMGR->SetActive( FALSE );
 
+		// A new character's tutorial window would cover the hero.
+		if( GAMEIN->GetTutorialDlg() )
+			GAMEIN->GetTutorialDlg()->SetActive( FALSE );
+		if( GAMEIN->GetTutorialBtnDlg() )
+			GAMEIN->GetTutorialBtnDlg()->SetActive( FALSE );
+
 		CAMERA->SetCameraMode( eCM_Free );
 	}
 
@@ -454,6 +463,8 @@ namespace
 					return FALSE;
 
 				Log( "entering the game" );
+				// No tutorial (a new character's would open over the hero). Not saved.
+				TUTORIALMGR->Set_ActiveTutorial( FALSE );
 				CHARSELECT->SendMsgGetChannelInfo();
 				CHARSELECT->SetDisablePick( TRUE );
 				transitionStarted = TRUE;

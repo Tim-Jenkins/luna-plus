@@ -1,0 +1,93 @@
+# The reference scenes (#88): the client's capture mode visits them in this order and saves each
+# as <name>.png. See docs/reference-scenes.md for the keys and how to run it.
+#
+# The account is the local test account from db/seed/local-test.sql (UserLevel 3, so the server
+# takes the GM move command), with one character, Capture, on map 19. LUNA_CAPTURE_ID and
+# LUNA_CAPTURE_PASSWORD override it.
+
+login capture capture
+server 0
+character 0
+
+# Before the game: the server list over the title image, the login box, character select.
+scene title
+view title
+wait 3000
+
+scene login
+view login
+wait 2000
+
+scene charselect
+view charselect
+wait 4000
+
+# The Gate of Alker (map 19) by day, next to Rien, where new characters start. The client has no
+# time of day: each map's light, sky and fog are fixed (Data/Script/Mapset/MAP19.bmhm).
+scene alker-gate-day
+map 19
+position 14700 11900
+face 180
+camera 15 200 1000
+shadows on
+wait 5000
+perf 30
+
+# Shadows on and off, the same view closer.
+scene shadows-on
+map 19
+position 14700 11900
+face 180
+camera 35 150 600
+shadows on
+wait 3000
+
+scene shadows-off
+map 19
+position 14700 11900
+face 180
+camera 35 150 600
+shadows off
+wait 3000
+
+# A field with fog and monsters: the Slimes east of the gate, looking along the ground so the fog
+# in the distance shows. Also the crowded scene the frame times are measured in.
+scene field-fog-monsters
+map 19
+position 26000 9900
+face 90
+camera 5 270 1000
+shadows on
+wait 6000
+perf 30
+
+# Combat with skill effects: the nearest Slime, the basic attack (Tab, 1).
+scene combat
+map 19
+position 26600 9900
+camera 30 220 700
+action attack
+wait 2500
+frames 30
+
+# The main UI windows with text.
+scene ui-character-inventory-skills
+map 19
+position 14700 11900
+camera 30 200 1000
+windows character inventory skills
+wait 3000
+
+scene ui-quests-options
+map 19
+position 14700 11900
+camera 30 200 1000
+windows quests options
+wait 3000
+
+scene ui-bigmap
+map 19
+position 14700 11900
+camera 30 200 1000
+windows bigmap
+wait 3000

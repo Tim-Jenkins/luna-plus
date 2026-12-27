@@ -23,7 +23,7 @@ The tests from `tools/asm-compare` that build on macOS are not built by default;
 - **`4DyuchiGXGFunc`:** a static library, as on Linux.
 - **`4DyuchiFileStorage`:** pack files. A static library, without `dllmain.cpp` (the DLL entry points and COM registration).
 - **`4DyuchiGXGeometry`:** models, motion, height fields and collision. A static library, without `dllmain.cpp`.
-- **The tests in `tools/asm-compare`** but the network ones: `GXGFuncCompare`, `GXGFuncContainerCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare` and `PackFileCompare`, listed in `MACOS_COMPARE_TESTS` in `.github/workflows/build.yml`. CI runs them, and checks that each prints what the 32-bit assembly prints on Windows ([64-bit.md](64-bit.md), "Inline assembly"). `RenderCompare` and `ExecutiveCompare` check only the renderer's and the executive's C versions of the assembly, not the libraries themselves.
+- **The tests in `tools/asm-compare`** but the network ones: `GXGFuncCompare`, `GXGFuncContainerCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare` and `PackFileCompare`, listed in `MACOS_COMPARE_TESTS` in `.github/workflows/build.yml`. CI runs them, and checks that each prints what the 32-bit assembly printed on Windows, kept in `tools/asm-compare/reference` ([64-bit.md](64-bit.md), "Inline assembly"). `RenderCompare` and `ExecutiveCompare` check only the renderer's and the executive's C versions of the assembly, not the libraries themselves.
 
 ## What it doesn't build yet
 

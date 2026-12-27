@@ -4,7 +4,7 @@ How to run the Distribute, Agent and Map servers against a local database, and p
 
 The setup this was written for is a Mac running SQL Server in Docker, plus a Windows 11 ARM VM in UTM that runs the servers and client. The steps are the same on a Windows PC: just run SQL Server wherever is convenient.
 
-On a Mac with Apple Silicon, use an ARM (aarch64) Windows VM, not an emulated x86 one. The servers and client are 32-bit x86, and Windows on ARM runs them with its own x86 emulation, while the rest of Windows runs natively. In an emulated x86 VM (QEMU emulating the whole machine) everything is slow: the client takes about 5 minutes to show the login screen and about 6 minutes to load a map. On an ARM VM those take about 30 seconds and 1 minute. Nothing in these steps changes for ARM: the 32-bit ODBC admin is in `C:\Windows\SysWOW64`, and the 32-bit "SQL Server" ODBC driver comes with Windows.
+On a Mac with Apple Silicon, use an ARM (aarch64) Windows VM, not an emulated x86 one. The servers and client are x64 (64-bit x86; the 32-bit build was removed in #84), and Windows on ARM runs them with its own x64 emulation, while the rest of Windows runs natively. In an emulated x86 VM (QEMU emulating the whole machine) everything is slow: the client takes about 5 minutes to show the login screen and about 6 minutes to load a map. On an ARM VM those take about 30 seconds and 1 minute. Nothing in these steps changes for ARM.
 
 ## 1. Binaries
 
@@ -12,10 +12,10 @@ Every push to `master` builds everything in CI. To download the latest successfu
 
 ```powershell
 $run = gh run list -R Tim-Jenkins/luna-plus --branch master --status success --limit 1 --json databaseId --jq '.[0].databaseId'
-gh run download $run -R Tim-Jenkins/luna-plus -n luna-win32-release -D C:\luna\bin
+gh run download $run -R Tim-Jenkins/luna-plus -n luna-win64-release -D C:\luna\bin
 ```
 
-The C runtime is linked statically, so you don't need a Visual C++ redistributable.
+`luna-win64-release` has the three servers with the DLLs they load (`INetwork.dll`, `DBThread.dll`, `SS3DGFunc.dll`), and the client (`LUNAClient.exe`) with the engine DLLs it loads (`Executive.dll`, `Geometry.dll`, `Renderer.dll`, `FileStorage.dll`, `Network.dll`, `SoundLib.dll`, `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). The C runtime is linked statically, so you don't need a Visual C++ redistributable.
 
 ## 2. Database
 
@@ -43,7 +43,7 @@ From a UTM VM on the default "Shared Network", the Mac is the VM's default gatew
 
 ## 3. ODBC data sources (Windows)
 
-The servers are 32-bit and connect through ODBC data source names, so use the 32-bit ODBC admin, `C:\Windows\SysWOW64\odbcad32.exe`. On the **System DSN** tab, add three DSNs with the "SQL Server" driver:
+The servers are 64-bit and connect through ODBC data source names, so use the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe` (the 32-bit one in `C:\Windows\SysWOW64` keeps a separate list, which servers built before #84 used). On the **System DSN** tab, add three DSNs with the "SQL Server" driver, which comes with Windows:
 
 | Name | Server | Default database |
 |---|---|---|
@@ -72,16 +72,6 @@ Run all three servers from one folder. Each server reads its config relative to 
    Copy the contents of `build/data/` into the folder. Copy `System/Map/<map>.ttb` for each map you run (`20.ttb` at least) from the client install into `System\Map\` if the data didn't include it.
 4. Keep `INetwork.dll` (the `4DyuchiNET_Latest` network library) and `DBThread.dll` next to the server executables. The servers load them like any other DLL; they no longer need registering with `regsvr32` (#12). Servers built before #12 created them through COM and failed with "unregistered Component" unless both were registered with `C:\Windows\SysWOW64\regsvr32.exe`. (Servers built before #24 also needed `MHConsole.dll` from the original server package. The console window is now part of each server.)
 
-### 64-bit servers (optional)
-
-CI also builds 64-bit servers (`luna-win64-release`: the three servers, `INetwork.dll`, `DBThread.dll` and `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). They work with the same 32-bit client and data. To run them:
-1. Make a second folder, e.g. `C:\luna\server64`, set up as above, with the 64-bit binaries in place of the 32-bit ones.
-2. Add the same three DSNs in the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe`. It keeps its own list.
-
-### 64-bit client (optional)
-
-`luna-win64-release` also has a 64-bit client: `LUNAClient.exe` and the engine DLLs it loads (`Executive.dll`, `Geometry.dll`, `Renderer.dll`, `FileStorage.dll`, `Network.dll`, `SoundLib.dll`, `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). Copy them over the 32-bit ones in a copy of the client install. It has no sound yet (#86), and needs the 64-bit `d3dx9_41.dll` (DirectX End-User Runtime, June 2010). Its PDBs are in `luna-win64-release-pdb`.
-
 ## 5. Start the servers
 
 The servers' console windows stay blank, but each server writes logs under `Log\`, and the Map server writes `serverStart.txt`, which lists each startup step it reached. If it stops partway, the last line tells you where.
@@ -106,6 +96,8 @@ The client reads its server list from `system/ServerList.bin` in its install fol
 
 Copy the contents of `build/data/` into the client's install folder too, so its `System/Resource` matches the servers' exactly. Distribute checksums about 50 of those files at login and refuses a client whose copies differ ("Client files have been changed"). After that error, copy `config/local/client/LunaVerInfo.ver` back (the client resets it). (Servers built before #26 was fixed also leave the account's row in `LUNA_MEMBERDB.dbo.LoginTable`; delete it, or the next login fails with "The connection to the server has been lost".) The copy also brings the data's terrain (`System/Map/*.ttb`) to the client, so the client and the Map servers agree where the walls are.
 
+Copy `LUNAClient.exe` and the engine DLLs from `C:\luna\bin` over the ones in a copy of the client install (the original install's 32-bit `LUNAClient.exe` and DLLs don't load with them). The client needs the 64-bit `d3dx9_41.dll`, which the DirectX End-User Runtime (June 2010) installs on x64 Windows. It has no sound yet: there is no 64-bit Miles, and #86 replaces it.
+
 The client exits with "You should not execute directly this file!!" unless its first argument is `anrgideoqkr`, which the launcher normally passes:
 
 ```powershell
@@ -118,7 +110,7 @@ The game's size and window mode are in `system/launcher.sav`. Set `resolution` t
 
 The client keeps the files it changes in `%LOCALAPPDATA%\LunaPlus`, not in its install folder, so it runs from a folder you can't write to, such as Program Files: options, key settings, the interface layout, screenshots and videos (`ScreenShot`), crash dumps (`*.mhd`) and logs. A `system\launcher.sav` there is read in place of the install folder's, so you can change the resolution without administrator rights. Settings saved in the install folder by older builds are still read until the game saves its own copy.
 
-If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNAClient.exe`. Some failures exit with no dump; for those, turn on Windows Error Reporting dumps under `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\LUNAClient.exe`. The matching PDBs are in each CI run's `luna-win32-release-pdb` artifact.
+If the client crashes it writes a minidump, `LPTW10062701.mhd`, next to `LUNAClient.exe`. Some failures exit with no dump; for those, turn on Windows Error Reporting dumps under `HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\LUNAClient.exe`. The matching PDBs are in each CI run's `luna-win64-release-pdb` artifact.
 
 ## Original data
 

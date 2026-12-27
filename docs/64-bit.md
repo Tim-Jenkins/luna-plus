@@ -1,6 +1,6 @@
-# 64-bit builds (#10)
+# 64-bit builds (#10, #84)
 
-64-bit builds are in progress. The servers are 64-bit and work with the 32-bit client (#10); the client and engine are 64-bit too, and the 32-bit build goes once the 64-bit client plays (#84). The 32-bit build doesn't change along the way.
+The Windows build is 64-bit (x64) only. The servers were ported first (#10), then the client and the engine (#84). Once the 64-bit client played on the test VM, the 32-bit build was removed from CMake and CI: configuring with a 32-bit toolchain fails.
 
 ## Building
 
@@ -9,7 +9,13 @@ cmake --preset win64
 cmake --build --preset win64-release
 ```
 
-This builds only the projects ported so far: the top-level `CMakeLists.txt` stops after them in a 64-bit build. Left out: `[Monitoring]Server`, `[Client]LogReporter` (out of scope, #83) and `tools/wire-sizes`, which must be built 32-bit. CI builds them on every push (`windows-win64`), so they keep compiling.
+CI builds it on every push, as Release and Debug (`windows-win64`), and uploads the Release build as `luna-win64-release` (the servers, the client and every DLL they load) with its PDBs in `luna-win64-release-pdb`.
+
+When the 32-bit build was removed (#84):
+- **Ported:** `[Monitoring]Server` builds as 64-bit. Its own code had no pointer casts, and the server code it shares was ported with the servers. It still creates `INetwork` through COM, as it always did, so it needs `INetwork.dll` registered; nothing here runs it (there's no monitoring server in [running-locally.md](running-locally.md)).
+- **Ported:** `tools/wire-sizes` (`WireSizeDump`) builds as 64-bit. It's still how `[CC]Header/WireSizes.h` is made when a message changes ([wire-format.md](wire-format.md)), and CI checks that it prints the header as it is.
+- **Dropped:** `[Client]LogReporter` (`LunaExecuter.exe`), an MFC helper the launcher ran, which picks a `SS3DGFunc` DLL by testing for SSE with inline assembly. Like the launchers, patcher and crash reporter, it's out of scope (#83), so it's no longer built; its sources are left as they are.
+- **Dropped:** the Miles version of `SoundLib` (see "Engine libraries").
 
 | Project | 64-bit | Notes |
 |---|---|---|
@@ -17,16 +23,19 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | Yes | See "Inline assembly" and "4DyuchiGXGFunc". |
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
 | `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
-| `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. They work with the 32-bit client. |
+| `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. |
+| `[Monitoring]Server` | Yes | Compiles; not run (see above). |
 | `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
 | `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
 | `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
 | `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | Links the x64 libraries of the bundled DirectX SDK. See "Engine libraries" (#84). |
 | `[Client]LUNA` (`LUNAClient.exe`) | Yes, without sound | See "Client" (#84). CI uploads it with the engine DLLs in `luna-win64-release`. |
+| `tools/wire-sizes`, `tools/asm-compare` | Yes | Not built by default; CI builds and runs them. |
+| `[Client]LogReporter` | No | Not built: out of scope (#83). See above. |
 
 ## Network messages
 
-Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that every message has the size the 32-bit build sends, so a 64-bit build whose messages differ fails to compile (see [wire-format.md](wire-format.md)). `time_t` is in no message, so 64-bit builds use the 64-bit `time_t`; only 32-bit builds still define `_USE_32BIT_TIME_T`.
+Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that every message has the size the original 32-bit build sent, so a build whose messages differ fails to compile (see [wire-format.md](wire-format.md)). `time_t` is in no message, so the builds use the 64-bit `time_t`; the 32-bit build defined `_USE_32BIT_TIME_T`, as VS2003 had it.
 
 ## Inline assembly
 
@@ -34,10 +43,11 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`, and `PackFileCompare`, which checks pack files the same way), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
-- `_asm`: 32-bit, with the assembly;
-- `_c`: 32-bit, with the C versions;
-- `_c` in the 64-bit build.
+Every build is 64-bit now, so only the C versions are compiled. The assembly is still in the sources, next to each C version, as a record of what the C has to do; removing it is a separate cleanup.
+
+`tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`, and `PackFileCompare`, which checks pack files the same way), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. While the 32-bit build existed, CI checked that three builds printed the same: `_asm` (32-bit, with the assembly), `_c` (32-bit, with the C versions, `LUNA_NO_INLINE_ASM`) and `_c` in the 64-bit build.
+
+**The references.** The 32-bit assembly's output is now kept in `tools/asm-compare/reference/<Test>-asm.txt`, and CI's `asm-compare` job checks that each test's `_c` build on Windows x64, Linux and macOS prints the same (line endings aside: the references end lines with CRLF, as Windows wrote them, and `.gitattributes` keeps git from changing them). Each reference is the `asm-compare-win32` artifact of CI run [52069241989](https://github.com/Tim-Jenkins/luna-plus/actions/runs/52069241989), the last `master` build with the 32-bit job (commit `ba33be0`), byte for byte; the run before it printed the same. There is no 32-bit build to make them again, so they're **frozen**: if a test prints something else, the code no longer does what the assembly did. Fix the code, not the reference. Don't change what a test runs or prints: nothing can make its reference again.
 
 Tests that need nothing from Windows (`LINUX_COMPARE_TESTS` in the workflow; so far `GXGFuncContainerCompare`) are also built on Linux, and must print the same there. The tests that build through the platform layer on macOS (`MACOS_COMPARE_TESTS`; all but the network ones) are built there too, on arm64, and must print the same ([macos.md](macos.md)).
 
@@ -104,7 +114,8 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
 - **`SoundLib`:** the repo has only Miles' 32-bit import library (`mss32.lib`), and the game ships
   only the 32-bit `mss32.dll`, so a 64-bit `SoundLib.dll` is built from `SoundLibNoMiles.cpp`
   alone: its `CreateSoundLib` fails, and the client runs without sound (`CMHAudioManager::Initialize`
-  already handles that). #86 replaces Miles with miniaudio. 32-bit builds still use Miles.
+  already handles that). #86 replaces Miles with miniaudio. The 32-bit build used Miles; since it
+  was removed, the Miles sources (`MilesSoundLib.cpp` and the rest) are no longer built.
 
 - **`4DyuchiGXGeometry`, `4DYUCHIGXEXECUTIVE`:**
   - Offsets between pointers are taken as `char*` differences, not `DWORD` differences: the
@@ -139,10 +150,11 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
 ## Client
 
 `[Client]LUNA` builds as 64-bit with `luna_pointer_checks` (#84), so the whole client (the exe and
-every DLL it loads) is 64-bit. The 32-bit client still builds, unchanged in behaviour.
+every DLL it loads) is 64-bit. It passed the game test on the test VM (log in, map 19 and a field
+map, combat, the UI) against the servers before the 32-bit client was removed.
 
 - **Network messages:** the client compiles `[CC]Header/WireSizes.cpp` too, so every message is
-  checked against its 32-bit size as the client sees it, in both builds. The asserts for the
+  checked against its 32-bit size as the client sees it. The asserts for the
   messages between the servers (`ServerGameStruct.h`, which the client doesn't include) are inside
   `#ifndef _CLIENT_`. The 64-bit client built with every size unchanged.
 - **Schedule procs:** the client's `GXSchedulePROC`s (`MHPlayerPROC`, `MHEffectPROC`, `MHLightPROC`,
@@ -183,7 +195,7 @@ reading structs straight from them. The files were written by the 32-bit tools, 
 read from or written to a file must have the size and layout it has in a 32-bit build (#84):
 
 - **Fixed-size structs** (only `DWORD`, `float`, `char` and the like) are read as before, with a
-  `static_assert` on their 32-bit size next to each, checked in both builds.
+  `static_assert` on their 32-bit size next to each.
 - **Structs with pointers** have a file layout struct with a 32-bit `DWORD` where the pointer is,
   also with a `static_assert`, and are read and written through it:
   - `HFIELD_DESC` (height fields): `FILE_HFIELD_DESC`, 108 bytes, with `HFieldDescFromFile` and

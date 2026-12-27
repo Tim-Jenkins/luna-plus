@@ -1,0 +1,2 @@
+# The 32-bit assembly's output, byte for byte as CI wrote it on Windows (CRLF): see docs/64-bit.md.
+tools/asm-compare/reference/*.txt -text

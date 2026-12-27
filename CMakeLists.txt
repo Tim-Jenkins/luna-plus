@@ -34,12 +34,9 @@ if(NOT MSVC)
   message(FATAL_ERROR "LUNA builds with MSVC, or on Linux with clang (docs/adr/0001, docs/linux.md).")
 endif()
 enable_language(RC)
-# 64-bit builds (#10) are in progress: they build only the projects ported so far (see below).
-if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-  set(LUNA_64BIT ON)
-  message(STATUS "64-bit build: only the projects ported to 64-bit so far (#10)")
-else()
-  set(LUNA_64BIT OFF)
+# Windows builds are 64-bit only (#84; docs/64-bit.md). The 32-bit build is gone.
+if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "LUNA builds as 64-bit only (docs/64-bit.md): use the win64 preset, or an x64 toolchain (-A x64).")
 endif()
 
 include(LunaLegacy)
@@ -66,7 +63,6 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
 # Libraries
-# Ported to 64-bit (#10, #84).
 add_subdirectory("[Lib]YHLibrary")
 add_subdirectory("4DyuchiGXGFunc")
 add_subdirectory("4DyuchiNET_Latest")
@@ -79,23 +75,18 @@ add_subdirectory("4DyuchiGXGeometry")
 add_subdirectory("4DYUCHIGXEXECUTIVE")
 add_subdirectory("4DYUCHIGX_RENDER")
 add_subdirectory("tools/asm-compare")
+add_subdirectory("tools/wire-sizes")
 
-# Servers. MapServer compiles [CC]Header/WireSizes.cpp, so a 64-bit build also checks the size of
-# every network message.
+# Servers. MapServer compiles [CC]Header/WireSizes.cpp, so every build checks the size of every
+# network message.
 add_subdirectory("[Server]Agent")
 add_subdirectory("[Server]Distribute")
 add_subdirectory("[Server]Map")
+add_subdirectory("[Monitoring]Server")
 
 # Client (#84). It compiles [CC]Header/WireSizes.cpp too, so the messages are checked as the
 # client sees them.
 add_subdirectory("[Client]LUNA")
 
-if(LUNA_64BIT)
-  return()
-endif()
-
-add_subdirectory("[Monitoring]Server")
-
-add_subdirectory("[Client]LogReporter")
-
-add_subdirectory("tools/wire-sizes")
+# Not built: [Client]LogReporter (LunaExecuter.exe, an MFC helper the launcher ran), which was
+# 32-bit only (inline assembly) and, like the launchers, is out of scope (#83); see docs/64-bit.md.

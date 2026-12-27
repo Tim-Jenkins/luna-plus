@@ -1,0 +1,4 @@
+object: base 5 same=1
+light: light 70 same=1
+decal: decal -9 same=1
+light again: light -30 same=1

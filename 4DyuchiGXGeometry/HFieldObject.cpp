@@ -8,7 +8,7 @@
 
 CHFieldObject::CHFieldObject()
 {
-	memset((char*)this+4,0,sizeof(CHFieldObject)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CHFieldObject)-sizeof(void*));	// all but the vtable pointer (#84)
 //	memset(m_pSideObj,0xcccccccc,sizeof(m_pSideObj));
 	m_fDistanceFromViewPoint = 900000.0f;
 	m_bRenderEnable = TRUE;
@@ -499,8 +499,8 @@ CoHeightField* CHFieldObject::GetHField(CTileObject* pTileObject)
 	*/
 
 	CHFieldObject*	pHFieldObject = NULL;
-	DWORD dwOffset = (DWORD)&pHFieldObject->m_pHField - (DWORD)&pHFieldObject->m_TileObject;
-	CoHeightField* pHField = *(CoHeightField**)( (DWORD)pTileObject + dwOffset );
+	INT_PTR iOffset = (char*)&pHFieldObject->m_pHField - (char*)&pHFieldObject->m_TileObject;
+	CoHeightField* pHField = *(CoHeightField**)( (char*)pTileObject + iOffset );
 	return pHField;
 }
 

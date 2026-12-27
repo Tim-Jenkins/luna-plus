@@ -437,7 +437,17 @@ DWORD CMotionObject::ReadFile(void* pFP)
 		m_pAnimatedMeshKey = new ANIMATED_MESH_KEY[m_dwAnimatedMeshKeyNum];
 		for (DWORD j=0; j<m_dwAnimatedMeshKeyNum; j++)
 		{
-			dwLen += g_pFileStorage->FSRead(pFP,&m_pAnimatedMeshKey[j],sizeof(ANIMATED_MESH_KEY));
+			// Through the file's layout, which has 32-bit pointers (#84). They are NULL in the file
+			// when the lists are empty, and the lists are read below.
+			FILE_ANIMATED_MESH_KEY	fileKey;
+			memset(&fileKey,0,sizeof(fileKey));
+			dwLen += g_pFileStorage->FSRead(pFP,&fileKey,sizeof(FILE_ANIMATED_MESH_KEY));
+			m_pAnimatedMeshKey[j].dwTicks = fileKey.dwTicks;
+			m_pAnimatedMeshKey[j].dwFrame = fileKey.dwFrame;
+			m_pAnimatedMeshKey[j].dwVertexNum = fileKey.dwVertexNum;
+			m_pAnimatedMeshKey[j].dwTexVertexNum = fileKey.dwTexVertexNum;
+			m_pAnimatedMeshKey[j].pv3Pos = NULL;
+			m_pAnimatedMeshKey[j].ptUV = NULL;
 
 			if (m_pAnimatedMeshKey[j].dwVertexNum)
 			{

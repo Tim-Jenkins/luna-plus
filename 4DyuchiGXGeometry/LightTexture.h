@@ -17,6 +17,7 @@ struct FILE_LIGHT_TEXTURE_HEADER
 	DWORD			dwSurfaceWidth;
 	DWORD			dwSurfaceHeight;
 };
+static_assert(sizeof(FILE_LIGHT_TEXTURE_HEADER) == 12, "FILE_LIGHT_TEXTURE_HEADER is 12 bytes in a model file (#84)");
 
 class CLightTexture
 {

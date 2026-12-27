@@ -541,7 +541,7 @@ BOOL CMeshObject::Initialize(CMaterialList* pMtlList,CoModel* pModel,CoGeometry*
 			wsprintf(txt,"CMeshObject::Initialize(), if (m_dwFaceGroupNum != 1), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 
 		if (m_pFaceGroup[0].GetFacesNum() > 2)
@@ -551,7 +551,7 @@ BOOL CMeshObject::Initialize(CMaterialList* pMtlList,CoModel* pModel,CoGeometry*
 			wsprintf(txt,"CMeshObject::Initialize(), if (m_pFaceGroup[0].GetFacesNum() > 2), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 	}
@@ -671,7 +671,7 @@ DWORD CMeshObject::CreateIVertexList(IVERTEX** ppVertex,MATRIX4* pTM)
 
 BOOL CMeshObject::CreateBoundingMesh(COLLISION_MODEL_DESC* pEntryDesc,COLLISION_MESH_OBJECT_DESC* pDesc,COLLISION_MESH_OBJECT_DESC* pDescWorld)
 {
-	m_dwColMeshObjectDescOffset = (DWORD)pDesc - (DWORD)pEntryDesc;
+	m_dwColMeshObjectDescOffset = (DWORD)((char*)pDesc - (char*)pEntryDesc);
 	if (pDescWorld)
 		CreateBoundingMesh(pDesc,pDescWorld);
 
@@ -1097,10 +1097,23 @@ DWORD CMeshObject::ReadFile(void* pFP,DWORD dwVersion)
 {
 	DWORD	dwLen = 0;
 	
-	FILE_MESH_HEADER *	pHeader = (FILE_MESH_HEADER*)&(this->m_dwMaxVertexNum);
-	
 	dwLen += CBaseObject::ReadFile(pFP,dwVersion);
-	dwLen += g_pFileStorage->FSRead(pFP,pHeader,sizeof(FILE_MESH_HEADER));
+
+	// The header's last 16 bytes used to be read into m_dwReserved and m_sortLink, which has
+	// pointers. Those are 8 bytes in 64-bit builds, so the header is read whole and its fields
+	// copied (#84). m_sortLink is no longer set from the file: it's set when the object is linked.
+	FILE_MESH_HEADER	header;
+	memset(&header,0,sizeof(header));
+	dwLen += g_pFileStorage->FSRead(pFP,&header,sizeof(FILE_MESH_HEADER));
+	m_dwMaxVertexNum = header.dwMaxVertexNum;
+	m_dwVertexNum = header.dwVertexNum;
+	m_dwOriginalVertexNum = header.dwOriginalVertexNum;
+	m_dwExtVertexNum = header.dwExtVertexNum;
+	m_dwTexVertexNum = header.dwTexVertexNum;
+	m_dwMtlIndex = header.dwMtlIndex;
+	m_dwFaceGroupNum = header.dwFaceGroupNum;
+	m_meshFlag = header.meshFlag;
+	m_dwReserved = header.dwGridIndex;
 
 	
 	
@@ -1161,9 +1174,21 @@ DWORD CMeshObject::WriteFile(FILE* fp)
 	
 	DWORD	oldPos = ftell(fp);
 	
-	FILE_MESH_HEADER*	pHeader = (FILE_MESH_HEADER*)&(this->m_dwMaxVertexNum);
+	// The header from the fields, as ReadFile reads it (#84). v3Dir, which held m_sortLink's
+	// pointers, is written as 0.
+	FILE_MESH_HEADER	header;
+	memset(&header,0,sizeof(header));
+	header.dwMaxVertexNum = m_dwMaxVertexNum;
+	header.dwVertexNum = m_dwVertexNum;
+	header.dwOriginalVertexNum = m_dwOriginalVertexNum;
+	header.dwExtVertexNum = m_dwExtVertexNum;
+	header.dwTexVertexNum = m_dwTexVertexNum;
+	header.dwMtlIndex = m_dwMtlIndex;
+	header.dwFaceGroupNum = m_dwFaceGroupNum;
+	header.meshFlag = m_meshFlag;
+	header.dwGridIndex = m_dwReserved;
 	CBaseObject::WriteFile(fp);
-	fwrite(pHeader,sizeof(FILE_MESH_HEADER),1,fp);		// 헤더부터 쓰고...
+	fwrite(&header,sizeof(FILE_MESH_HEADER),1,fp);		// 헤더부터 쓰고...
 	
 	if (m_dwVertexNum)
 		fwrite(m_pv3World,sizeof(VECTOR3),m_dwVertexNum,fp);

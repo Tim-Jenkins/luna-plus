@@ -44,6 +44,7 @@ struct ALPHA_MAP_HEADER
 	DWORD	dwReserved2;
 	DWORD	dwReserved3;
 };
+static_assert(sizeof(ALPHA_MAP_HEADER) == 24, "ALPHA_MAP_HEADER is 24 bytes in a height field file (#84)");
 
 class CHFieldTools  
 {

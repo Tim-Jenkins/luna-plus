@@ -93,7 +93,7 @@ DWORD CMaterialList::CreateMaterialTable(MATERIAL_TABLE** ppMtlTableList)
 				wsprintf(txt,"CMaterialList::CreateMaterialTable(), if (dwNum >= m_dwMtlNum), File:%s , Line:%d \n",__FILE__,__LINE__);
 				DWORD	dwAddr;
 				GetEIP(&dwAddr);
-				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			}
 #endif
 

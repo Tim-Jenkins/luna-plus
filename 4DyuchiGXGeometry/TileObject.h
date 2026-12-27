@@ -13,6 +13,7 @@ struct ALPHA_MAP_FILE_HEADER
 	char	p2BitsImg[1];
 };
 #define ALPHA_MAP_FILE_HEADER_SIZE	8
+static_assert(sizeof(ALPHA_MAP_FILE_HEADER) == ALPHA_MAP_FILE_HEADER_SIZE + 4, "ALPHA_MAP_FILE_HEADER is 8 bytes before the image in an alpha map file (#84)");
 
 class CTileObject
 {

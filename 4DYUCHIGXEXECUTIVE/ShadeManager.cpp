@@ -50,7 +50,7 @@ BOOL CShadeManager::InsertShadeItem(CGXMapObject* pMapObj,VECTOR3* pv3,DWORD dwT
 		wsprintf(txt,"CShadeManager::InsertShadeItem(), if (dwIndex == 0xffffffff), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 

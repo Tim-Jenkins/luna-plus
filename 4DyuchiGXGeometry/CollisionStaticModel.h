@@ -19,6 +19,7 @@ struct FILE_COLLISION_STATIC_MODEL_HEADER
 	DWORD					dwObjectNum;
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_COLLISION_STATIC_MODEL_HEADER) == 8, "FILE_COLLISION_STATIC_MODEL_HEADER is 8 bytes in a collision file (#84)");
 
 //! CoStaticObject의 충돌 처리 단위.
 /*!

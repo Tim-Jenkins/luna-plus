@@ -24,6 +24,7 @@ struct	FILE_MESH_HEADER
 
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_MESH_HEADER) == 48, "FILE_MESH_HEADER is 48 bytes in a model file (#84)");
 
 
 class CMeshObject : public CBaseObject , public IGeometryControllerStatic
@@ -164,7 +165,7 @@ public:
 	COLLISION_MESH_OBJECT_DESC*	GetColMeshObject(COLLISION_MODEL_DESC* pColEntry)
 	{
 		COLLISION_MESH_OBJECT_DESC* pDesc = 
-		(COLLISION_MESH_OBJECT_DESC*)( (DWORD)pColEntry + (DWORD)m_dwColMeshObjectDescOffset );
+		(COLLISION_MESH_OBJECT_DESC*)( (char*)pColEntry + m_dwColMeshObjectDescOffset );
 		return pDesc;
 	}	
 

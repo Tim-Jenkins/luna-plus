@@ -225,7 +225,9 @@ BOOL __stdcall CGXDecal::Render()
 
 	I4DyuchiGXRenderer*	pRenderer	=	m_pExecutive->GetRenderer();
 
-	pRenderer->RenderMeshObject(m_pRenderMeshObject,0,0,m_dwAlphaFlag,NULL,0,NULL,0,(DWORD)m_MaterialHandle,0,0);
+	// The material set index is ignored for an immediate mesh, which uses the material it was
+	// created with; the handle was passed there, cut to 32 bits in 64-bit builds (#84).
+	pRenderer->RenderMeshObject(m_pRenderMeshObject,0,0,m_dwAlphaFlag,NULL,0,NULL,0,(DWORD)(DWORD_PTR)m_MaterialHandle,0,0);
 	dwRenderClock	=	GetLowClock()	-	dwRenderClock;
 	
 	return	TRUE;

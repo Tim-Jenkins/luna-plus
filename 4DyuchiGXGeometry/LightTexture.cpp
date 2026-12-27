@@ -27,12 +27,23 @@ DWORD CLightTexture::ReadFile(void* pFP)
 	
 	m_pTexturePlane = new TEXTURE_PLANE[m_dwTexturePlaneNum];
 
-	dwLen += g_pFileStorage->FSRead(pFP,m_pTexturePlane,sizeof(TEXTURE_PLANE)*m_dwTexturePlaneNum);
+	// Through the file's layout, which has a 32-bit pPatch (#84).
+	FILE_TEXTURE_PLANE*	pFilePlane = new FILE_TEXTURE_PLANE[m_dwTexturePlaneNum];
+	dwLen += g_pFileStorage->FSRead(pFP,pFilePlane,sizeof(FILE_TEXTURE_PLANE)*m_dwTexturePlaneNum);
 	
 	for (DWORD i=0; i<m_dwTexturePlaneNum; i++)
 	{
+		m_pTexturePlane[i].v3Normal = pFilePlane[i].v3Normal;
+		memcpy(m_pTexturePlane[i].v3Rect,pFilePlane[i].v3Rect,sizeof(m_pTexturePlane[i].v3Rect));
+		m_pTexturePlane[i].dwEntryPosX = pFilePlane[i].dwEntryPosX;
+		m_pTexturePlane[i].dwEntryPosY = pFilePlane[i].dwEntryPosY;
+		m_pTexturePlane[i].plane = pFilePlane[i].plane;
+		m_pTexturePlane[i].dwReserved = pFilePlane[i].dwReserved;
+		m_pTexturePlane[i].dwPatchNum = pFilePlane[i].dwPatchNum;
 		m_pTexturePlane[i].pPatch = NULL;
+		m_pTexturePlane[i].dwTexelSize = pFilePlane[i].dwTexelSize;
 	}
+	delete [] pFilePlane;
 	return dwLen;
 }
 DWORD CLightTexture::CreateLightMapImage(void* pFP,DWORD dwFlag)
@@ -143,7 +154,23 @@ DWORD CLightTexture::WriteFile(FILE* fp)
 	DWORD	oldPos = ftell(fp);
 	
 	fwrite(pHeader,sizeof(FILE_LIGHT_TEXTURE_HEADER),1,fp);
-	fwrite(m_pTexturePlane,sizeof(TEXTURE_PLANE),m_dwTexturePlaneNum,fp);
+
+	// In the file's layout, which has a 32-bit pPatch (#84). The pointer is written cut to 32 bits,
+	// as a 32-bit build always wrote it; nothing reads it back.
+	FILE_TEXTURE_PLANE	filePlane;
+	for (DWORD i=0; i<m_dwTexturePlaneNum; i++)
+	{
+		filePlane.v3Normal = m_pTexturePlane[i].v3Normal;
+		memcpy(filePlane.v3Rect,m_pTexturePlane[i].v3Rect,sizeof(filePlane.v3Rect));
+		filePlane.dwEntryPosX = m_pTexturePlane[i].dwEntryPosX;
+		filePlane.dwEntryPosY = m_pTexturePlane[i].dwEntryPosY;
+		filePlane.plane = m_pTexturePlane[i].plane;
+		filePlane.dwReserved = m_pTexturePlane[i].dwReserved;
+		filePlane.dwPatchNum = m_pTexturePlane[i].dwPatchNum;
+		filePlane.dwPatch = (DWORD)(DWORD_PTR)m_pTexturePlane[i].pPatch;
+		filePlane.dwTexelSize = m_pTexturePlane[i].dwTexelSize;
+		fwrite(&filePlane,sizeof(FILE_TEXTURE_PLANE),1,fp);
+	}
 	
 	return (ftell(fp)-oldPos);
 }

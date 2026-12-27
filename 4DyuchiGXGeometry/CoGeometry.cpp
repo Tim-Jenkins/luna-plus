@@ -129,8 +129,9 @@ DWORD __stdcall	CoGeometry::GetReadCountInHField(char* szFileName)
 	g_pFileStorage->FSSeek(pFP,sizeof(DWORD),FSFILE_SEEK_CUR);
 
 
-	HFIELD_DESC	hfDesc;
-	g_pFileStorage->FSRead(pFP,&hfDesc,sizeof(HFIELD_DESC));
+	FILE_HFIELD_DESC	hfDesc;	// the file's layout, with 32-bit pointers (#84)
+	memset(&hfDesc,0,sizeof(hfDesc));
+	g_pFileStorage->FSRead(pFP,&hfDesc,sizeof(FILE_HFIELD_DESC));
 
 
 	dwCount = hfDesc.dwObjNumX*hfDesc.dwObjNumZ;
@@ -177,7 +178,7 @@ CoGeometry::CoGeometry()
 {
 	InterlockedIncrement( &g_lComponent);
 
-	memset((char*)this+4,0,sizeof(CoGeometry)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoGeometry)-sizeof(void*));	// all but the vtable pointer (#84)
 	m_dwLightFlag = 1;
 	m_bShadowUpdatePerFrame = TRUE;
 	
@@ -902,7 +903,7 @@ ULONG __stdcall CoGeometry::CreateStaticModel(I3DStaticModel** ppStaticModel,DWO
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
 		wsprintf(txt,"Fail to CreateStaticModel, Fail to ICAllocIndex\n");
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,"STM",lstrlen("STM"));
@@ -1052,7 +1053,7 @@ ULONG __stdcall CoGeometry::LoadModel(I3DModel** ppModel,char* szFileName,DWORD 
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
 		wsprintf(txt,"Fail to LoadModel %s,Fail to ICAllocIndex\n",szFileName);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 
@@ -1293,7 +1294,7 @@ ULONG __stdcall CoGeometry::CreateHeightField(IHeightField** ppHeightField,DWORD
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
 		wsprintf(txt,"Fail to CreateHeightField, Fail to ICAllocIndex\n");
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	m_pFileList[dwItemIndex].pSearchHandle = VBHInsert(m_pFileNameHash,dwItemIndex,"HFL",lstrlen("HFL"));
@@ -2020,7 +2021,7 @@ BOOL __stdcall CoGeometry::PreLoadModel(char* szFileName)
 		GetEIP(&dwAddr);
 		char txt[512];
 		wsprintf(txt,"Fail to PreLoadModel %s,Alreay loaded\n",szFileName);
-		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		bResult = FALSE;
 		goto lb_return;
@@ -2057,7 +2058,7 @@ BOOL __stdcall CoGeometry::PreLoadMotion(char* szFileName)
 		GetEIP(&dwAddr);
 		char txt[512];
 		wsprintf(txt,"Fail to PreLoadMotion %s,Alreay loaded\n",szFileName);
-		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		bResult = FALSE;
 		goto lb_return;
@@ -2086,7 +2087,7 @@ BOOL __stdcall CoGeometry::PreLoadMaterial(char* szFileName)
 		GetEIP(&dwAddr);
 		char txt[512];
 		wsprintf(txt,"Fail to PreLoadMaterial %s,Alreay loaded\n",szFileName);
-		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,1,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		bResult = FALSE;
 		goto lb_return;
@@ -2202,7 +2203,7 @@ void CoGeometry::ResourceCheck()
 		}
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif 
 }

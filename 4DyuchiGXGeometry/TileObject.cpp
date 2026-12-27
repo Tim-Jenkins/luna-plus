@@ -594,9 +594,9 @@ lb_return:
 CHFieldObject* CTileObject::GetHFieldObject()
 {
 	CHFieldObject*	pHFieldObj = NULL;
-	DWORD	dwOffset = (DWORD)(&pHFieldObj->m_TileObject);
+	INT_PTR	iOffset = (char*)(&pHFieldObj->m_TileObject) - (char*)pHFieldObj;
 
-	pHFieldObj = (CHFieldObject*)((DWORD)this - dwOffset);
+	pHFieldObj = (CHFieldObject*)((char*)this - iOffset);
 
 	return pHFieldObj;
 }

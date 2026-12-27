@@ -51,7 +51,7 @@ STDMETHODIMP_(ULONG) CoModel::Release(void)
 
 CoModel::CoModel()
 {
-	memset((char*)this+4,0,sizeof(CoModel)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoModel)-sizeof(void*));	// all but the vtable pointer (#84)
 
 //	m_dwDefaultMtlSetIndex = 0xffffffff;
 }
@@ -799,7 +799,7 @@ lb_return:
 COLLISION_MESH_OBJECT_DESC* CoModel::GetColMeshObjectLocal(DWORD dwOffset)
 {
 	COLLISION_MESH_OBJECT_DESC* pDesc = 
-	(COLLISION_MESH_OBJECT_DESC*)( (DWORD)m_pColMeshModelDescLocal + (DWORD)dwOffset);
+	(COLLISION_MESH_OBJECT_DESC*)( (char*)m_pColMeshModelDescLocal + dwOffset);
 	return pDesc;
 }	
 
@@ -1364,7 +1364,7 @@ BOOL CoModel::SetFrame(MODEL_STATUS* pModelStatus,MATRIX4* pMatrixEntry,MATRIX4*
 		goto lb_start;
 
 //	if (memcmp(&args,pPrvArgs,sizeof(SET_FRAME_ARGS)-sizeof(DWORD)))
-	if (memcmp(&args,pPrvArgs,(DWORD)&pArgDummy->matWorldForPhysique - (DWORD)&pArgDummy->pMatrixEntry))
+	if (memcmp(&args,pPrvArgs,(char*)&pArgDummy->matWorldForPhysique - (char*)&pArgDummy->pMatrixEntry))
 		goto lb_start;
 
 	
@@ -2190,7 +2190,7 @@ BOOL CoModel::ReadFile(char* szFileName,DWORD dwFlag)
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 
 		return FALSE;
@@ -2244,7 +2244,7 @@ BOOL CoModel::ReadFile(char* szFileName,DWORD dwFlag)
 			wsprintf(txt,"CoModel::ReadFile(), if (!m_MaterialList.SetMaterial()), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 
@@ -2309,7 +2309,7 @@ BOOL CoModel::ReadFile(char* szFileName,DWORD dwFlag)
 			wsprintf(txt,"CoModel::ReadFile(), if (pObject->GetIndex() >= m_dwObjectNum), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 	}

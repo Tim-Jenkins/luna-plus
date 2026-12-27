@@ -200,7 +200,7 @@ BOOL CModelRefManager::DuplicateStatus(DWORD dwDestRefIndex,DWORD dwSrcRefIndex)
 		wsprintf(txt,"CModelRefManager::DuplicateStatus(), if (!GetModelRefData()), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}
@@ -213,7 +213,7 @@ BOOL CModelRefManager::DuplicateStatus(DWORD dwDestRefIndex,DWORD dwSrcRefIndex)
 		wsprintf(txt,"CModelRefManager::DuplicateStatus(), if (!GetModelRefData()), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}
@@ -226,7 +226,7 @@ BOOL CModelRefManager::DuplicateStatus(DWORD dwDestRefIndex,DWORD dwSrcRefIndex)
 		wsprintf(txt,"CModelRefManager::DuplicateStatus(), if (dwSrcSize != dwDestSize), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}
@@ -252,7 +252,7 @@ void CModelRefManager::FreeRefMemory(DWORD dwRefIndex)
 		wsprintf(txt,"CModelRefManager::FreeRefMemory(), if (!pEntry), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	if (m_ppModelRefDescList[dwRefIndex]->pIllusionDesc)
@@ -295,7 +295,7 @@ lb_return:
 		wsprintf(txt,"CModelRefManager::IsValidRefIndex(), if (!bResult), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	return bResult;

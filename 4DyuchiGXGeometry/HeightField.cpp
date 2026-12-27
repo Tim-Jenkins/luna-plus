@@ -41,7 +41,7 @@ STDMETHODIMP_(ULONG) CoHeightField::Release(void)
 
 CoHeightField::CoHeightField()
 {
-	memset((char*)this+4,0,sizeof(CoHeightField)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoHeightField)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 
 
@@ -542,7 +542,7 @@ BOOL __stdcall CoHeightField::ReadFile(char* szFileName,DWORD dwIndexBufferNumLV
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 
 		goto lb_return;
@@ -558,7 +558,7 @@ BOOL __stdcall CoHeightField::ReadFile(char* szFileName,DWORD dwIndexBufferNumLV
 		wsprintf(txt,"CoModel::ReadFile(), if (dwVersion > 0x00000010 || !dwVersion, File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 
@@ -643,6 +643,7 @@ BOOL __stdcall CoHeightField::WriteFile(char* szFileName,DWORD dwFlag)
 	hfDesc.pyfList = NULL;
 	hfDesc.pTexTable = NULL;
 	hfDesc.pwTileTable = NULL;
+	FILE_HFIELD_DESC	fileDesc;
 
 	if (m_pHFieldTools)
 	{
@@ -652,7 +653,9 @@ BOOL __stdcall CoHeightField::WriteFile(char* szFileName,DWORD dwFlag)
 		}
 	}
 
-	fwrite(&hfDesc,sizeof(HFIELD_DESC),1,fp);
+	// In the file's layout, which has 32-bit pointers (#84).
+	HFieldDescToFile(&fileDesc,&hfDesc);
+	fwrite(&fileDesc,sizeof(FILE_HFIELD_DESC),1,fp);
 	fwrite(pyfList,sizeof(float),hfDesc.dwYFNumX*hfDesc.dwYFNumZ,fp);
 
 
@@ -741,7 +744,11 @@ DWORD CoHeightField::ReadHFieldDesc(void* pFP)
 {
 	DWORD	dwLen = 0;
 
-	dwLen += g_pFileStorage->FSRead(pFP,&m_hfDesc,sizeof(HFIELD_DESC));
+	// Through the file's layout, which has 32-bit pointers (#84).
+	FILE_HFIELD_DESC	fileDesc;
+	memset(&fileDesc,0,sizeof(fileDesc));
+	dwLen += g_pFileStorage->FSRead(pFP,&fileDesc,sizeof(FILE_HFIELD_DESC));
+	HFieldDescFromFile(&m_hfDesc,&fileDesc);
 
 	CreateYFList();
 
@@ -1536,7 +1543,7 @@ DWORD __stdcall CoHeightField::GetTileListWithScreenCoord(HFIELD_POS* pTileList,
 				wsprintf(txt,"CoHeightField::GetTileListWithScreenCoord(), dwSelectedObjNum>=512, File:%s , Line:%d \n",__FILE__,__LINE__);
 				DWORD	dwAddr;
 				GetEIP(&dwAddr);
-				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 				
 			}
 #endif
@@ -1637,7 +1644,7 @@ DWORD CoHeightField::GetVertexListWithScreenCoord(HFIELD_POS* pVertexList,DWORD 
 				wsprintf(txt,"CoHeightField::GetVertexListWithScreenCoord(), dwSelectedObjNum>=512, File:%s , Line:%d \n",__FILE__,__LINE__);
 				DWORD	dwAddr;
 				GetEIP(&dwAddr);
-				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			}
 #endif
 
@@ -1818,7 +1825,7 @@ DWORD CoHeightField::GetIncludeVertexObjectList(CHFieldObject** ppHFieldObj,DWOR
 				wsprintf(txt,"CoHeightField::GetIncludeVertexObjectList(), dwUpdateObjNum>=1024, File:%s , Line:%d \n",__FILE__,__LINE__);
 				DWORD	dwAddr;
 				GetEIP(&dwAddr);
-				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+				g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 			}
 #endif
 
@@ -1946,7 +1953,7 @@ BOOL __stdcall CoHeightField::SetTileList(HFIELD_POS* phfStart,HFIELD_POS* pTile
 			wsprintf(txt,"CoHeightField::SetTileList(), dwUpdateObjNum>=128, File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 

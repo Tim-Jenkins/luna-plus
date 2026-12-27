@@ -124,7 +124,7 @@ MESHNODE* CMeshQuadTree::AllocNode()
 		wsprintf(txt,"CMeshQuadTree::AllocNode(), if (m_dwAllocNodeNum >= m_dwMaxNodeNum), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}

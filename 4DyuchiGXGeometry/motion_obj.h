@@ -16,6 +16,19 @@ struct ANIMATED_MESH_KEY
 	TVERTEX*		ptUV;
 
 };
+// ANIMATED_MESH_KEY as it is in motion files (.anm), where the two pointers are 32 bits (#84). The
+// exporter wrote them as they were in its memory, so they are NULL when the lists are empty; the
+// engine reads the lists from after the key.
+struct FILE_ANIMATED_MESH_KEY
+{
+	DWORD			dwTicks;
+	DWORD			dwFrame;
+	DWORD			dwVertexNum;
+	DWORD			dwTexVertexNum;
+	DWORD			dwPos;		// pv3Pos
+	DWORD			dwUV;		// ptUV
+};
+static_assert(sizeof(FILE_ANIMATED_MESH_KEY) == 24, "FILE_ANIMATED_MESH_KEY is 24 bytes in a motion file");
 struct KEY
 {
 	DWORD			dwTicks;
@@ -55,6 +68,12 @@ struct FILE_MOTION_OBJECT_HEADER
 	CMotionFlag				motionFlag;
 
 };
+
+// The sizes in motion files, which 64-bit builds must keep (#84).
+static_assert(sizeof(ROT_KEY) == 24, "ROT_KEY is 24 bytes in a motion file");
+static_assert(sizeof(SCALE_KEY) == 36, "SCALE_KEY is 36 bytes in a motion file");
+static_assert(sizeof(POS_KEY) == 20, "POS_KEY is 20 bytes in a motion file");
+static_assert(sizeof(FILE_MOTION_OBJECT_HEADER) == 152, "FILE_MOTION_OBJECT_HEADER is 152 bytes in a motion file");
 
 class CMotionObject
 {	

@@ -7,6 +7,7 @@ struct MTL_HEADER
 	DWORD	dwMaxMtlIndex;
 
 };
+static_assert(sizeof(MTL_HEADER) == 12, "MTL_HEADER is 12 bytes in a material file (#84)");
 DWORD CreateMaterialTableFromFile(MATERIAL_TABLE** ppMtlTable,char* szFileName);
 void ReleaseMaterialTableFromFile(MATERIAL_TABLE* pMtlTable);
 

@@ -2131,7 +2131,7 @@ void cWindowManager::SaveAllActivedWindow( cWindow* win )
     
 	if( dwWindowID == PROGRESS_DIALOG ) return ;
 
-	LPVOID key = LPVOID(dwWindowID);
+	LPVOID key = LPVOID(DWORD_PTR(dwWindowID));
 
 	PTRLISTPOS pos = m_pActivedWindowList.Find(key);
 
@@ -2147,7 +2147,7 @@ void cWindowManager::UnHideAllActivedWindow()
 {
 	for( PTRLISTPOS position = m_pActivedWindowList.GetHeadPosition(); position; )
 	{
-		const LONG windowId = ( LONG )m_pActivedWindowList.GetNext( position );
+		const LONG windowId = ( LONG )( DWORD_PTR )m_pActivedWindowList.GetNext( position );
 
 		cDialog* dialog = GetWindowForID( windowId );
 
@@ -2162,7 +2162,7 @@ void cWindowManager::ShowAllActivedWindow()
 {
 	for( PTRLISTPOS position = m_pActivedWindowList.GetHeadPosition(); position; )
 	{
-		const LONG windowId = ( LONG )m_pActivedWindowList.GetNext( position );
+		const LONG windowId = ( LONG )( DWORD_PTR )m_pActivedWindowList.GetNext( position );
 
 		cDialog* dialog = GetWindowForID( windowId );
 

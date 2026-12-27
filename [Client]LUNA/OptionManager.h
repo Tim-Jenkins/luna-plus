@@ -88,6 +88,8 @@ struct sGAMEOPTION
 	// 100726 전투 게이지 (HERO / MONSTER ) 출력여부
 	BOOL bIsOnBattleGuage;
 };
+// Saved to system\GameOption.opt as it is, so it has its 32-bit size in every build (#84).
+static_assert(sizeof(sGAMEOPTION) == 192, "sGAMEOPTION is 192 bytes in GameOption.opt");
 
 // 100112 ONS 사운드 변경후, 취소버튼 눌렀을 경우 기존의 설정으로 되돌리기 위한 정보
 struct sSoundInfo

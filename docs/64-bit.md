@@ -1,6 +1,6 @@
 # 64-bit builds (#10)
 
-64-bit builds are in progress. The aim is 64-bit servers that work with the 32-bit client, then possibly a 64-bit client. The 32-bit build doesn't change along the way.
+64-bit builds are in progress. The servers are 64-bit and work with the 32-bit client (#10); the client and engine are 64-bit too, and the 32-bit build goes once the 64-bit client plays (#84). The 32-bit build doesn't change along the way.
 
 ## Building
 
@@ -9,7 +9,7 @@ cmake --preset win64
 cmake --build --preset win64-release
 ```
 
-This builds only the projects ported so far: the top-level `CMakeLists.txt` stops after them in a 64-bit build. CI builds them on every push (`windows-win64`), so they keep compiling.
+This builds only the projects ported so far: the top-level `CMakeLists.txt` stops after them in a 64-bit build. Left out: `[Monitoring]Server`, `[Client]LogReporter` (out of scope, #83) and `tools/wire-sizes`, which must be built 32-bit. CI builds them on every push (`windows-win64`), so they keep compiling.
 
 | Project | 64-bit | Notes |
 |---|---|---|
@@ -22,7 +22,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
 | `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
 | `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | Links the x64 libraries of the bundled DirectX SDK. See "Engine libraries" (#84). |
-| The client | No | Next step of #84. |
+| `[Client]LUNA` (`LUNAClient.exe`) | Yes, without sound | See "Client" (#84). CI uploads it with the engine DLLs in `luna-win64-release`. |
 
 ## Network messages
 
@@ -135,6 +135,45 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
     reads a 124-byte `DDS_FILE_HEADER`. The TIF headers get `static_assert`s.
   - The constructors that skipped the vtable pointer with `+4` skip `sizeof(void*)`, as in
     Geometry, and the one `__asm int 3` left (TIF) is `__debugbreak()`.
+
+## Client
+
+`[Client]LUNA` builds as 64-bit with `luna_pointer_checks` (#84), so the whole client (the exe and
+every DLL it loads) is 64-bit. The 32-bit client still builds, unchanged in behaviour.
+
+- **Network messages:** the client compiles `[CC]Header/WireSizes.cpp` too, so every message is
+  checked against its 32-bit size as the client sees it, in both builds. The asserts for the
+  messages between the servers (`ServerGameStruct.h`, which the client doesn't include) are inside
+  `#ifndef _CLIENT_`. The 64-bit client built with every size unchanged.
+- **Schedule procs:** the client's `GXSchedulePROC`s (`MHPlayerPROC`, `MHEffectPROC`, `MHLightPROC`,
+  `MHCloudPROC`) take `INT_PTR arg1`, as the engine's typedefs do.
+- **IDs kept in pointer containers:** the rider seats of a vehicle (`CVehicle`), the effect handles
+  of an object's state effects (`CObject`), the open window IDs (`cWindowManager`), the farm image
+  indices and the item an equip action uses go through `DWORD_PTR`/`INT_PTR` explicitly, as the
+  servers' do.
+- **Pointers kept as `DWORD`s:** the message box parameter (`cMsgBox`), an object ID or, for one
+  message box, a friend's name, is a `DWORD_PTR`. The sounds playing (`CMHAudioManager`) were a
+  hash table keyed by their own address cut to a `DWORD`; they're a `std::set<CSound*>`, and a sound
+  effect unit keeps its `CSound*`.
+- **Other:** the single-instance check's `CreateFileMapping((HANDLE)0xFFFFFFFF, ...)` uses
+  `INVALID_HANDLE_VALUE`, which isn't `0xFFFFFFFF` in a 64-bit build. The Thai word break code
+  (`ftwbrk.cpp`) compares pointers as pointers. The last inline assembly the client compiled
+  (`MouseLib.cpp` and `MToolMouseStatus.cpp` in `4DyuchiGRX_myself97_util`) is `__nop()` and
+  `__debugbreak()`. `4DyuchiGXGFunc`'s `_DEBUG` heap checks compare pointers, not `DWORD`s.
+- **Its own files:** the client reads and writes a few files as raw structs: the options
+  (`GameOption.opt`, `sGAMEOPTION` 192 bytes), the key settings (`MacroUserSet.mcr`, `sMACRO` 16),
+  the user info files (`sUSERINFO_USERSTATE` 4, `sUSERINFO_QUESTQUICKVIEW` 40,
+  `sUSERINFO_ERR_GIVEITEM` 44), the map tile files (`TILE_ATTR` 2) and the headers of the `.bin`
+  scripts (`MHFILE_HEADER`, `AESFILE_HEADER`, 12 each). They hold only fixed-size fields, and now have
+  `static_assert`s on their 32-bit sizes. The scripts themselves are text, parsed field by field.
+  The Thai dictionary format (`ftwbrk.cpp`, `TRIE`) has pointers, but only Thai builds
+  (`_TL_LOCAL_`) use it.
+- **FreeImage** was a prebuilt 32-bit DLL; the client uses stb_image instead (`ImageFile.cpp`).
+- **Sound:** `SoundLib.dll` has no Miles in 64-bit builds (see "Engine libraries"), so
+  `CMHAudioManager::Initialize` fails quietly and the client runs without sound, with no dialog.
+
+The 64-bit `Renderer.dll` needs the 64-bit `d3dx9_41.dll` from the DirectX End-User Runtime (June
+2010), which installs it on x64 Windows next to the 32-bit one.
 
 ## Data files
 

@@ -97,7 +97,8 @@ jobs:
           path: build/win32/bin/Release/*.pdb
           if-no-files-found: ignore
 
-  # 64-bit (#10): builds only the projects ported so far, so they keep compiling.
+  # 64-bit (#10, #84): builds only the projects ported so far: the servers, and the client with
+  # the engine DLLs it loads.
   windows-win64:
     name: windows-win64 (release)
     runs-on: windows-2022
@@ -149,6 +150,16 @@ jobs:
             build/win64/bin/Release/
             !build/win64/bin/Release/*.pdb
             !build/win64/bin/Release/*Compare_c.exe
+          if-no-files-found: ignore
+
+      - name: Upload debug symbols
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: luna-win64-release-pdb
+          path: |
+            build/win64/bin/Release/*.pdb
+            !build/win64/bin/Release/*Compare_c.pdb
           if-no-files-found: ignore
 
   # The 64-bit C versions must print what the 32-bit assembly prints.

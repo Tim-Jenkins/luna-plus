@@ -78,6 +78,10 @@ CI also builds 64-bit servers (`luna-win64-release`: the three servers, `INetwor
 1. Make a second folder, e.g. `C:\luna\server64`, set up as above, with the 64-bit binaries in place of the 32-bit ones.
 2. Add the same three DSNs in the 64-bit ODBC admin, `C:\Windows\System32\odbcad32.exe`. It keeps its own list.
 
+### 64-bit client (optional)
+
+`luna-win64-release` also has a 64-bit client: `LUNAClient.exe` and the engine DLLs it loads (`Executive.dll`, `Geometry.dll`, `Renderer.dll`, `FileStorage.dll`, `Network.dll`, `SoundLib.dll`, `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). Copy them over the 32-bit ones in a copy of the client install. It has no sound yet (#86), and needs the 64-bit `d3dx9_41.dll` (DirectX End-User Runtime, June 2010). Its PDBs are in `luna-win64-release-pdb`.
+
 ## 5. Start the servers
 
 The servers' console windows stay blank, but each server writes logs under `Log\`, and the Map server writes `serverStart.txt`, which lists each startup step it reached. If it stops partway, the last line tells you where.

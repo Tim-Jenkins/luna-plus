@@ -37,12 +37,12 @@ void CSHFarmManageGardenDlg::SetCropImgInfo( ITEM_KIND itemKind, int imageIndex 
 		imageHashTable.Remove( itemKind );
 	}
 
-	imageHashTable.Add( LPINT( imageIndex ), itemKind );
+	imageHashTable.Add( LPINT( INT_PTR( imageIndex ) ), itemKind );
 }
 
 int CSHFarmManageGardenDlg::GetImgNum( int nCropKind )
 {
-	return int( imageHashTable.GetData( nCropKind ) );
+	return int( INT_PTR( imageHashTable.GetData( nCropKind ) ) );
 }
 
 void CSHFarmManageGardenDlg::SetCropImg(int nCropIndex, int nCropKind, DWORD nCropOwner)

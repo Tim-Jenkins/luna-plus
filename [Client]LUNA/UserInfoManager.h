@@ -31,6 +31,9 @@ struct sUSERINFO_USERSTATE
 {
 	float fZoomDistance;
 };
+// The user info files hold these structs as they are, so they have their 32-bit sizes in every
+// build (#84).
+static_assert(sizeof(sUSERINFO_USERSTATE) == 4, "sUSERINFO_USERSTATE is 4 bytes in its file");
 
 
 struct sQUEST_INFO																		// 퀘스트 정보 구조체.
@@ -71,6 +74,7 @@ struct sUSERINFO_QUESTQUICKVIEW															// 퀘스트 알림이에 등록 된 퀘스트 
 
 	//sQUEST_INFO quickInfo[MAX_QUICKVIEW_QUEST] ;
 } ;
+static_assert(sizeof(sUSERINFO_QUESTQUICKVIEW) == 40, "sUSERINFO_QUESTQUICKVIEW is 40 bytes in its file");
 
 // 071028 LYW --- UserInfoManager : Add struct to write error of give item function of quest group.
 struct sUSERINFO_ERR_GIVEITEM												// 퀘스트 그룹에서 GiveItem 에러를 기록할 구조체.
@@ -81,6 +85,7 @@ struct sUSERINFO_ERR_GIVEITEM												// 퀘스트 그룹에서 GiveItem 에러를 기록
 	DWORD dwQuestIdx ;														// 퀘스트 인덱스를 담을 변수.
 	DWORD dwItemIdx ;														// 아이템 인덱스를 담을 변수.
 } ;
+static_assert(sizeof(sUSERINFO_ERR_GIVEITEM) == 44, "sUSERINFO_ERR_GIVEITEM is 44 bytes in its file");
 
 
 #define USERINFOMGR USINGTON(CUserInfoManager)

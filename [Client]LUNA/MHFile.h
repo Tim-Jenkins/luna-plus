@@ -27,6 +27,8 @@ struct MHFILE_HEADER
 	DWORD	Etc1;		// ¿¹ºñ data
 	DWORD	Etc2;
 };
+// The header of every .bin script file (#84).
+static_assert(sizeof(MHFILE_HEADER) == 12, "MHFILE_HEADER is 12 bytes in a .bin file");
 */
 struct MHFILE_HEADER
 {

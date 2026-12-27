@@ -48,7 +48,7 @@ protected:
 	void (*m_cbMBFunc)(LONG lId, LPVOID, DWORD we);	
 	int	m_nDefaultBtn;
 	int	m_nMBType;
-	DWORD m_dwParam;
+	DWORD_PTR m_dwParam;	// an object ID, or a pointer (a friend's name for MBI_HOUSE_VISIT_LINK_FRIENDHOME) (#84)
 	DWORD m_dwVisibleTime;
 
 public:
@@ -71,8 +71,8 @@ public:
 	BOOL ForcePressButton( LONG lBtnID ) ;
 	void ForceClose() ;
 
-	DWORD GetParam() { return m_dwParam; }
-	void SetParam( DWORD dwParam )  { m_dwParam = dwParam; }
+	DWORD_PTR GetParam() { return m_dwParam; }
+	void SetParam( DWORD_PTR dwParam )  { m_dwParam = dwParam; }
 
 private:
 	void PutCounter();

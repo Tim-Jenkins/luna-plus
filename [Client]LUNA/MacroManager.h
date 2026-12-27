@@ -158,6 +158,8 @@ struct sMACRO
 	BOOL	bAllMode;	//채팅모드에 관계없이 되어야하는 것체크
 	BOOL	bUp;		//up에 이벤트가 발생해야 할것
 };
+// Saved to INI\MacroUserSet.mcr as it is, so it has its 32-bit size in every build (#84).
+static_assert(sizeof(sMACRO) == 16, "sMACRO is 16 bytes in MacroUserSet.mcr");
 
 
 enum eMacroMode 

@@ -493,6 +493,7 @@ add_executable(LUNAClient WIN32
   "../hseos/Date/SHDateZoneListDlg.cpp"
   "TSToolManager.cpp"
   "../[CC]Header/FilteringTable.cpp"
+  "../[CC]Header/WireSizes.cpp"
   "ftwbrk.cpp"
   "ThaiBreaker.cpp"
 )
@@ -521,6 +522,8 @@ foreach(target LUNAClient LUNAClientBrowser)
 endforeach()
 luna_legacy_target(LUNAClient MBCS)
 luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
+luna_pointer_checks(LUNAClient)
+luna_pointer_checks(LUNAClientBrowser)
 
 target_link_libraries(LUNAClient PRIVATE
   LUNAClientBrowser

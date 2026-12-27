@@ -3694,11 +3694,11 @@ INT_PTR CALLBACK GMSubCounselDlgProc( HWND hWnd, UINT message, WPARAM wParam, LP
 			SendMessage( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ), EM_LIMITTEXT, 127, 0 );
 			SetFocus( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ) );
 
-			OldEditProc = (WNDPROC)SetWindowLong( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ), 
-												  GWL_WNDPROC, (LONG)GMCounselEditProc);
+			OldEditProc = (WNDPROC)SetWindowLongPtr( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ), 
+												  GWLP_WNDPROC, (LONG_PTR)GMCounselEditProc);
 
-			OldChatProc = (WNDPROC)SetWindowLong( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_CHAT ), 
-												  GWL_WNDPROC, (LONG)GMCounselChatProc);
+			OldChatProc = (WNDPROC)SetWindowLongPtr( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_CHAT ), 
+												  GWLP_WNDPROC, (LONG_PTR)GMCounselChatProc);
 
 			hWndComboID = GetDlgItem( hWnd, IDC_GMCOUNSEL_CMB_ID );
 			SendMessage( hWndComboID, CB_INSERTSTRING, 0, (LPARAM)"----------------" );
@@ -3745,8 +3745,8 @@ INT_PTR CALLBACK GMSubCounselDlgProc( HWND hWnd, UINT message, WPARAM wParam, LP
 		return TRUE;
 	case WM_DESTROY:
 		{
-			SetWindowLong( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ), GWL_WNDPROC, (LONG)OldEditProc );
-			SetWindowLong( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_CHAT ), GWL_WNDPROC, (LONG)OldChatProc );
+			SetWindowLongPtr( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_INPUT ), GWLP_WNDPROC, (LONG_PTR)OldEditProc );
+			SetWindowLongPtr( GetDlgItem( hWnd, IDC_GMCOUNSEL_EDT_CHAT ), GWLP_WNDPROC, (LONG_PTR)OldChatProc );
 		}
 		return TRUE;
 	case WM_SETFOCUS:

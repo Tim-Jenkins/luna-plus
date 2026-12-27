@@ -760,7 +760,7 @@ void CInventoryExDialog::UseItem(CItem* pItem)
 			if( OBJECTSTATEMGR->CheckAvailableState(hero,eCAS_EQUIPITEM) == FALSE )
 			{
 				CAction act;
-				act.InitAction(eActionKind_EquipItem,(void*)pItem->GetDBIdx(),0,NULL);
+				act.InitAction(eActionKind_EquipItem,(void*)(DWORD_PTR)pItem->GetDBIdx(),0,NULL);
 				hero->SetNextAction(&act);
 				return;
 			}

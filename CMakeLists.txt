@@ -75,14 +75,16 @@ add_subdirectory("[Server]Agent")
 add_subdirectory("[Server]Distribute")
 add_subdirectory("[Server]Map")
 
+# Client (#84). It compiles [CC]Header/WireSizes.cpp too, so the messages are checked as the
+# client sees them.
+add_subdirectory("[Client]LUNA")
+
 if(LUNA_64BIT)
   return()
 endif()
 
 add_subdirectory("[Monitoring]Server")
 
-# Client
-add_subdirectory("[Client]LUNA")
 add_subdirectory("[Client]LogReporter")
 
 add_subdirectory("tools/wire-sizes")

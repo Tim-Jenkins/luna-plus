@@ -59,7 +59,7 @@ public:
 	DWORD CanGetOn( CPlayer* pPlayer );																		// 탑승 가능 여부 확인, 가능시 탑승 위치 반환
 	BOOL CanGetOff( CPlayer* pPlayer );																		// 하차 가능 여부 확인
 
-	DWORD GetRiderID( DWORD dwSeatPos ) { return DWORD(m_htRiderInfo.GetData( dwSeatPos )); }				// 좌석정보로 탑승자 ID 구하기
+	DWORD GetRiderID( DWORD dwSeatPos ) { return DWORD(DWORD_PTR(m_htRiderInfo.GetData( dwSeatPos ))); }				// 좌석정보로 탑승자 ID 구하기
 	DWORD GetEmptySeatPos( DWORD dwPlayerID );																// 비어있는 좌석번호 구하기
 
 	BOOL CanControl( CPlayer* pPlayer );																	// 이동을 할수 있는지 판단

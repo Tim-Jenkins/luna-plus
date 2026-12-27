@@ -19,6 +19,8 @@ struct TILE_ATTR
 	TILEATTR uAttr : 8;			//  0 ~ 255
 	TILEATTR uSkillObjectBlock : 8;		//	0 ~ 255
 };
+// Read from the map's tile file as it is (CTileManager::LoadTileInfo) (#84).
+static_assert(sizeof(TILE_ATTR) == 2, "TILE_ATTR is 2 bytes in a tile file");
 
 // 090907 ShinJS --- 5팀 길찾기 Source 적용, Tile을 Node로 변경하여 사용하였으나 적용시 Node로 변경하지 않고 추가부분만 적용
 class CTile : public IPathNode

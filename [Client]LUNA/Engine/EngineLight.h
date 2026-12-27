@@ -37,7 +37,7 @@ public:
 	void SetPosition(VECTOR3* pPos);
 	void SetRadius(float radius);
 
-	friend DWORD __stdcall MHLightPROC(I4DyuchiGXExecutive* pExecutive, GXLIGHT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData);
+	friend DWORD __stdcall MHLightPROC(I4DyuchiGXExecutive* pExecutive, GXLIGHT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
 };
 
 #endif // !defined(AFX_ENGINELIGHT_H__FAC16136_501A_42C7_8168_EB3122A654A4__INCLUDED_)

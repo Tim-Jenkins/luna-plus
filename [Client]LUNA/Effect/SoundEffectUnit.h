@@ -14,7 +14,8 @@ class CSound ;
 class CSoundEffectUnit : public CEffectUnit  
 {
 	//090901 pdy 이팩트 Hide처리 추가
-	DWORD m_dwSoundKey ;
+	// The sound it played, which may have ended since: ask AUDIOMGR->GetSound (#84).
+	CSound* m_pSound ;
 
 public:
 	virtual void Initialize(CEffectUnitDesc* pEffectUnitDesc,EFFECTPARAM* pEffectParam);

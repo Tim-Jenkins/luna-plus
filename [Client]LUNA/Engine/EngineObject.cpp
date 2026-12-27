@@ -874,7 +874,7 @@ void CEngineObject::LinkTo(CEngineObject* pParent, DWORD dwEffectID )
 }
 
 
-DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData)
+DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData)
 {
 	CEngineObject* pObject = (CEngineObject*)pData;
 	if(pObject == NULL)

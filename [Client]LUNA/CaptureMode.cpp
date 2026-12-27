@@ -543,8 +543,8 @@ namespace
 		if( scene.view != eView_Game )
 			return;
 
-		// The game's own windows (the hero's gauge, chat, quick slots, minimap): the hero's gauge
-		// was sometimes missing after entering the game, in one run of three on the test VM.
+		// The game's own windows (the hero's gauge, chat, quick slots, minimap), at their default
+		// places: capture mode doesn't apply the player's saved layout (cUiSettingManager).
 		WINDOWMGR->ShowBaseWindow();
 
 		ApplyShadows( scene.shadows );

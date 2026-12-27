@@ -16,11 +16,8 @@ function(luna_legacy_target target)
     _WINSOCK_DEPRECATED_NO_WARNINGS
     _SILENCE_STDEXT_HASH_DEPRECATION_WARNINGS  # <hash_map>/<hash_set> are still available
   )
-  # 32-bit time_t, as VS2003 had. The 64-bit CRT doesn't allow it, and time_t is in no network
-  # message (docs/wire-format.md), so 64-bit builds use the 64-bit time_t (#10).
-  if(CMAKE_SIZEOF_VOID_P EQUAL 4)
-    target_compile_definitions(${target} PRIVATE _USE_32BIT_TIME_T)
-  endif()
+  # VS2003's time_t was 32-bit; the 64-bit CRT has only the 64-bit one. time_t is in no network
+  # message (docs/wire-format.md), so that changes nothing on the wire (#10).
   if(ARG_MBCS)
     target_compile_definitions(${target} PRIVATE _MBCS)
   endif()
@@ -44,11 +41,9 @@ function(luna_legacy_target target)
 endfunction()
 
 # luna_pointer_checks(<target>)
-#   For the engine libraries ported to 64-bit (#84): in 64-bit builds, a cast that cuts a pointer
-#   to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4311, C4302 and C4312),
-#   so code that keeps pointers in DWORDs can't slip back in. 32-bit builds are unaffected.
+#   For the engine libraries and the client (#84): a cast that cuts a pointer to 32 bits, or widens
+#   a 32-bit value into a pointer, fails the build (C4311, C4302 and C4312), so code that keeps
+#   pointers in DWORDs can't slip back in.
 function(luna_pointer_checks target)
-  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-    target_compile_options(${target} PRIVATE /we4311 /we4302 /we4312)
-  endif()
+  target_compile_options(${target} PRIVATE /we4311 /we4302 /we4312)
 endfunction()

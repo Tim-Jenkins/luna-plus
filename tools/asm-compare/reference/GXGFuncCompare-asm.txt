@@ -1,0 +1,6 @@
+ic: 1 2 3 4 5 6 0 0 n=6 | n=2 | 3 1 6 2 0 n=6
+lal: 0 1 2 3 4 5 6 7 8 -1 -1 -1 n=9 | n=6 | 7 0 4 -1 n=9 intact=1
+lower: [a#z#####m############] [a#z#####m#####case###] [#####################]
+valid: 1 0 1 | v3 1 0
+perf: seconds counted, frames per second plausible
+eip: set

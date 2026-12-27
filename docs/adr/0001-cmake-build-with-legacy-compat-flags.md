@@ -15,7 +15,7 @@ The code was written for the VS2003 compiler and runtime, and the servers and cl
 
 **CI: GitHub Actions** on `windows-latest` builds every converted target, so changes can be checked from macOS.
 
-**Target: 32-bit (Win32)** only, to match the original binaries and wire format. 64-bit is #10.
+**Target: 32-bit (Win32)** only, to match the original binaries and wire format. 64-bit is #10. *Update (#84):* the servers (#10) and then the client were ported to 64-bit, and the 32-bit build was removed: Windows builds are x64 only (`win64` preset, triplet `x64-windows-static`), and `[CC]Header/WireSizes.h` keeps the wire format the 32-bit build had.
 
 **Third-party libraries come from vcpkg** (manifest `vcpkg.json`, triplet `x86-windows-static`) instead of the prebuilt VS2003 `.lib` files in the repo, which won't link with a modern toolchain.
 
@@ -26,7 +26,7 @@ The code was written for the VS2003 compiler and runtime, and the servers and cl
 | Static CRT (`/MT`, `/MTd`) everywhere | The original projects mixed `/MD` and `/MT` within one executable (e.g. DistributeServer `/MT` + YHLibrary `/MD`); modern MSVC rejects that mix. Static CRT also means no VC++ redistributable is needed. |
 | `/source-charset:.949 /execution-charset:.949` | Source files are CP949 (Korean). This keeps Korean string literals byte-identical to the original build regardless of the build machine's code page. |
 | `/Zc:forScope-` | VS2003 didn't enforce `for`-loop variable scope by default, and the code relies on it. |
-| `_USE_32BIT_TIME_T` | VS2003's `time_t` was 32-bit. Shared structs already use explicit `__time64_t`, but local code may print or store `time_t` as 32-bit. Not available on x64; revisit in #10. |
+| `_USE_32BIT_TIME_T` | VS2003's `time_t` was 32-bit. Shared structs already use explicit `__time64_t`, but local code may print or store `time_t` as 32-bit. Not available on x64; revisit in #10. *Update:* gone with the 32-bit build (#84); `time_t` is in no network message. |
 | `_MBCS` where the project used the multi-byte character set | Matches `CharacterSet="2"`. |
 | `_CRT_SECURE_NO_WARNINGS` and related | Silence deprecation warnings for the old CRT and Winsock calls without changing code. |
 | No precompiled headers | Simpler to start with; every source file includes its `stdafx.h` anyway. Can be added later for build speed. |
@@ -40,7 +40,7 @@ The code was written for the VS2003 compiler and runtime, and the servers and cl
 - `4DyuchiGXGFunc` is built as `SS3DGFunc.dll`, the name in the prebuilt import library the original servers linked against.
 - Servers load `DBThread` and `4DyuchiNET` as registered COM DLLs (`CoCreateInstance`), so running them still needs `regsvr32` on those DLLs. Not a build concern, but a deployment step.
 - The client's network library, `[Lib]BaseNetwork`, is a COM DLL too, but the client loads it by file name (`LoadLibrary("Network.dll")`) and calls its `DllGetClassObject` directly, so it doesn't need registering. The target is named `BaseNetwork` and its output `Network.dll`.
-- `LogReporter` (`LunaExecuter.exe`) is the first target that uses MFC. It links MFC statically (`CMAKE_MFC_FLAG 1`), because a static CRT can't be mixed with the MFC DLL.
+- `LogReporter` (`LunaExecuter.exe`) is the first target that uses MFC. It links MFC statically (`CMAKE_MFC_FLAG 1`), because a static CRT can't be mixed with the MFC DLL. *Update (#84):* it was 32-bit only and is no longer built (out of scope, #83; docs/64-bit.md).
 - `/MP` is on by default. Files that use `#import` can't compile with it, so `luna_legacy_target(... NO_MP)` turns it off; the client's four `cBrowser.h` users build as a separate `LUNAClientBrowser` object library for this reason.
 - The client is built without `_KOR_WEBLAUNCHER_`, so it doesn't need the Korean web launcher. It was also built without `_HACK_SHIELD_`; the HackShield and GameGuard code and libraries have since been removed (#5).
 

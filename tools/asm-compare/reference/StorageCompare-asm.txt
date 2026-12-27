@@ -1,0 +1,19 @@
+space: 00 09 0a 0b 0c 0d 20 100=1 109=1 120=1 141=0 ffffffff=0 80000020=1
+scan 1: 23 [hello] 123 -45 3.25 ff
+scan 2: 11 [ModelName]
+scan 3: 15 2147483647 1a2b
+scan 4: 8 1000 -0.5
+scan 5: 9 [x=10] [y=20]
+scan 6: 8 [last] []
+scan 7: 3 -7
+scan 8: 0
+scan 9: 28 7fffffff 80000000 0 ffffffff
+scan 10: 34 -2147483648 2147483647 2147483647
+scan 11: 199 199
+pack: 14 [name] 42 0.125
+pack none: -1
+file 1: 2 [total] 7
+file 2: 4 12 34 56 78
+file none: -1 at 19
+file 3: 2 1.5 [word]
+file end: -1

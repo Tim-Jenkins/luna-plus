@@ -1,28 +1,18 @@
-# Tests that run the functions with both inline assembly and C versions, and print what they do (#10,
-# docs/64-bit.md). Each is built as NAME_asm, with the assembly, and NAME_c, with the C versions
-# (LUNA_NO_INLINE_ASM); 64-bit builds have no assembly, so they build only NAME_c. All must print
-# the same: CI compares them. Not built by default.
+# Tests that run the functions that had inline assembly, through their C versions, and print what
+# they do (#10, #84, docs/64-bit.md). Each is built as NAME_c (LUNA_NO_INLINE_ASM). CI compares
+# what each prints with what the 32-bit build with the assembly printed, kept in reference/ since
+# the 32-bit build was removed. Not built by default.
 #
-# Linux (#12) builds only the tests that need nothing from Windows, as NAME_c (64-bit). macOS (#84)
-# builds every test but the network ones, which need sockets (docs/macos.md).
-if(NOT WIN32)
-  set(LUNA_64BIT ON)
-endif()
+# Linux (#12) builds only the tests that need nothing from Windows. macOS (#84) builds every test
+# but the network ones, which need sockets (docs/macos.md).
 function(luna_asm_compare name)
   cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;DEFINES;LIBS" ${ARGN})
-  set(variants c)
-  if(NOT LUNA_64BIT)
-    list(PREPEND variants asm)
-  endif()
-  foreach(variant ${variants})
-    set(target ${name}_${variant})
-    add_executable(${target} EXCLUDE_FROM_ALL ${name}.cpp ${ARG_SOURCES})
-    target_include_directories(${target} PRIVATE ${ARG_INCLUDES})
-    luna_legacy_target(${target})
-    target_compile_definitions(${target} PRIVATE ${ARG_DEFINES})
-    target_link_libraries(${target} PRIVATE ${ARG_LIBS})
-  endforeach()
-  target_compile_definitions(${name}_c PRIVATE LUNA_NO_INLINE_ASM)
+  set(target ${name}_c)
+  add_executable(${target} EXCLUDE_FROM_ALL ${name}.cpp ${ARG_SOURCES})
+  target_include_directories(${target} PRIVATE ${ARG_INCLUDES})
+  luna_legacy_target(${target})
+  target_compile_definitions(${target} PRIVATE LUNA_NO_INLINE_ASM ${ARG_DEFINES})
+  target_link_libraries(${target} PRIVATE ${ARG_LIBS})
 endfunction()
 
 set(GXGFUNC "${LUNA_ROOT}/4DyuchiGXGFunc")
@@ -100,7 +90,7 @@ luna_asm_compare(StorageCompare
 )
 
 # A pack file written and read by 4DyuchiFileStorage (#84): 64-bit builds must write and read the
-# same bytes as 32-bit ones.
+# same bytes as the 32-bit build did.
 luna_asm_compare(PackFileCompare
   SOURCES
     "${STORAGE}/CoStorage.cpp"

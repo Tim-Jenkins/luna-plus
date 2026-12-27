@@ -19,6 +19,23 @@ int g_SlowCount = 0;
 int g_FastCount = 0;
 HMODULE g_hExecutiveHandle = 0;
 
+// The renderer the client loads (#88): DirectX 9 (Renderer.dll), or the one on SDL3's GPU API
+// (RendererGPU.dll) with --renderer sdlgpu on the command line or LUNA_RENDERER=sdlgpu.
+static char* RendererDll()
+{
+	static char dx9[] = "Renderer.dll";
+	static char sdlgpu[] = "RendererGPU.dll";
+	const char* choice = getenv( "LUNA_RENDERER" );
+	for( int i = 1; i + 1 < __argc; ++i )
+	{
+		if( 0 == strcmp( __argv[i], "--renderer" ) )
+			choice = __argv[i + 1];
+	}
+	if( choice && 0 == _stricmp( choice, "sdlgpu" ) )
+		return sdlgpu;
+	return dx9;
+}
+
 DWORD __stdcall MHErrorHandleProc(ERROR_TYPE type,DWORD dwErrorPriority,void* pCodeAddress,char* szStr)
 {
 	if(dwErrorPriority == 0)
@@ -142,7 +159,7 @@ BOOL CGraphicEngine::CreateExecutive(HWND hWnd,DISPLAY_INFO* pDispInfo,DWORD Max
 	}
 
 	pDispInfo->dwRefreshRate = 0;
-	m_pExecutive->InitializeWithoutRegistry("Geometry.dll","Renderer.dll",
+	m_pExecutive->InitializeWithoutRegistry("Geometry.dll",RendererDll(),
 		hWnd, pDispInfo, 10000, 300,0,1, 0,MHErrorHandleProc);
 
 	m_pExecutive->PreCreateLight("light.cfg",0);

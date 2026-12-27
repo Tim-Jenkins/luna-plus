@@ -1,4 +1,5 @@
 #include <math.H>
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "../4DYuchiGXGFunc/global.h"
 #include "myself97Common.h"
 #include "logger.h"
@@ -347,7 +348,7 @@ DWORD	WhereDidSphereMeetLine( VECTOR3* OUT pCandidate1, float* OUT pT1, VECTOR3*
 	{
 		if( (b*b - 4*a*c) <	-0.1)
 		{
-			_asm int 3;
+			__debugbreak();
 		}
 	}
 	float	fTemp	=	(float)sqrt(b*b-4*a*c);
@@ -357,7 +358,7 @@ DWORD	WhereDidSphereMeetLine( VECTOR3* OUT pCandidate1, float* OUT pT1, VECTOR3*
 	if( t1 < 0)
 	{
 		if( t1 >= -0.1)	t1	=	0.0f;		// t1이 허용치 이내에서 0보다 작은가.?
-//		else	_asm int 3;
+//		else	__debugbreak();
 	}
 
 	*pT1	=	t1;
@@ -558,7 +559,7 @@ int		WhereIsTriangleFromPLANE(VECTOR3 *pTri, PLANE *pPlane)
 		float	dot	=	DotProduct( &Normal, &(pPlane->v3Up));
 		if( dot > 0)	return 1;
 		else if( dot < 0)	return -1;
-		else	_asm int 3;
+		else	__debugbreak();
 	}
 	
 	if( dwFront > 0)	// 점이 최소 하나가 앞에 있을경우.
@@ -613,10 +614,10 @@ int	BoundingCapsuleMeetPlane( BOUNDING_CAPSULE* pBC, PLANE* pPlane)
 #ifdef	_DEBUG
 	// 반지름이 0?
 	if( pBC->fRadius < 0.1f)
-		_asm int 3;
+		__debugbreak();
 	// 바운딩 캡슐이 아니라 그냥 원이면.?
 	if( pBC->v3From == pBC->v3To)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	// 일단 평면의 노말 벡터와, 바운딩캡슐의 방향벡터(?)가 수직일 경우, 반지름을 가지고 판별한다.

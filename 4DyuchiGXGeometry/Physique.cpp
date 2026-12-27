@@ -1,4 +1,5 @@
 #include "physique.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "Model.h"
 #include "../4DyuchiGXGFunc/global.h"
 #include "global_variable.h"
@@ -95,7 +96,7 @@ BOOL CPhysique::Build(VECTOR3* pv3World,VECTOR3* pv3NormalWorld)
 				char	txt[512];
 				wsprintf(txt,"오브젝트를 찾을 수 없습니다.해당 오브젝트가 더미오브젝트인지 확인해주세요.: %s",szObjName);
 				MessageBox(NULL,txt,"Error",MB_OK);
-				__asm int 3
+				__debugbreak();
 			}
 			m_pPhyVertexList[i].pBoneList[j].pBone = pObj;
 

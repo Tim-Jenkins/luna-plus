@@ -1,4 +1,5 @@
 #include "HFieldObject.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HeightField.h"
 #include "geometry_global.h"
 #include "../4DyuchiGXGFunc/global.h"
@@ -437,10 +438,10 @@ BOOL CHFieldObject::GetLightVertexel(DWORD* pdwColor,HFIELD_POS* pPos)
 #ifdef _DEBUG
 
 	if (iPosX < 0)
-		__asm int 3
+		__debugbreak();
 
 	if (iPosZ < 0)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	if (!m_pdwVertexColor)

@@ -1,4 +1,5 @@
 #include "MeshQuadTree.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "../4DyuchiGXGFunc/global.h"
 #include "global_variable.h"
 
@@ -317,7 +318,7 @@ lb_return:
 	}
 lb_exit:
 //	if (y == 0.0f)
-//		__asm nop
+//		__nop();
 	
 	return y;
 

@@ -1,4 +1,5 @@
 #include "CoStaticModel.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "model.h"
 #include "geom_obj.h"
 #include "geometry_global.h"
@@ -251,7 +252,7 @@ lb_return:
 BOOL __stdcall CoStaticModel::DeleteObject(DWORD dwIndex)
 {
 	// 링크드 리스트에서 제거하는 루틴을 추가해야한다.
-	__asm int 3
+	__debugbreak();
 	BOOL	bResult = FALSE;
 	CMeshObject*	pObj = (CMeshObject*)ITGetItem(m_pIndexItemTableMeshObject,dwIndex);
 	
@@ -1488,7 +1489,7 @@ BOOL __stdcall CoStaticModel::RunManageResource(DWORD dwViewportIndex)
 		if( pCur->pPrv)
 		{
 			if( pCur->pPrv->pNext != pCur)
-				__asm int 3;
+				__debugbreak();
 		}
 #endif
 		pNext = pCur->pNext;
@@ -1538,7 +1539,7 @@ BOOL CoStaticModel::CollisionTestAAELLIPSOID( VECTOR3* pOut, VECTOR3* pOutLastVe
 	if( m_pCollisionStaticModel == 0)
 	{	
 		PrintfDebugString("CoStaticModel::CollisionTestAAELLIPSOID() CCollisionStaticModel이 없다. 이걸 쓸려면 .col이 제대로 로드되었는지 확인요망. (There are no CCollisionStaticModel. did you make .col?)\n");
-		__asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 #endif
@@ -1552,7 +1553,7 @@ BOOL CoStaticModel::CollisionTestLine( float* pOutT, VECTOR3* pFrom, VECTOR3* pT
 	if( m_pCollisionStaticModel == 0)
 	{	
 		PrintfDebugString("CoStaticModel::CollisionTestAAELLIPSOID() CCollisionStaticModel이 없다. 이걸 쓸려면 .col이 제대로 로드되었는지 확인요망. (There are no CCollisionStaticModel. did you make .col?)\n");
-		__asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 #endif

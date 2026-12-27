@@ -1,5 +1,6 @@
 
 #include "CollisionTestMovingSphereMeetTriangle.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include	"../../4DyuchiGXGFunc/global.h"
 
 const	float	fTestValue	=	-0.001f;			// 일단 최적?
@@ -30,7 +31,7 @@ BOOL	CollisionTestMovingSphereMeetTriangle( DWORD* pdwOutComponentType, VECTOR3*
 	
 
 	if( pInSphere->Velocity.y != 0.0f)
-		_asm nop;
+		__nop();
 
 	
 	//	100.0f로 반지름이 스케일 되어있나.?
@@ -107,7 +108,7 @@ BOOL	CollisionTestMovingSphereMeetTriangle( DWORD* pdwOutComponentType, VECTOR3*
 
 	if( dwLastMeetComponent == 10)
 	{
-		_asm nop;
+		__nop();
 //		return	FALSE;
 	}
 
@@ -142,7 +143,7 @@ BOOL	CollisionTestMovingSphereMeetTriangle( DWORD* pdwOutComponentType, VECTOR3*
 
 	if( dwLastMeetComponent == 10)
 	{
-		_asm nop;
+		__nop();
 	}
 
 
@@ -186,7 +187,7 @@ BOOL	CollisionTestMovingSphereMeetTriangle( DWORD* pdwOutComponentType, VECTOR3*
 //	if( fTest2 > fTestValue)
 //		return	FALSE;
 //	if( fTest2 >= 0.0f)
-//		_asm int 3;
+//		__debugbreak();
 
 
 
@@ -283,7 +284,7 @@ BOOL	TestMovingSphereMeetPLANE2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_SP
 		if( fTemp <= 0.0f )	// 완전히 벗어났다면,  이 경우 반지름 1짜리가 왔다갔다 하면 문제가 될려나?
 			return	FALSE;
 		else
-			_asm nop;
+			__nop();
 	}
 
 
@@ -309,7 +310,7 @@ BOOL	TestMovingSphereMeetPLANE2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_SP
 	fTest		=	DotProduct( &PlaneNormal, &(pSphere->Velocity));
 	if( fTest > fTestValue)
 		return	FALSE;
-//		_asm int 3;
+//		__debugbreak();
 
 
 #endif	
@@ -343,7 +344,7 @@ BOOL	TestMovingSphereMeetTriEdge2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_
 		{
 			CheckVectorArray( &WhereMeet[i], 0);
 			if( fMeetT[i] > 1.0f)
-				_asm int 3;
+				__debugbreak();
 
 			if( fMeetT[i] < fLastMeetT)
 			{
@@ -357,7 +358,7 @@ BOOL	TestMovingSphereMeetTriEdge2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_
 
 
 	if( dwMeetTime == 2)
-		_asm nop;
+		__nop();
 
 	if( bFound == FALSE)
 	{
@@ -567,7 +568,7 @@ BOOL	TestMovingSphereMeetVertex2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_S
 	float	fTemp;
 	if( t < 0.0f)
 	{
-		_asm nop;
+		__nop();
 		// 일단 스피어 내에 포함되는가?
 		VECTOR3		vTemp;
 		VECTOR3_SUB_VECTOR3( &vTemp, &(pSphere->From), &P);
@@ -587,7 +588,7 @@ BOOL	TestMovingSphereMeetVertex2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_S
 		if( fTemp <= 0.0f)
 			return	FALSE;
 		else
-			_asm nop
+			__nop();
 /*
 		VECTOR3		vTemp;
 		VECTOR3_SUB_VECTOR3( &vTemp, &(pSphere->From), &P);
@@ -622,7 +623,7 @@ BOOL	TestMovingSphereMeetVertex2( VECTOR3* pOutWhereMeet, float* pOutT, MOVING_S
 	fTest		=	DotProduct( &PlaneNormal, &(pSphere->Velocity));
 	if( fTest > fTestValue)
 		return	FALSE;
-//		_asm int 3;
+//		__debugbreak();
 
 
 #endif	

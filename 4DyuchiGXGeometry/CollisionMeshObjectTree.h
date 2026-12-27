@@ -10,6 +10,7 @@
 #endif // _MSC_VER > 1000
 
 #include "../4DYUCHIGRX_COMMON/typedef.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 class	CCollisionMeshObject;
 
@@ -71,7 +72,7 @@ struct	M_GRID
 	{
 #ifdef	_DEBUG
 		if( x >= this->dwGridXCount || y >= this->dwGridYCount || z >= this->dwGridZCount)
-			_asm int 3;			// ¹üÀ§¸¦ ¹þ¾î³µ´Ù.
+			__debugbreak();			// ¹üÀ§¸¦ ¹þ¾î³µ´Ù.
 #endif
 		return	&(pGrid[x + (y*dwGridXCount) + (z*dwGridXCount*dwGridYCount)]);
 	}

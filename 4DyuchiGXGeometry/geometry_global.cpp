@@ -199,52 +199,7 @@ lb_return:
 }
 
 
-void __declspec(naked) __stdcall MultipyColor(DWORD* pdwResult,DWORD dwColor1,DWORD dwColor2)
-{
-	__asm
-	{
-		push	edi
-		push	esi
-		push	ecx
-		push	ebx
-		push	eax
-
-		
-		mov		esi,esp
-		mov		edi,dword ptr[esp+4+5*4]
-
-		add		esi,8+5*4
-				
-		mov		ecx,4
-
-lb_loop:
-		movzx	eax,byte ptr[esi]
-		movzx	ebx,byte ptr[esi+4]
-		and		al,bl
-		//		mul		bx
-
-	//	or		ah,ah
-	//	jz		lb_write
-		
-//		xor		eax,eax
-//		dec		eax
-
-lb_write:
-		mov		byte ptr[edi],al
-		add		esi,1
-		add		edi,1
-
-		loop	lb_loop
-				
-		pop		eax
-		pop		ebx
-		pop		ecx
-		pop		esi
-		pop		edi
-
-		ret		4*3
-	}
-}
+// MultipyColor is in geometry_asm.cpp, with a C version (#84).
 
 DWORD GetSuffixStringFromExt(char* szDest,char* szFileName,DWORD dwLenFromRight)
 {

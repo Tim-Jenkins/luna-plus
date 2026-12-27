@@ -42,3 +42,11 @@ luna_asm_compare(NetCompare
   DEFINES _WIN32_WINNT=0x0500 _USE_WINSOCK
   LIBS ws2_32
 )
+
+set(GEOMETRY "${LUNA_ROOT}/4DyuchiGXGeometry")
+luna_asm_compare(GeometryCompare
+  SOURCES
+    "${GEOMETRY}/geometry_asm.cpp"
+    "${LUNA_ROOT}/4DyuchiGRX_myself97/CheckClock.cpp"
+  INCLUDES "${GEOMETRY}" "${LUNA_ROOT}/4DyuchiGRX_myself97"
+)

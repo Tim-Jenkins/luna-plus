@@ -16,6 +16,7 @@
 #include "MHNetwork.h"
 #include "ImageFile.h"
 #include "UserData.h"
+#include "../[CC]Header/GameResourceManager.h"
 #include "ClientWindow.h"
 #include "GlobalEventFunc.h"
 #include "cChatTipManager.h"
@@ -239,6 +240,19 @@ namespace
 				serverIndex = atoi( words[1].c_str() );
 			else if( key == "character" && count == 1 )
 				characterSlot = atoi( words[1].c_str() );
+			else if( key == "shadow" && count == 1 )
+			{
+				// The kind of shadows, as GameDesc.bin's *SHADOW: off, circle (a round blob under
+				// each object, the default) or detail (the hero's shadow drawn from a shadow map).
+				if( words[1] == "off" )				GAMERESRCMNGR->m_GameDesc.bShadow = MHSHADOW_OFF;
+				else if( words[1] == "circle" )		GAMERESRCMNGR->m_GameDesc.bShadow = MHSHADOW_CIRCLE;
+				else if( words[1] == "detail" )		GAMERESRCMNGR->m_GameDesc.bShadow = MHSHADOW_DETAIL;
+				else
+				{
+					error = where + std::string( "unknown shadow " ) + words[1];
+					ok = FALSE;
+				}
+			}
 			else if( 0 == scene )
 			{
 				error = where + std::string( "unknown setting, or a scene's key before the first scene: " ) + key;

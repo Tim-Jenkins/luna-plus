@@ -9,6 +9,11 @@ login capture capture
 server 0
 character 0
 
+# Shadows as GameDesc.bin's *SHADOW 2: the hero's from a shadow map, a round blob under the rest.
+# The default (circle) draws nothing visible on the test VM, so the shadow map is what the
+# shadows-on and shadows-off scenes compare.
+shadow detail
+
 # Before the game: the server list over the title image, the login box, character select.
 scene title
 view title

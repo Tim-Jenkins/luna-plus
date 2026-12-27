@@ -222,13 +222,6 @@ int main( int argc, char* argv[] )
 #endif
 	if(!EnterClientApplication()) return 0;
 
-	// --capture <scenes file>: capture mode (#88), after the token.
-	if( ! CaptureMode::Configure( argc, argv ) )
-	{
-		LeaveClientApplication();
-		return 0;
-	}
-
 
 
 	DeleteFile("Debug.txt");
@@ -246,6 +239,14 @@ int main( int argc, char* argv[] )
 	GetPatchVersion();
 
 	GAMERESRCMNGR->LoadGameDesc();
+
+	// --capture <scenes file>: capture mode (#88), after the token. After the game's settings,
+	// which the scenes file can change.
+	if( ! CaptureMode::Configure( argc, argv ) )
+	{
+		LeaveClientApplication();
+		return 0;
+	}
 
 
 #ifdef _KOR_

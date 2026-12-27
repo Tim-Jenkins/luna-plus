@@ -1,4 +1,5 @@
 #include "model.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "geom_obj.h"
 #include "camera_obj.h"
 #include "light_obj.h"
@@ -1600,7 +1601,7 @@ lb_transform:
 
 #ifdef _DEBUG
 				if ( (DWORD)(pIllusionDesc->pIVertexList + pIllusionDesc->dwResultVerticesNum) < (DWORD)pivResult)
-					__asm int 3
+					__debugbreak();
 #endif
 				pivResult += 6;
 				dwFacesNum += 2;

@@ -6,6 +6,7 @@
 #define MAX_TEMP_ALPHAMAP_INDEX		4096
 
 #include "HFieldTools.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HFieldObject.h"
 #include "global_variable.h"
 //////////////////////////////////////////////////////////////////////
@@ -257,7 +258,7 @@ void CHFieldTools::SaveAlphaMapTemporary(CHFieldObject* pHFieldObj,TILE_BUFFER_D
 			{
 #ifdef _DEBUG
 				if (dwTileIndex >= m_dwMaxTempAlphaMapNum)
-					__asm int 3
+					__debugbreak();
 #endif
 				m_pTempAlphaMapTable[dwTileIndex] = pTileBufferDesc[i].alphaMapDesc;
 				m_ppTempAlphaMapIndexList[m_dwTempAlphaMapNum] = &m_pTempAlphaMapTable[dwTileIndex];
@@ -404,7 +405,7 @@ DWORD CHFieldTools::WriteAlphaMap(char* szFileName,CHFieldObject* pHFObjList,DWO
 	}
 #ifdef _DEBUG
 	if ((DWORD)(pMemEntry - pMem) != dwTotalSize)
-		__asm int 3
+		__debugbreak();
 #endif
 	fwrite(pMem,1,dwTotalSize,fp);
 	
@@ -434,17 +435,17 @@ DWORD CHFieldTools::ReadAlphaMap(char* szFileName,CHFieldObject* pHFObjList,DWOR
 #ifdef _DEBUG
 	if (dwTotalSize != (dwImgSize + ALPHA_MAP_FILE_HEADER_SIZE) * header.dwAlphaMapNum)
 	{
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 	if (header.dwAlphaMapNum > m_dwMaxAlphaMapNum)
 	{
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 	if (header.dwWidthHeight != m_dwAlphaMapWidthHeight)
 	{
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 #endif
@@ -469,7 +470,7 @@ DWORD CHFieldTools::ReadAlphaMap(char* szFileName,CHFieldObject* pHFObjList,DWOR
 		ALPHA_MAP_FILE_HEADER*	pHeader = (ALPHA_MAP_FILE_HEADER*)pMemEntry;
 #ifdef _DEBUG
 		if (pHeader->dwObjIndex >= dwObjNum)
-			__asm int 3
+			__debugbreak();
 #endif
 		p2BitsImg = AllocAlphaMap();
 		memcpy(p2BitsImg,pHeader->p2BitsImg,dwImgSize);
@@ -481,7 +482,7 @@ DWORD CHFieldTools::ReadAlphaMap(char* szFileName,CHFieldObject* pHFObjList,DWOR
 	}
 #ifdef _DEBUG
 	if (dwSize != dwTotalSize)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	delete [] pMemSrc;

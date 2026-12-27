@@ -1,4 +1,5 @@
 #include "TileObject.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HFieldTools.h"
 #include "HFieldObject.h"
 #include "HeightField.h"
@@ -151,7 +152,7 @@ BOOL CTileObject::UpdateTileInfo(HFIELD_DESC* pHFDesc)
 #ifdef _DEBUG
 			if (wTileIndex >= (WORD)pHFDesc->dwTileTextureNum)
 			{
-				__asm int 3
+				__debugbreak();
 				wTileIndex = (WORD)pHFDesc->dwTileTextureNum-1;
 			}
 #endif
@@ -161,7 +162,7 @@ BOOL CTileObject::UpdateTileInfo(HFIELD_DESC* pHFDesc)
 
 #ifdef _DEBUG
 			if (pRefTileIndex->wIntegratedTileIndex != wIntegratedTileIndex)
-				__asm int 3
+				__debugbreak();
 #endif
 			
 			TILE_POS_LINK*	pCurTilePosLink = pTilePosEntry + dwTilePosNum;
@@ -610,7 +611,7 @@ void CTileObject::SetAlphaMap(WORD wTileIndex,char* p2BitsImg,DWORD dwWidthHeigh
 		{
 #ifdef _DEBUG
 			if (m_pTileBufferDesc[i].alphaMapDesc.pAlphaMapBits)
-				__asm int 3
+				__debugbreak();
 #endif
 			m_pTileBufferDesc[i].alphaMapDesc.pAlphaMapBits = p2BitsImg;
 			m_pTileBufferDesc[i].alphaMapDesc.wWidthHeight = (WORD)dwWidthHeight;
@@ -643,7 +644,7 @@ DWORD CTileObject::WriteAlphaMap(char* pMemDest,DWORD dwObjIndex,DWORD dwImgSize
 		{
 #ifdef _DEBUG
 			if(	dwImgSize != m_pTileBufferDesc[i].alphaMapDesc.wWidthHeight*m_pTileBufferDesc[i].alphaMapDesc.wWidthHeight / 4)
-				__asm int 3
+				__debugbreak();
 #endif			
 			((ALPHA_MAP_FILE_HEADER*)pMemDest)->dwObjIndex = dwObjIndex;
 			((ALPHA_MAP_FILE_HEADER*)pMemDest)->dwTileIndex = (DWORD)m_pTileBufferDesc[i].GetTileIndex();

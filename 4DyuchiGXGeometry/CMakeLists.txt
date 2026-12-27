@@ -5,6 +5,7 @@ add_library(4DyuchiGXGeometry SHARED
   "dllmain.cpp"
   "factory.cpp"
   "geometry_global.cpp"
+  "geometry_asm.cpp"
   "Script1.rc"
   "bone_object.cpp"
   "camera_obj.cpp"

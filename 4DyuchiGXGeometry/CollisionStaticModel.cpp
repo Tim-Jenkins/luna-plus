@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CollisionStaticModel.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "global_variable.h"
 
 #include	"../4DyuchiGRX_myself97/CollisionTest/CollisionTestMovingEllipsoidMeetTriangle.h"
@@ -111,7 +112,7 @@ BOOL CCollisionStaticModel::BuildSearchTree(DWORD dwFlag)
 	if( m_dwObjectsNum > 10000)	// 10000은 임의의수. 상식적으로 저까지 가면 안되지~
 	{
 		PrintfDebugString( "CCollisionStaticModel::BuildSearchTree() m_dwObjectsNum is more than 10,000\n");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 

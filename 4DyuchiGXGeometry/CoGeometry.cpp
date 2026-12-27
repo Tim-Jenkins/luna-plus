@@ -1,6 +1,8 @@
 #include "CoGeometry.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "RenderType.h"
 #include "geometry_global.h"
+#include "geometry_asm.h"
 #include "../4DyuchiGXGFunc/global.h"
 #include "SkyMesh.h"
 #include <crtdbg.h>
@@ -34,7 +36,7 @@ DWORD __stdcall DefaultErrorHandleProc(ERROR_TYPE type,DWORD dwErrorPriority,voi
 	OutputDebugString(pMsg);
 
 	if (!dwErrorPriority)
-		__asm int 3
+		__debugbreak();
 
 	return 0;
 }
@@ -422,14 +424,7 @@ lb_skip_render_texture:
 
 	while (pItem = GetItemSeq(m_pRenderQ,&dwTypeID,&pFunc))
 	{
-		__asm
-		{
-			mov			eax,pItem
-			push		eax
-			mov			eax,this
-			push		eax		
-			call		pFunc
-		}
+		CallRenderFunc(pFunc,this,pItem);
 	}
 
 	m_pRenderer->EndRender();	

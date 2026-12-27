@@ -1,5 +1,6 @@
 
 #include "CollisionTestMovingEllipsoidMeetTriangle.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "CollisionTestMovingSphereMeetTriangle.h"
 #include	"../../4DyuchiGXGFunc/global.h"
 
@@ -62,7 +63,7 @@ BOOL	CollisionTestMovingEllipsoidMeetTriangle( COLLISION_RESULT* pOut, MOVING_EL
 	}
 
 	if( dwLastComponentType	== 10)
-		_asm nop;
+		__nop();
 
 //	만나는 시점.
 	pOut->fMeetTime		=	fMeetT;
@@ -80,21 +81,21 @@ BOOL	CollisionTestMovingEllipsoidMeetTriangle( COLLISION_RESULT* pOut, MOVING_EL
 	EllipsoidOnMeetPos.w	=	pEllipsoid->fWidth;
 	bResult	=	CalculatePLANEOnEllipsoidWithVertex( &OutPlane, &EllipsoidOnMeetPos, &pOut->vWhereMeet);
 	if( bResult == FALSE)
-		_asm int 3;	// 이런일은 절대 없어야 한다.
+		__debugbreak();	// 이런일은 절대 없어야 한다.
 	pOut->MeetPlane		=	OutPlane;
 
 	// 만나는 평면과 속도벡터가 평행한가.?
 	float	fMeetPlaneDotVelocity	=	DotProduct(&(pOut->MeetPlane.v3Up), &(pEllipsoid->Velocity));
 	if( fMeetPlaneDotVelocity >= 0.0f)
 	{
-		_asm nop;		// 암만 오차가 있어도 왜 이런일이 생기는가.?
+		__nop();		// 암만 오차가 있어도 왜 이런일이 생기는가.?
 		return		FALSE;
 	}
 
 	// 왜??? 왜? 왜? 이런 일이 생기면 절대 안된다.
 	float	fDotPlaneVelocity	=	DotProduct( &pEllipsoid->Velocity, &OutPlane.v3Up);
 	if( fDotPlaneVelocity >= 0.001f)
-		_asm int 3;
+		__debugbreak();
 
 	// 처음 주어진 속도보다 더 멀리가서 만난다고 판정되는 경우?
 	float	fFP	=	VECTOR3Length(&(pOut->vMeetPivot - pEllipsoid->From));
@@ -127,7 +128,7 @@ BOOL	CalculatePLANEOnEllipsoidWithVertex( PLANE* pOutPlane, AAELLIPSOID* pEllips
 	float	fDet	=	fDet1	+	fDet2;
 
 	if( fDet > 1.00001f || fDet < -0.99999f)
-		_asm nop;
+		__nop();
 #endif
 
 
@@ -210,7 +211,7 @@ BOOL	CalculatePLANEOnEllipsoidWithVertex( PLANE* pOutPlane, AAELLIPSOID* pEllips
 	float	fDebug	=	DotProduct( pVertex, &(pOutPlane->v3Up))	+	pOutPlane->D;
 	if( fDebug > 0.1f || fDebug < -0.1f)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 #endif
@@ -227,20 +228,20 @@ BOOL	PushEllipsoidFromPLANE( VECTOR3* pOut, COLLISION_RESULT* pCollisionInfo, VE
 	BOOL	bResult;
 	bResult	=	IsValidFloat( pCollisionInfo->fMeetTime);
 	if( bResult == FALSE)
-		_asm int 3;
+		__debugbreak();
 	bResult	=	IsValidVector3( &pCollisionInfo->vMeetPivot, 1);
 	if( bResult == FALSE)
-		_asm int 3;
+		__debugbreak();
 	bResult	=	IsValidVector3( &pCollisionInfo->MeetPlane.v3Up, 1);
 	if( bResult == FALSE)
-		_asm int 3;
+		__debugbreak();
 	bResult	=	IsValidVector3( &pCollisionInfo->vWhereMeet, 1);
 	if( bResult == FALSE)
-		_asm int 3;
+		__debugbreak();
 	// 혹시 만난 평면과 진행 방향이 직각?이면.?
 	float	fDotPlaneVelocity	=	DotProduct( pVelocity, &pCollisionInfo->MeetPlane.v3Up);
 	if( fDotPlaneVelocity >= 0.0f)
-		_asm int 3;								// 여기에 걸리면 밖에, 충돌처리직전 삼각형을 고를때 벡터랑 평면이랑 비교하는데서 임계치를 조절한다.
+		__debugbreak();								// 여기에 걸리면 밖에, 충돌처리직전 삼각형을 고를때 벡터랑 평면이랑 비교하는데서 임계치를 조절한다.
 #endif
 
 	VECTOR3		To	=	*pCurrentPivot + *pVelocity;
@@ -248,7 +249,7 @@ BOOL	PushEllipsoidFromPLANE( VECTOR3* pOut, COLLISION_RESULT* pCollisionInfo, VE
 	//	접할때 타원의 중점과 접평면간의 거리.
 	float	a	=	pCollisionInfo->vMeetPivot * pCollisionInfo->MeetPlane.v3Up	+	pCollisionInfo->MeetPlane.D;
 	if( a <= 0.0f)
-		_asm int 3;		// 이미 평면을 뜷고 들어갔다는 뜻인가..
+		__debugbreak();		// 이미 평면을 뜷고 들어갔다는 뜻인가..
 
 	//	이 타원체의 목적지와 평면의 거리.
 	float	b	=	To	*	pCollisionInfo->MeetPlane.v3Up		+		pCollisionInfo->MeetPlane.D;

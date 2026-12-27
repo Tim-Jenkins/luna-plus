@@ -1,4 +1,5 @@
 #include "LightTexture.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "../4DyuchiGXGFunc/global.h"
 #include "global_variable.h"
 #include "../4DyuchiGRX_Common/IFileStorage.h"
@@ -477,7 +478,7 @@ BOOL CLightTexture::ShadeLightTextureAdd(VECTOR3* pv3,DWORD dwFacesNum,LIGHT_DES
 					}*/
 
 lb_next_face:
-				__asm nop
+				__nop();
 			}
 
 			
@@ -510,7 +511,7 @@ lb_next_face:
 
 		
 lb_next_patch:
-			__asm nop
+			__nop();
 		}
 
 	}
@@ -575,7 +576,7 @@ void CLightTexture::EndCreateLightTexture(IMAGE_DESC* pDesc,FILE* fp)
 	}
 //	WriteTGA("border.tga",pImageBuffer,m_dwSurfaceWidth,m_dwSurfaceHeight,2);
 	
-//	__asm nop
+//	__nop();
 //	if ((dwFlag & LIGHT_TEXTURE_CREATE_BORDER) == LIGHT_TEXTURE_CREATE_BORDER)
 //	if ((dwFlag & LIGHT_TEXTURE_CREATE_PACK_FILE) != LIGHT_TEXTURE_CREATE_PACK_FILE)
 //		WriteImageFile(pImageBuffer);
@@ -943,7 +944,7 @@ BOOL CLightTexture::ShadeLightTextureMul(VECTOR3* pv3,DWORD dwFacesNum,LIGHT_DES
 				}
 			}
 lb_next_patch:
-			__asm nop
+			__nop();
 		}
 
 	}

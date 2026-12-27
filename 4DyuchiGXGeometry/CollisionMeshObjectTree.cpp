@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "CollisionMeshObjectTree.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "CollisionStaticModel.h"
 #include "../4DyuchiGXGFunc/global.h"
 #include	"../4DyuchiGRX_myself97/myself97common.h"
@@ -63,16 +64,16 @@ CCollisionMeshObjectTree::~CCollisionMeshObjectTree()
 {
 	// 메모리 삑사리 체크.
 	if( m_Triangle.dwCount != 0)
-		_asm int 3;
+		__debugbreak();
 	if( m_Triangle.ppBuff != 0)
-		_asm int 3;
+		__debugbreak();
 	if( m_Triangle.pdwPlaneIndex != 0)
-		_asm int 3;
+		__debugbreak();
 
 	if( m_Plane.dwCount != 0)
-		_asm int 3;
+		__debugbreak();
 	if( m_Plane.pPlane != 0)
-		_asm int 3;
+		__debugbreak();
 
 }
 
@@ -132,16 +133,16 @@ BOOL CCollisionMeshObjectTree::CreateTree(CCollisionMeshObject *pObjBuff, DWORD 
 			
 			float	fTemp	=	VECTOR3Length( &(m_Plane.pPlane[dwTemp].v3Up));
 			if( fTemp <= 0.9999f)
-				_asm int 3;
+				__debugbreak();
 			if( fTemp > 1.1f)
-				_asm int 3;
+				__debugbreak();
 			// MAABB 만들어넣는다.
 			BOOL	bMakeAABB	=	MakeAABBFromTri( &(m_Triangle.pBox[dwTemp]), m_Triangle.ppBuff[dwTemp]);
 			if( bMakeAABB == FALSE)
 			{
 				// 부피가 없는 삼각형이 들어왔다.
 				PrintfDebugString( "CCollisionMeshObjectTree::CreateTree() 부피가 없는 삼각형이 .col 파일에 섞여있다. (The Triangle has no Volume!)\n");
-				_asm int 3;
+				__debugbreak();
 			}
 
 			
@@ -151,7 +152,7 @@ BOOL CCollisionMeshObjectTree::CreateTree(CCollisionMeshObject *pObjBuff, DWORD 
 
 #ifdef	_DEBUG
 	if( dwTemp != m_Triangle.dwCount)
-		_asm int 3;
+		__debugbreak();
 #endif
 	dwTriPhaseClock	=	GetTickCount()	-	dwTriPhaseClock;
 	PrintfDebugString("CCollisionMeshObjectTree::CreateTree() Tri Phase Tick = %d\n", dwTriPhaseClock);
@@ -167,7 +168,7 @@ BOOL CCollisionMeshObjectTree::CreateTree(CCollisionMeshObject *pObjBuff, DWORD 
 #endif
 	// 삼각형 갯수가 하나거나 없거나 하면,
 	if( m_Triangle.dwCount < 2)
-		_asm int 3;
+		__debugbreak();
 
 
 
@@ -196,7 +197,7 @@ BOOL CCollisionMeshObjectTree::CreateTree(CCollisionMeshObject *pObjBuff, DWORD 
 				// 노말 벡터.
 				float	fDot	=	DotProduct( &(pDest->v3Up), &(pSrc->v3Up));
 				if( fDot > 1.000001f)
-					_asm int 3;
+					__debugbreak();
 				if( fDot > 0.99f)
 				{
 					// 이넘이 같은 넘이다.
@@ -204,7 +205,7 @@ BOOL CCollisionMeshObjectTree::CreateTree(CCollisionMeshObject *pObjBuff, DWORD 
 					break;		// 루프 빠져나간다.
 				}
 			}
-				_asm nop
+				__nop();
 		}
 
 		// 만약 못찾았으면,
@@ -387,7 +388,7 @@ void CCollisionMeshObjectTree::CreateGrid()
 		{
 			for( i = 0; i < m_Grid.dwGridXCount; i++)
 			{
-				_asm nop;
+				__nop();
 				// 먼저 해당 그리드의 AABB 박스를 만든다.
 				pGrid		=	m_Grid.GetSector( i, j, k);
 				Box.Min.x	=	m_Grid.WorldBox.Min.x + ((m_Grid.WorldBox.Max.x - m_Grid.WorldBox.Min.x) / m_Grid.dwGridXCount) * i;
@@ -429,11 +430,11 @@ void CCollisionMeshObjectTree::CreateGrid()
 #ifdef	_DEBUG
 	// 월드박스보다 삼각형이 더 멀리 있는 경우. 삼각형을 기준으로 월드박스를 만들었는데 월드박스를 벗어나는 삼각형은 있을 수 없다.
 	if( dwXStart > m_Grid.dwGridXCount || dwXEnd > m_Grid.dwGridXCount)
-		_asm int 3;
+		__debugbreak();
 	if( dwYStart > m_Grid.dwGridYCount || dwYEnd > m_Grid.dwGridYCount)
-		_asm int 3;
+		__debugbreak();
 	if( dwZStart > m_Grid.dwGridZCount || dwZEnd > m_Grid.dwGridZCount)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 		// 시작과 끝이 나왔으므로 해당 그리드에 삼각형들을 집어넣는다.
@@ -447,7 +448,7 @@ void CCollisionMeshObjectTree::CreateGrid()
 				for( a = dwXStart; a <= dwXEnd; a++)
 				{
 					// 전체 그리드에 쓰일 단일 버퍼를 만들기 전에 필요량을 센다.
-					_asm nop;
+					__nop();
 					pGrid	=	m_Grid.GetSector(a, b, c);
 					// 정말 이 그리드에 삼각형이 포함 되는가.?
 					// 넣기 전에 테스트.
@@ -474,12 +475,12 @@ void CCollisionMeshObjectTree::CreateGrid()
 						dwIntegratedBuffSize++;
 					}
 					else
-						_asm nop;
+						__nop();
 
 				}
 			}
 		}
-		_asm nop;
+		__nop();
 	}
 
 	dwIntegratedBuffSize;
@@ -496,7 +497,7 @@ void CCollisionMeshObjectTree::CreateGrid()
 			{
 				pGrid	=	m_Grid.GetSector(a, b, c);
 //				if( pGrid->bCheck)
-//					_asm int 3;
+//					__debugbreak();
 //				pGrid->bCheck	=	TRUE;
 				// 링크를 돌면서 버퍼에 인덱스를 집어넣는다.
 				if( pGrid->dwTriCount)		// 삼각형이 하나라도 있으면,
@@ -513,7 +514,7 @@ void CCollisionMeshObjectTree::CreateGrid()
 						pLink	=	pNext;
 					}
 //					if( pGrid->pLink)
-//						_asm int 3;
+//						__debugbreak();
 					pGrid->pLink		=	0;
 					pGrid->dwTriStartIndex	=	dwStartIndex;			// 전역 버퍼에서의 시작주소.
 				}
@@ -521,19 +522,19 @@ void CCollisionMeshObjectTree::CreateGrid()
 				{
 					pGrid->dwTriStartIndex	=	0xffffffff;		// 당연 없지.
 					if( pGrid->dwTriCount != 0)
-						_asm int 3;
+						__debugbreak();
 				}
 				
-				_asm nop;
+				__nop();
 			}
 		}
 	}
-	_asm nop;
+	__nop();
 	m_Grid.pTriIndexBuffer		=	pTriIndexBuffer;
 	m_Grid.dwTriIndexCount		=	dwTriBuffUsage;
 
 	// 그리드에 삼각형을 넣는 족족 링크 날리는걸 잊지 말자.
-	_asm nop
+	__nop();
 }
 
 void CCollisionMeshObjectTree::DeleteGrid()
@@ -549,7 +550,7 @@ void CCollisionMeshObjectTree::DeleteGrid()
 		delete[]	m_Grid.pGrid;
 		m_Grid.pGrid	=	0;
 	}
-	_asm nop
+	__nop();
 }
 
 // 그리드와 삼각형이 만나는가.?
@@ -727,7 +728,7 @@ DWORD CCollisionMeshObjectTree::FindTriangleWithBC(BOUNDING_CAPSULE *pBC, BOOL b
 //								if( iMeet >= 0)
 									AddOutputLink( iIndex, dwOutputBufferIndex);	// Output 버퍼에 출력.
 //								else
-									_asm nop;
+									__nop();
 							}
 								
 						}
@@ -742,7 +743,7 @@ DWORD CCollisionMeshObjectTree::FindTriangleWithBC(BOUNDING_CAPSULE *pBC, BOOL b
 
 
 //					여기
-					_asm nop;
+					__nop();
 				}
 
 			}
@@ -787,9 +788,9 @@ void CCollisionMeshObjectTree::AddOutputLink(int iIndex, DWORD dwBufferIndex)
 
 #ifdef	_DEBUG
 	if( iIndex < 0)
-		_asm int 3;
+		__debugbreak();
 	if( iIndex >= INT_MAX)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	OUTPUT_INDEX_BUFFER*		pBuffer		=	&(m_pOutputBuffer[dwBufferIndex]);
@@ -808,7 +809,7 @@ void CCollisionMeshObjectTree::AddOutputLink(int iIndex, DWORD dwBufferIndex)
 		}
 #ifdef	_DEBUG
 		if( iCurrentIndex <= iIndex)
-			_asm int 3;
+			__debugbreak();
 #endif
 		// 지금 갖고 있는 노드가 iIndex보다 클 경우.
 		// 앞의 노드와 지금 노드 사이에 노드를 생성하고 iIndex를 끼워넣는다.
@@ -872,7 +873,7 @@ BOOL CCollisionMeshObjectTree::CollisionTestLine(float *pOutT, VECTOR3 *pFrom, V
 	if( *pTo == *pFrom)
 	{
 		PrintfDebugString( "CCollisionMeshObjectTree::CollisionTestLine() pFrom과 pTo가 같다.( pFrom and pTo are Same!)\n");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 #else
@@ -881,9 +882,9 @@ BOOL CCollisionMeshObjectTree::CollisionTestLine(float *pOutT, VECTOR3 *pFrom, V
 
 
 	if( vVelocity.x	!= 0.0f)
-		_asm nop;
+		__nop();
 	if( vVelocity.z != 0.0f)
-		_asm nop;
+		__nop();
 
 #endif
 
@@ -931,8 +932,8 @@ BOOL CCollisionMeshObjectTree::CollisionTestLine(float *pOutT, VECTOR3 *pFrom, V
 		float	t	=	-1.0f * (DotProduct( &(pPlane->v3Up), pFrom) + pPlane->D) / (DotProduct( &(pPlane->v3Up),  &vVelocity));
 #ifdef	_DEBUG
 		if( t > 1.0f || t < 0.0f)
-//	_asm int 3;					// 여기서 걸리면 fDot 결과가 거짓말.
-			_asm nop
+//	__debugbreak();					// 여기서 걸리면 fDot 결과가 거짓말.
+			__nop();
 #endif
 		// 평면위의 점.
 		VECTOR3		OnPlane	=	*pFrom + vVelocity * t;
@@ -947,7 +948,7 @@ BOOL CCollisionMeshObjectTree::CollisionTestLine(float *pOutT, VECTOR3 *pFrom, V
 				fNearestT	=	t;
 			}
 			else
-				_asm nop
+				__nop();
 		}
 
 	}
@@ -998,7 +999,7 @@ BOOL CCollisionMeshObjectTree::CollisionTestAAELLIPSOID(VECTOR3 *pOut, VECTOR3 *
 	// 속도.
 	float		fCurrentVelocity	=	VECTOR3Length( &vCurrentVelocity);
 	if( fCurrentVelocity == 0.0f)
-		_asm int 3;		// 위에서 걸러져야되는거 아닌가.?
+		__debugbreak();		// 위에서 걸러져야되는거 아닌가.?
 
 
 
@@ -1016,7 +1017,7 @@ BOOL CCollisionMeshObjectTree::CollisionTestAAELLIPSOID(VECTOR3 *pOut, VECTOR3 *
 	{
 		dwDebugLoopCount++;
 		if( dwDebugLoopCount > 10)
-			_asm nop;
+			__nop();
 		if( dwDebugLoopCount > 20)
 		{
 			// 그냥 멈췄다 하자.
@@ -1047,7 +1048,7 @@ BOOL CCollisionMeshObjectTree::CollisionTestAAELLIPSOID(VECTOR3 *pOut, VECTOR3 *
 		DWORD	dwFindTreeClock	=	GetLowClock();
 		DWORD	dwFoundTri	=	FindTriangleWithBC(&BC, TRUE, dwOutputBufferIndex);
 		if( dwFoundTri > 50)
-			_asm nop;			// 삼각형이 너무 많지 않은가.?
+			__nop();			// 삼각형이 너무 많지 않은가.?
 		dwFindTreeClock	=	GetLowClock()	-	dwFindTreeClock;
 
 		// 트리 탄 버퍼.
@@ -1108,12 +1109,12 @@ BOOL CCollisionMeshObjectTree::CollisionTestAAELLIPSOID(VECTOR3 *pOut, VECTOR3 *
 					}
 					else
 					{
-						_asm nop;
+						__nop();
 					}
 				}
 			}
 lb_PassTest:
-			_asm nop;
+			__nop();
 
 		}
 		
@@ -1122,7 +1123,7 @@ lb_PassTest:
 		if( CurrentOut.fMeetTime != 1.1f)
 		{
 			if( CurrentOut.dwComponentType == 10)
-				_asm nop;
+				__nop();
 			// bLanding?
 			CurrentOut.MeetPlane.v3Up;
 			VECTOR3		vUp;
@@ -1153,9 +1154,9 @@ lb_PassTest:
 			if( fRealTime > 1.0f)
 					fRealTime	=	1.0f;
 			if( fRealTime != 0.0f)
-				_asm nop;
+				__nop();
 
-			_asm nop;
+			__nop();
 		}
 		else
 		{
@@ -1173,18 +1174,18 @@ lb_PassTest:
 				vCurrentVelocity.x	=	0.0f;
 				vCurrentVelocity.y	=	0.0f;
 				vCurrentVelocity.z	=	0.0f;
-				_asm nop;
+				__nop();
 			}
 			else
 			{
-				_asm nop;
+				__nop();
 			}
 
 
 		}
 
 		
-		_asm nop;
+		__nop();
 	}
 
 
@@ -1200,13 +1201,13 @@ lb_PassTest:
 	fTimeScale	=	1.0f	-	fRealTime;
 
 	if( fRealTime < 0.0f)
-		_asm nop;							// 이경우는 꽤 골치아프지 않나.?
+		__nop();							// 이경우는 꽤 골치아프지 않나.?
 	if( fRealTime == 0.0f)
-		_asm nop;							// 그냥 아무것도 안만난 경우.
+		__nop();							// 그냥 아무것도 안만난 경우.
 	if( fRealTime == 1.0f)
-		_asm nop;							// 주어진 시간을 꽉 채운 경우겠지.?
+		__nop();							// 주어진 시간을 꽉 채운 경우겠지.?
 	if( fRealTime > 1.0f)
-		_asm nop;							// 이건 뭐냐고... -_-;
+		__nop();							// 이건 뭐냐고... -_-;
 
 	VECTOR3		vRealVelocity	=	vCurrentVelocity;			// 실시간은.?
 	VECTOR3_MULEQU_FLOAT( &vRealVelocity, fTimeScale);
@@ -1243,7 +1244,7 @@ void CCollisionMeshObjectTree::CreateFindBuffer(DWORD dwCount)
 	if( dwCount == 0 )
 	{
 		PrintfDebugString( "CCollisionMeshObjectTree::CreateFindBuffer  인자가 0이다.\n");
-		_asm int 3;
+		__debugbreak();
 		dwCount = 1;
 	}
 
@@ -1297,7 +1298,7 @@ void CCollisionMeshObjectTree::SetSimultaneousAccessCount(DWORD dwCount)
 	if( dwCount == 0)
 	{
 		PrintfDebugString( "CCollisionMeshObjectTree::SetSimultaneousAccessCount	dwCount == 0 ?\n");
-		_asm int 3;
+		__debugbreak();
 		return;
 	}
 
@@ -1310,7 +1311,7 @@ void CCollisionMeshObjectTree::SetSimultaneousAccessCount(DWORD dwCount)
 	}
 	else
 	{
-		_asm nop
+		__nop();
 	}
 }
 
@@ -1320,7 +1321,7 @@ void CCollisionMeshObjectTree::DBG_CheckOutputBufferIndex( DWORD dwBufferIndex)
 	if( dwBufferIndex >= m_dwOutputBufferCount)
 	{
 		PrintfDebugString( "CCollisionMeshObjectTree::DBG_CheckOutputBufferIndex 주어진 버퍼 인덱스 %d 는 원래 버퍼의 갯수 %d를 넘었다.\n", dwBufferIndex, m_dwOutputBufferCount);
-		_asm int 3;
+		__debugbreak();
 	}
 }
 #endif

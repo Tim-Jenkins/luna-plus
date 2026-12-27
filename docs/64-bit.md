@@ -30,7 +30,7 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`). Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
 - `_asm`: 32-bit, with the assembly;
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
@@ -46,7 +46,7 @@ In `4DyuchiGXGFunc`:
   - the quick sorts, the two hash tables (`VBH*`, `QBH*`), `DPCQ` and the 2-bit image functions;
   - `ItemQueue` and `StaticResourcePool`.
 
-  The first group is assembly. Only the client and its tools use it, and some of it keeps pointers in `DWORD`s. The last two pass pointers as `DWORD` handles, and nothing calls them. A 64-bit program that calls any of these fails to link, rather than running wrong.
+  The first group is assembly. Only the client and its tools use it, and some of it keeps pointers in `DWORD`s. The last two keep pointers in `DWORD`s. Nothing calls `StaticResourcePool`; `ItemQueue` is `4DyuchiGXGeometry`'s render queue, so it needs porting before that library builds as 64-bit. A 64-bit program that calls any of these fails to link, rather than running wrong.
 
 `__asm int 3` and `__asm nop` are now `__debugbreak()` and `__nop()`: the same instructions on x86, and available on x64.
 
@@ -56,6 +56,13 @@ In `4DyuchiNET_Latest`, every block is ported to C:
 - `COverlappedSend::SendBuffer` and the index creator (`IC*`).
 
 The C versions keep the assembly's behaviour where it differs from the comments or the old C++ versions. For example, `PushMsg` refuses a message that would exactly fill the queue, and `OnWrite(0)` on an empty buffer moves its first block to the end. `SendBuffer` and `SwitchQueThread` need sockets and threads, so `NetCompare` doesn't run them; the game test does.
+
+In `4DyuchiGXGeometry` (#84), and the `4DyuchiGRX_myself97` files it compiles, every block is ported to C:
+- `MultipyColor` and the call to each render queue item's function in `CoGeometry::EndRender`, both now in `geometry_asm.cpp` so `GeometryCompare` can build them alone. `MultipyColor` ANDs the two colours byte by byte (its multiply was commented out), so the C version ANDs them whole.
+- `GetLowClock` (`CheckClock.cpp`), the low 32 bits of `__rdtsc()`. It varies, so `GeometryCompare` only checks that it advances.
+- `__asm int 3` and `__asm nop`, as in `4DyuchiGXGFunc`.
+
+None of it is floating-point, so the outputs match exactly.
 
 ## 4DyuchiNET
 

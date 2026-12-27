@@ -1,4 +1,5 @@
 #include "motion_obj.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "../4DyuchiGXGFunc/global.h"
 #include "global_variable.h"
 #include "../4DyuchiGRX_Common/IFileStorage.h"
@@ -76,7 +77,7 @@ BOOL CMotionObject::SetMorphFrame(VECTOR3** pv3Local,DWORD dwVertexNum,TVERTEX**
 			char txt[512];
 			wsprintf(txt,"매쉬데이타와 애니메이션 데이타의 텍스쳐 버텍스 수가 일치하지 않습니다.\n");
 			OutputDebugString(txt);
-			__asm int 3
+			__debugbreak();
 		}
 	}
 
@@ -88,7 +89,7 @@ BOOL CMotionObject::SetMorphFrame(VECTOR3** pv3Local,DWORD dwVertexNum,TVERTEX**
 			char txt[512];
 			wsprintf(txt,"매쉬데이타와 애니메이션 데이타의 버텍스 수가 일치하지 않습니다.\n");
 			OutputDebugString(txt);
-			__asm int 3
+			__debugbreak();
 		}
 	}
 #endif*/

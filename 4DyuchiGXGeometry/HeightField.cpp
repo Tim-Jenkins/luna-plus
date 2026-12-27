@@ -1,4 +1,5 @@
 #include "../4DyuchiGXGFunc/global.h"
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HeightField.h"
 #include "HFieldObject.h"
 #include "geometry_global.h"
@@ -1585,7 +1586,7 @@ DWORD __stdcall CoHeightField::GetTileListWithScreenCoord(HFIELD_POS* pTileList,
 			
 					dwSelectedTileNum++;
 lb_skip:
-					__asm nop
+					__nop();
 				}
 			}
 		}
@@ -1669,7 +1670,7 @@ DWORD CoHeightField::GetVertexListWithScreenCoord(HFIELD_POS* pVertexList,DWORD 
 			//		m_hfDesc.pyfList[x + z*m_hfDesc.dwYFNumX] = -100.0f;
 					dwSelectedVertexNum++;
 lb_skip:
-					__asm nop
+					__nop();
 				}
 			}
 			
@@ -1824,7 +1825,7 @@ DWORD CoHeightField::GetIncludeVertexObjectList(CHFieldObject** ppHFieldObj,DWOR
 
 			dwUpdateObjNum++;
 lb_skip:
-			__asm nop
+			__nop();
 		}
 	}
 	if (dwUpdateObjNum > dwMaxObjNum)
@@ -1952,7 +1953,7 @@ BOOL __stdcall CoHeightField::SetTileList(HFIELD_POS* phfStart,HFIELD_POS* pTile
 		pHFObjUpdate[dwUpdateObjNum] = &m_pHFieldObjectList[dwObjX + dwObjZ*m_hfDesc.dwObjNumX];
 		dwUpdateObjNum++;
 lb_skip:
-		__asm nop
+		__nop();
 	}
 
 	HFIELD_POS	hfPosStart;
@@ -2899,7 +2900,7 @@ DWORD __stdcall CoHeightField::GetTriListWithAABB(VECTOR3* pv3TriListOut, DWORD 
 
 	if (dwNum > dwMaxTriCount)
 	{
-		__asm int 3
+		__debugbreak();
 /*		while (dwNum <= dwMaxTriCount)
 		{
 			dwStartX++;
@@ -2926,10 +2927,10 @@ DWORD __stdcall CoHeightField::GetTriListWithAABB(VECTOR3* pv3TriListOut, DWORD 
 #ifdef _DEBUG
 
 			if (x > m_hfDesc.dwYFNumX - 2)
-				__asm int 3
+				__debugbreak();
 
 			if (z > m_hfDesc.dwYFNumZ - 2)
-				__asm int 3
+				__debugbreak();
 #endif
 			pv3Face2Tri[0].y = m_hfDesc.pyfList[x + z*m_hfDesc.dwYFNumX];
 			CalcXZ(&pv3Face2Tri[0].x,&pv3Face2Tri[0].z,x,z);

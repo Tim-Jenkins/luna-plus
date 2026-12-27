@@ -115,7 +115,8 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
     clear half the vtable pointer.
   - `CMotion`'s object name hash takes `DWORD_PTR` items (missed in #130).
   - `GXSchedulePROC`'s `arg1` is `INT_PTR`: the collision code passes pointers in it
-    (`GXSCHEDULE_PROC_MSG_COLLISION`, `GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER`). `INT_PTR` is
+    (`GXSCHEDULE_PROC_MSG_COLLISION`, `GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER`). So is the light,
+    map object and decal procs' `arg1`, since the engine assigns the procs to each other. `INT_PTR` is
     `int` in 32-bit builds, so the client's procs, written with `int arg1`, still match there;
     a 64-bit client's must take `INT_PTR`.
   - The engine's error callback takes the code address as a `void*`; `GetEIP` still gives it as a

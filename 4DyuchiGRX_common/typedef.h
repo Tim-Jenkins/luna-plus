@@ -1438,13 +1438,14 @@ typedef void* GXSOUND_HANDLE;
 
 
 // arg1 carries a pointer with some messages (GXSCHEDULE_PROC_MSG_COLLISION and
-// GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER), so it's pointer-sized: INT_PTR is int in 32-bit builds,
-// so 32-bit procs written with int arg1 still match (#84).
+// GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER), so it's pointer-sized, here and in the procs below, which
+// the engine assigns to each other: INT_PTR is int in 32-bit builds, so 32-bit procs written with
+// int arg1 still match (#84).
 typedef DWORD (__stdcall *GXSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
-typedef DWORD (__stdcall *GXLightSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
-typedef DWORD (__stdcall *GXMapObjectSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXMAP_OBJECT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXLightSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXMapObjectSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXMAP_OBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
 typedef DWORD (__stdcall *GXMapSchedulePROC)(DWORD msg,int frame_ince,int arg2,void* pData);
-typedef DWORD (__stdcall *GXDecalSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXDecalSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
 
 enum ERROR_TYPE
 {

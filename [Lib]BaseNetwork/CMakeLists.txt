@@ -1,7 +1,8 @@
 # Converted from BaseNetwork.vcproj (Release|Win32). The client's network layer, Network.dll. The
 # client links its import library and calls CreateBaseNetwork ([Client]LUNA/MHNetwork.cpp); the
-# COM exports remain but aren't needed. Its .def still names it BASENETWORK, the original
-# project's output name, which only causes a harmless LNK4070 warning.
+# COM exports remain but aren't needed. Its .def names it Network, as the file is called: the
+# import library takes the DLL's name from there, and the original name (BASENETWORK) made the
+# client look for BASENETWORK.dll.
 add_library(BaseNetwork SHARED
   "accept.cpp"
   "BaseNetwork.cpp"

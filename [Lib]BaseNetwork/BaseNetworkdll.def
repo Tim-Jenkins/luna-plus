@@ -1,5 +1,5 @@
 
-LIBRARY     BASENETWORK
+LIBRARY     Network
 
 EXPORTS
   DllGetClassObject PRIVATE

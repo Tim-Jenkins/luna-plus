@@ -1,6 +1,6 @@
 # Reference scenes and capture mode (#88)
 
-DirectX 9 (`4DYUCHIGX_RENDER`) is replaced by a renderer on SDL3's GPU API ([ADR 2](adr/0002-sdl3-gpu-renderer.md)). Before it is removed, the maintainer compares the two side by side on a fixed set of views of the game, the **reference scenes**. The client's **capture mode** visits each scene and saves its frame as a PNG; `tools/reference-scenes/compare.py` puts two sets of captures side by side with a difference image and a score. The scores are a guide for the sign-off, not a test that passes or fails.
+DirectX 9 (`4DYUCHIGX_RENDER`) was replaced by a renderer on SDL3's GPU API ([ADR 2](adr/0002-sdl3-gpu-renderer.md)). Before it was removed ([ADR 5](adr/0005-directx-9-removed.md)), the maintainer compared the two side by side on a fixed set of views of the game, the **reference scenes**, and the DirectX 9 captures are kept as the standard. No build can render with DirectX 9 any more, so **every later comparison is against the stored DirectX 9 references in `~/luna-data/reference-scenes/dx9/2026-12-28/`** (see "The DirectX 9 references"): capture the new build, and compare it with `run1` (and, for the noise, look at `run1` against `run2`). The client's **capture mode** visits each scene and saves its frame as a PNG; `tools/reference-scenes/compare.py` puts two sets of captures side by side with a difference image and a score. The scores are a guide for the sign-off, not a test that passes or fails.
 
 ## Running capture mode
 
@@ -146,13 +146,7 @@ The VM draws Direct3D 9 slowly, and its speed depends on the Mac: the first capt
 
 ## The SDL GPU renderer
 
-`RendererGPU.dll` is the renderer on SDL3's GPU API ([ADR 4](adr/0004-sdl-gpu-renderer-reuses-the-d3d9-code.md)). The client loads it instead of DirectX 9's `Renderer.dll` with
-
-```
-LUNAClient.exe anrgideoqkr --renderer sdlgpu
-```
-
-or `LUNA_RENDERER=sdlgpu`; DirectX 9 stays the default. It needs `RendererGPU.dll` and `SDL3.dll` next to `LUNAClient.exe` (the build puts them in `bin/`). Capture mode works the same with either renderer.
+`Renderer.dll` is the renderer on SDL3's GPU API ([ADR 4](adr/0004-sdl-gpu-renderer-reuses-the-d3d9-code.md)), and since DirectX 9 was removed ([ADR 5](adr/0005-directx-9-removed.md)) the only one. During the comparison below it was a second DLL, `RendererGPU.dll`, chosen with `--renderer sdlgpu`; that switch is gone. It needs `SDL3.dll` next to `LUNAClient.exe` (the build puts it in `bin/`), and no `d3dx9_41.dll`.
 
 Switches for finding problems (environment variables):
 
@@ -171,7 +165,7 @@ Switches for finding problems (environment variables):
 
 ### Against DirectX 9
 
-`2026-12-28`, on the ARM test VM (where Direct3D 12 is WARP, Windows' software rasterizer), the same client build, four capture runs one after the other: DirectX 9, SDL GPU, SDL GPU, DirectX 9. Kept in `~/luna-data/reference-scenes/sdlgpu/2026-12-28/` (`run1`, `run2`, `dx9-run1`, `dx9-run2` and their `compare-*` folders), not in the repository. "Over 16" of DirectX 9's first run against SDL GPU's first, next to each renderer's two runs against each other:
+The sign-off comparison (PR #154). `2026-12-28`, on the ARM test VM (where Direct3D 12 is WARP, Windows' software rasterizer), the same client build, four capture runs one after the other: DirectX 9, SDL GPU, SDL GPU, DirectX 9. Kept in `~/luna-data/reference-scenes/sdlgpu/2026-12-28/` (`run1`, `run2`, `dx9-run1`, `dx9-run2` and their `compare-*` folders), not in the repository. "Over 16" of DirectX 9's first run against SDL GPU's first, next to each renderer's two runs against each other:
 
 | Scene | DX9 vs SDL GPU: mean | Over 16 | DX9 vs DX9 | SDL GPU vs SDL GPU | What differs beyond the noise |
 |---|---:|---:|---:|---:|---|
@@ -212,3 +206,23 @@ The same four runs (ms; see "Frame times" above for what is measured):
 | `field-fog-monsters` | DirectX 9 | 2 | 442 | 68.2 (14.7) | 65.2 | 84.4 | 100.9 | 205.6 | 66.8 |
 
 So on the VM the SDL GPU renderer holds DirectX 9's frame rate, about 8% faster. Almost all of its frame is WARP shading pixels: with the viewport cut to one pixel, `alker-gate-day` takes 6.7 ms a frame. With only the general fragment shader (as with `LUNA_GPU_NO_CASCADES=1`) it took 193 ms, measured earlier the same day; the shaders for the texture stage set-ups in `Cascades.txt` are what brought it down. The one frame of about 320 ms in each 30 seconds is longer than DirectX 9's longest (about 210 ms); it hasn't been looked into. A real GPU, on Windows or a Mac, is still to be measured (#83).
+
+### After DirectX 9's removal
+
+`2026-12-28`, the build of PR #156 (`Renderer.dll` is the SDL GPU renderer, no `d3dx9_41.dll` in the client folder) on the ARM test VM, two capture runs, kept in `~/luna-data/reference-scenes/no-dx9/2026-12-28/`. "Over 16" against the DirectX 9 references (`dx9/2026-12-28/run1`), next to PR #154's SDL GPU run against the same references and the new build's two runs against each other:
+
+| Scene | Run 1 vs DX9 ref: mean | Over 16 | Run 2 vs DX9 ref | PR #154 vs DX9 ref | Run 1 vs run 2 |
+|---|---:|---:|---:|---:|---:|
+| `combat` | 5.17 | 7.07% | 5.35% | 6.68% | 8.78% |
+| `field-fog-monsters` | 3.15 | 3.98% | 4.26% | 2.61% | 4.02% |
+| `ui-bigmap` | 0.76 | 1.50% | 0.78% | 1.67% | 0.89% |
+| `ui-character-inventory-skills` | 0.60 | 1.28% | 0.89% | 1.43% | 1.15% |
+| `ui-quests-options` | 0.65 | 1.10% | 1.02% | 0.88% | 0.19% |
+| `alker-gate-day` | 0.59 | 1.10% | 0.58% | 1.48% | 1.03% |
+| `charselect` | 0.31 | 0.44% | 0.40% | 0.36% | 0.09% |
+| `shadows-on` | 0.43 | 0.36% | 0.19% | 0.32% | 0.24% |
+| `shadows-off` | 0.35 | 0.24% | 0.26% | 0.30% | 0.16% |
+| `title` | 0.06 | 0.08% | 0.08% | 0.08% | 0.00% |
+| `login` | 0.05 | 0.08% | 0.08% | 0.08% | 0.00% |
+
+The same as before the removal, within the noise; `title` and `login` are identical to the pixel to PR #154's SDL GPU captures. Frame times (frame average, ms): `alker-gate-day` 57.6 and 58.8, `field-fog-monsters` 59.7 and 60.3, against DirectX 9's 61.6 to 62.2 and 68.2 to 68.5 earlier the same day.

@@ -28,7 +28,7 @@ When the 32-bit build was removed (#84):
 | `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
 | `SoundLib` | Yes | On miniaudio (#86). See "Engine libraries". |
 | `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
-| `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | Links the x64 libraries of the bundled DirectX SDK. See "Engine libraries" (#84). |
+| `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | On SDL3's GPU API since #88 ([ADR 5](adr/0005-directx-9-removed.md)); `SDL3.dll` ships next to it. See "Engine libraries" (#84). |
 | `[Client]LUNA` (`LUNAClient.exe`) | Yes | See "Client" (#84). CI uploads it with the engine DLLs in `luna-win64-release`. |
 | `tools/wire-sizes`, `tools/asm-compare` | Yes | Not built by default; CI builds and runs them. |
 | `[Client]LogReporter` | No | Not built: out of scope (#83). See above. |
@@ -183,8 +183,8 @@ map, combat, the UI) against the servers before the 32-bit client was removed.
 - **Sound:** `SoundLib.dll` is on miniaudio (#86; see "Engine libraries"). With no sound device
   it plays to miniaudio's null device, so the client runs the same with or without one.
 
-The 64-bit `Renderer.dll` needs the 64-bit `d3dx9_41.dll` from the DirectX End-User Runtime (June
-2010), which installs it on x64 Windows next to the 32-bit one.
+`Renderer.dll` draws with SDL3's GPU API (#88) and needs `SDL3.dll` next to it, which the build puts
+in `bin/`. The DirectX End-User Runtime and its `d3dx9_41.dll` are no longer needed.
 
 ## Data files
 

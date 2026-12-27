@@ -15,7 +15,7 @@ $run = gh run list -R Tim-Jenkins/luna-plus --branch master --status success --l
 gh run download $run -R Tim-Jenkins/luna-plus -n luna-win64-release -D C:\luna\bin
 ```
 
-`luna-win64-release` has the three servers with the DLLs they load (`INetwork.dll`, `DBThread.dll`, `SS3DGFunc.dll`), and the client (`LUNAClient.exe`) with the engine DLLs it loads (`Executive.dll`, `Geometry.dll`, `Renderer.dll`, `FileStorage.dll`, `Network.dll`, `SoundLib.dll`, `SS3DGFunc.dll`); see [64-bit.md](64-bit.md). The C runtime is linked statically, so you don't need a Visual C++ redistributable.
+`luna-win64-release` has the three servers with the DLLs they load (`INetwork.dll`, `DBThread.dll`, `SS3DGFunc.dll`), and the client (`LUNAClient.exe`) with the engine DLLs it loads (`Executive.dll`, `Geometry.dll`, `Renderer.dll`, `FileStorage.dll`, `Network.dll`, `SoundLib.dll`, `SS3DGFunc.dll`, `SDL3.dll`); see [64-bit.md](64-bit.md). The C runtime is linked statically, so you don't need a Visual C++ redistributable.
 
 ## 2. Database
 
@@ -96,7 +96,7 @@ The client reads its server list from `system/ServerList.bin` in its install fol
 
 Copy the contents of `build/data/` into the client's install folder too, so its `System/Resource` matches the servers' exactly. Distribute checksums about 50 of those files at login and refuses a client whose copies differ ("Client files have been changed"). After that error, copy `config/local/client/LunaVerInfo.ver` back (the client resets it). (Servers built before #26 was fixed also leave the account's row in `LUNA_MEMBERDB.dbo.LoginTable`; delete it, or the next login fails with "The connection to the server has been lost".) The copy also brings the data's terrain (`System/Map/*.ttb`) to the client, so the client and the Map servers agree where the walls are.
 
-Copy `LUNAClient.exe` and the engine DLLs from `C:\luna\bin` over the ones in a copy of the client install (the original install's 32-bit `LUNAClient.exe` and DLLs don't load with them). The client needs the 64-bit `d3dx9_41.dll`, which the DirectX End-User Runtime (June 2010) installs on x64 Windows. Sound is on miniaudio, compiled into `SoundLib.dll` (#86): the install's Miles files (`mss32.dll`, `System\Miles`) aren't needed and can be deleted. With no sound device the client plays to miniaudio's null device and runs as usual. Two environment variables help when testing: `LUNA_SOUND_DEVICE=null` uses the null device even where there is a sound device (nothing is heard), and `LUNA_SOUND_LOG=<file>` appends a line to that file for each thing `SoundLib` does: which device it opened, music started and stopped, sound files loaded, sound effects played and stopped, and any that found no free voice.
+Copy `LUNAClient.exe` and the engine DLLs from `C:\luna\bin` over the ones in a copy of the client install (the original install's 32-bit `LUNAClient.exe` and DLLs don't load with them). The renderer is on SDL3's GPU API (Direct3D 12 or Vulkan, #88): the client needs `SDL3.dll` next to it, and no DirectX End-User Runtime or `d3dx9_41.dll`. Sound is on miniaudio, compiled into `SoundLib.dll` (#86): the install's Miles files (`mss32.dll`, `System\Miles`) aren't needed and can be deleted. With no sound device the client plays to miniaudio's null device and runs as usual. Two environment variables help when testing: `LUNA_SOUND_DEVICE=null` uses the null device even where there is a sound device (nothing is heard), and `LUNA_SOUND_LOG=<file>` appends a line to that file for each thing `SoundLib` does: which device it opened, music started and stopped, sound files loaded, sound effects played and stopped, and any that found no free voice.
 
 The client exits with "You should not execute directly this file!!" unless its first argument is `anrgideoqkr`, which the launcher normally passes:
 
@@ -175,5 +175,5 @@ python3 tools/mhbin.py decode some.bin some.txt
 ## Known gaps
 
 - Without original data, the game data is a minimal hand-written set (`data/minimal/`): map 20 has eight NPCs and fifteen monsters, but there are no items or quests, and the only skills are the unarmed basic attack and one melee attack per monster.
-- UTM gives Windows guests no 3D acceleration, so the DirectX 9 client renders in software. That's fine on an ARM VM but very slow on an emulated x86 one.
+- UTM gives Windows guests no 3D acceleration, so the client renders in software (Direct3D 12 on WARP). That's fine on an ARM VM but very slow on an emulated x86 one.
 - UTM's default Windows desktop is 1024×768, the same size as the game window, so the window's title bar pushes the bottom edge (the chat input) off screen. Raise the resolution in Windows' display settings if you need it, or run the game smaller (see `launcher.sav` in step 6).

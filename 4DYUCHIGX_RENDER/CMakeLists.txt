@@ -1,6 +1,7 @@
-# Converted from 4DyuchiGX_Render.vcproj (Release|Win32). Direct3D 9 renderer, a COM DLL
-# loaded by Executive.dll. Uses the DirectX SDK (March 2009) bundled in d3d9/; at runtime it
-# needs d3dx9_41.dll from the DirectX End-User Runtime.
+# The renderer (Renderer.dll), a COM DLL loaded by Executive.dll, on SDL3's GPU API (#88,
+# docs/adr/0004-sdl-gpu-renderer-reuses-the-d3d9-code.md): the sources of the DirectX 9 renderer
+# (converted from 4DyuchiGX_Render.vcproj), compiled against sdlgpu/include's Direct3D 9 headers,
+# which sdlgpu/*.cpp implement on SDL GPU. DirectX 9 itself is gone (docs/adr/0005).
 set(RENDERER_SOURCES
   "dllmain.cpp"
   "factory.cpp"
@@ -54,19 +55,6 @@ set(RENDERER_SOURCES
   "ProjectionLight.cpp"
   "render_asm.cpp"
 )
-add_library(4DyuchiGX_Render SHARED "4DyuchiGX_Render.def" ${RENDERER_SOURCES})
-set_target_properties(4DyuchiGX_Render PROPERTIES OUTPUT_NAME Renderer)
-target_compile_definitions(4DyuchiGX_Render PRIVATE _WINDOWS _USRDLL MY4DYUCHIGX_RENDER_EXPORTS)
-target_include_directories(4DyuchiGX_Render PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/d3d9/Include")
-target_link_directories(4DyuchiGX_Render PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/d3d9/Lib/x64")
-target_link_libraries(4DyuchiGX_Render PRIVATE 4DyuchiGXGFunc d3d9 d3dx9)
-luna_legacy_target(4DyuchiGX_Render MBCS)
-luna_pointer_checks(4DyuchiGX_Render)
-
-# The renderer on SDL3's GPU API (#88, docs/adr/0004-sdl-gpu-renderer-reuses-the-d3d9-code.md):
-# the same sources, compiled against sdlgpu/include's Direct3D 9 headers, which sdlgpu/*.cpp
-# implement on SDL GPU. The client loads it instead of Renderer.dll with --renderer sdlgpu or
-# LUNA_RENDERER=sdlgpu.
 include("${CMAKE_CURRENT_SOURCE_DIR}/sdlgpu/Shaders.cmake")
 find_package(SDL3 CONFIG REQUIRED)
 find_package(Freetype REQUIRED)
@@ -76,17 +64,17 @@ set(GPU9_SOURCES
   "sdlgpu/Gpu9Dx.cpp"
   "sdlgpu/Gpu9Font.cpp"
 )
-add_library(4DyuchiGX_RenderGPU SHARED "sdlgpu/RendererGPU.def" ${RENDERER_SOURCES} ${GPU9_SOURCES}
+add_library(4DyuchiGX_Render SHARED "4DyuchiGX_Render.def" ${RENDERER_SOURCES} ${GPU9_SOURCES}
   "sdlgpu/include/d3d9.h" "sdlgpu/include/d3d9types.h" "sdlgpu/include/d3dx9.h"
   "sdlgpu/Gpu9Internal.h" "sdlgpu/shaders/FixedFunction.hlsl")
-set_target_properties(4DyuchiGX_RenderGPU PROPERTIES OUTPUT_NAME RendererGPU)
+set_target_properties(4DyuchiGX_Render PROPERTIES OUTPUT_NAME Renderer)
 # Listed to show in the IDE; shadercross compiles it (Shaders.cmake), not Visual Studio's FXC.
 set_source_files_properties("sdlgpu/shaders/FixedFunction.hlsl" PROPERTIES HEADER_FILE_ONLY TRUE VS_TOOL_OVERRIDE "None")
-target_compile_definitions(4DyuchiGX_RenderGPU PRIVATE _WINDOWS _USRDLL MY4DYUCHIGX_RENDER_EXPORTS LUNA_RENDERER_SDLGPU)
-target_include_directories(4DyuchiGX_RenderGPU PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdlgpu/include")
-luna_sdlgpu_shaders(4DyuchiGX_RenderGPU "${CMAKE_CURRENT_SOURCE_DIR}/sdlgpu/shaders/FixedFunction.hlsl")
-target_link_libraries(4DyuchiGX_RenderGPU PRIVATE 4DyuchiGXGFunc SDL3::SDL3 Freetype::Freetype)
-luna_legacy_target(4DyuchiGX_RenderGPU MBCS)
-luna_pointer_checks(4DyuchiGX_RenderGPU)
+target_compile_definitions(4DyuchiGX_Render PRIVATE _WINDOWS _USRDLL MY4DYUCHIGX_RENDER_EXPORTS)
+target_include_directories(4DyuchiGX_Render PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/sdlgpu/include")
+luna_sdlgpu_shaders(4DyuchiGX_Render "${CMAKE_CURRENT_SOURCE_DIR}/sdlgpu/shaders/FixedFunction.hlsl")
+target_link_libraries(4DyuchiGX_Render PRIVATE 4DyuchiGXGFunc SDL3::SDL3 Freetype::Freetype)
+luna_legacy_target(4DyuchiGX_Render MBCS)
+luna_pointer_checks(4DyuchiGX_Render)
 # The new code is standard C++: scoped for loops, and UTF-8 (it's ASCII).
 set_source_files_properties(${GPU9_SOURCES} PROPERTIES COMPILE_OPTIONS "/Zc:forScope;/source-charset:utf-8;/execution-charset:utf-8")

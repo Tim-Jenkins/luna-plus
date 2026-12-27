@@ -3,8 +3,8 @@
 // The client's window, on SDL3 (#85). It replaced the Win32 window, WinMain's message loop and
 // the Win32 calls the game made on its window (PostMessage, SetFocus, SetCursorPos, MessageBox).
 //
-// DirectX 9 still draws into it through its Win32 handle (GetNativeHandle) until the renderer
-// moves to SDL3's GPU API (#88).
+// The renderer (SDL3's GPU API, #88) finds this SDL window from its Win32 handle (GetNativeHandle)
+// and draws into it.
 namespace ClientWindow
 {
 	enum eMode

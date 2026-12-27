@@ -453,7 +453,7 @@ HRESULT WINAPI D3DXCreateFontIndirect(LPDIRECT3DDEVICE9 pDevice, const D3DXFONT_
 	ID3DXFont* font = new ID3DXFont(pDevice, *pDesc);
 	if (!font->m_impl->Open())
 	{
-		SDL_Log("RendererGPU: no font file for \"%s\"", pDesc->FaceName);
+		SDL_Log("Renderer: no font file for \"%s\"", pDesc->FaceName);
 		font->Release();
 		*ppFont = NULL;
 		return D3DERR_NOTAVAILABLE;

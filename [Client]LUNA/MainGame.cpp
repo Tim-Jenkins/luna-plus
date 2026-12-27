@@ -50,6 +50,7 @@
 #include "SiegeWarfareMgr.h"
 #include "NpcRecallMgr.h"
 #include "UiSettingManager.h"
+#include "CaptureMode.h"
 
 GLOBALTON(CMainGame);
 CMainGame* pTempMainGame = NULL;
@@ -245,6 +246,8 @@ int CMainGame::Process()
 		return -1;
 	}
 
+	CaptureMode::OnFrameStart();
+
 	BeforeRenderFunc();
 	BOOL rt = m_pEngine->BeginProcess(NULL,AfterRenderFunc);	//리턴값은 프레임 증가량이다. --;
 	if(rt)
@@ -271,7 +274,12 @@ int CMainGame::Process()
 		g_pExecutive->GetRenderer()->EndRender();
 	}
 
+	// Capture mode visits its scenes here, between drawing a frame and presenting it (#88).
+	CaptureMode::OnFrameRendered();
+
 	m_pEngine->EndProcess();
+
+	CaptureMode::OnFramePresented();
 	
 	if(m_bChangeState)
 	{

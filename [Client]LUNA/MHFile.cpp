@@ -1,5 +1,6 @@
 #include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "MHFile.h"
 #include "Engine/GraphicEngine.h"
 
@@ -51,7 +52,7 @@ BOOL CMHFile::OpenBin( LPCTSTR filename )
 			ASSERT(!"Bin-File Version Error!");
 			char str[256];
 			sprintf(str,"Bin-File Version Error! - %s", filename);
-			MessageBox( NULL, str, NULL, MB_OK );
+			ClientWindow::ShowMessage( str, NULL );
 			return FALSE;
 		}
 
@@ -74,7 +75,7 @@ BOOL CMHFile::OpenBin( LPCTSTR filename )
 			{
 				char str[512];
 				sprintf(str, "File Open Error : %s",filename);
-				MessageBox( NULL, str, NULL, MB_OK );
+				ClientWindow::ShowMessage( str, NULL );
 				return FALSE;
 			}
 			fclose( fp );
@@ -138,13 +139,13 @@ BOOL CMHFile::CheckHeader()
 	if( ( m_Header.dwVersion != (DWORD)(20040308+m_Header.dwType+m_Header.FileSize) ))
 	{
 		Clear();
-		MessageBox( NULL, "Header Version Error!!", m_sFileName, MB_OK );
+		ClientWindow::ShowMessage( "Header Version Error!!", m_sFileName );
 		return FALSE;
 	}
 	if( m_Header.dwType == 0 )
 	{
 		Clear();
-		MessageBox( NULL, "Header Type Error!!", m_sFileName, MB_OK );
+		ClientWindow::ShowMessage( "Header Type Error!!", m_sFileName );
 		return FALSE;
 	}	
 
@@ -156,7 +157,7 @@ BOOL CMHFile::CheckCRC()
 	if( m_crc1 != m_crc2 )
 	{
 		Clear();
-		MessageBox( NULL, "CheckCrc Error!!", "Error!!", MB_OK );
+		ClientWindow::ShowMessage( "CheckCrc Error!!", "Error!!" );
 		return FALSE;
 	}
 
@@ -173,7 +174,7 @@ BOOL CMHFile::CheckCRC()
 	if( m_crc1 != crc )
 	{
 		Clear();
-		MessageBox( NULL, "CheckCrc Error!!", "Error!!", MB_OK );
+		ClientWindow::ShowMessage( "CheckCrc Error!!", "Error!!" );
 		return FALSE;
 	}
 

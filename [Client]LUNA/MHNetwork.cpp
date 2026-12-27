@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "MHNetwork.h"
 #include "GameState.h"
 #include "mmsystem.h"
@@ -98,7 +99,7 @@ BOOL CMHNetwork::Init()
 	m_hEventWnd = CreateWindowEx( 0, windowClass.lpszClassName, "", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, windowClass.hInstance, NULL );
 	if( ! m_hEventWnd )
 	{
-		MessageBox(NULL,"Failed to create the network's message window.","Error",MB_OK);
+		ClientWindow::ShowMessage( "Failed to create the network's message window.", "Error" );
 		return FALSE;
 	}
 	
@@ -113,7 +114,7 @@ BOOL CMHNetwork::Init()
 		
 	if (hr != S_OK)
 	{
-		MessageBox(NULL,"BASENETWORK.DLL is Not Exist.","Error",MB_OK);
+		ClientWindow::ShowMessage( "BASENETWORK.DLL is Not Exist.", "Error" );
 		return FALSE;
 	}
 	

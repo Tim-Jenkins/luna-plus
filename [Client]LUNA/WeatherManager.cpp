@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "WeatherManager.h"
 #include "Hero.h"
 #include "ObjectManager.h"
@@ -272,7 +273,7 @@ void CWeatherManager::LoadScript()
 #ifdef _GMTOOL_
 	if( dwOpenCnt )
 	{
-		MessageBox( NULL, "{} Error! Check WeatherEffect.bin", NULL, NULL );
+		ClientWindow::ShowMessage( "{} Error! Check WeatherEffect.bin", NULL );
 	}
 #endif
 
@@ -588,7 +589,7 @@ BOOL CWeatherManager::EffectOn( DWORD dwWeatherHashCode, WORD wIntensity )
 #ifdef _GMTOOL_
 	if( wIntensity > data.wMaxObjectCnt )
 	{
-		MessageBox( NULL, "Weather Effect Intensity must be lower than MaxObjectCount!", NULL, NULL );
+		ClientWindow::ShowMessage( "Weather Effect Intensity must be lower than MaxObjectCount!", NULL );
 	}
 #endif
 

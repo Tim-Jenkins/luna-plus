@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "ClientWindow.h"
 #include "WindowIDEnum.h"
 #include "interface\cFont.h"
 #include "Interface\cListDialog.h"
@@ -276,7 +277,7 @@ void cTutorialDlg::Prepare_Tutorial() 										// 튜토리얼 진행을 미리 준비하는
 		#ifdef _GMTOOL_														// GM툴일 경우,
 		char tempBuf[128] = {0, } ;											// 에러 출력용 임시 버퍼를 선언한다.
 		sprintf(tempBuf, "Failed to receive subtutorial info : %d", m_pTutorial->Get_Index()) ;			// 서브 튜토리얼 받기 실패~!!
-		MessageBox(NULL, tempBuf, "cTutorialDlg::Prepare_Tutorial", MB_OK);	// 에러 메시지를 메시지 박스로 띄운다.
+		ClientWindow::ShowMessage( tempBuf, "cTutorialDlg::Prepare_Tutorial" );	// 에러 메시지를 메시지 박스로 띄운다.
 		#endif
 		return ;															// return 처리를 한다.
 	}

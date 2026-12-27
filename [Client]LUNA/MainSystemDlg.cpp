@@ -12,6 +12,7 @@
 //	INCLUDE PART
 //=================================================================================================
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include ".\mainsystemdlg.h"
 #include "WindowIDEnum.h"
 
@@ -580,7 +581,7 @@ void CMainSystemDlg::OnActionEvent(LONG lId, void* p, DWORD we )
 				if( !pDlg )
 				{
 					#ifdef _GMTOOL_
-					MessageBox(NULL, "Failed to open help dlg", "MainSystemDlg::OnActionEvent", MB_OK);
+					ClientWindow::ShowMessage( "Failed to open help dlg", "MainSystemDlg::OnActionEvent" );
 					#endif //_GMTOOL
 
 					return ;

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "WindowIDEnum.h"
 #include "GameIn.h"
 #include "Audio/MHAudioManager.h"
@@ -94,21 +95,21 @@ void cTutorialManager::Init() 												// ÃÊ±âÈ­ ÇÔ¼ö.
 	if( !LoadMsg("Data/Script/Tutorial/Tutorial_Msg.bin") )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Failed to load tutorial message", __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( "Failed to load tutorial message", __FUNCTION__ );
 #endif
 	}
 
 	if( !LoadTutorial("Data/Script/Tutorial/Tutorial_Script.bin") )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Failed to load tutorial info", __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( "Failed to load tutorial info", __FUNCTION__ );
 #endif
 	}
 
 	if( !LoadHelperInfo("Data/Script/Tutorial/Help_Link_List.bin") )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Failed to load helper info", __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( "Failed to load helper info", __FUNCTION__ );
 #endif
 	}
 }
@@ -141,7 +142,7 @@ BOOL cTutorialManager::LoadTutorial(char* strFileName) 						// Æ©Åä¸®¾ó Á¤º¸¸¦ 
 	if( !strFileName )														// ÀÎÀÚ·Î ³Ñ¾î¿Â ÆÄÀÏ¸íÀÌ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG1, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG1, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -151,7 +152,7 @@ BOOL cTutorialManager::LoadTutorial(char* strFileName) 						// Æ©Åä¸®¾ó Á¤º¸¸¦ 
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG2, strFileName);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -199,7 +200,7 @@ BOOL cTutorialManager::LoadTutorial(char* strFileName) 						// Æ©Åä¸®¾ó Á¤º¸¸¦ 
 #ifdef _GMTOOL_
 			char tempBuf[1024] = {0};
 			sprintf(tempBuf, TERR_MSG3, nCount);
-			MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+			ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 			return FALSE;
 		}
@@ -239,7 +240,7 @@ cTutorial* cTutorialManager::LoadMainTutorial(CMHFile* pFile) 				// ¸ÞÀÎ Æ©Åä¸®
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG4, nTutorialCount);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return 0;
 	}
@@ -253,7 +254,7 @@ cTutorial* cTutorialManager::LoadMainTutorial(CMHFile* pFile) 				// ¸ÞÀÎ Æ©Åä¸®
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG5, nTutorialCount);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return 0;
 	}
@@ -271,7 +272,7 @@ cTutorial* cTutorialManager::LoadMainTutorial(CMHFile* pFile) 				// ¸ÞÀÎ Æ©Åä¸®
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG6, nTutorialCount);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return 0;
 	}
@@ -303,7 +304,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 	if( !pTutorial )														// ÀÎÀÚ·Î ³Ñ¾î¿Â Æ©Åä¸®¾ó Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG7, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG7, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -327,7 +328,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, CERR_MSG2, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -342,7 +343,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, CERR_MSG3, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -363,7 +364,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG8, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -376,7 +377,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG10, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -390,7 +391,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG11, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -402,7 +403,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG12, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -436,7 +437,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG14, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -478,7 +479,7 @@ BOOL cTutorialManager::LoadSubTutorial(CMHFile* pFile, cTutorial* pTutorial)// ¼
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG13, nMT_Idx, nCount2);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 		}
@@ -551,7 +552,7 @@ BOOL cTutorialManager::LoadMsg(char* strFileName) 							// Æ©Åä¸®¾ó ¸Þ½ÃÁö¸¦ ·Î
 	if( !strFileName )														// ÀÎÀÚ·Î ³Ñ¾î¿Â ÆÄÀÏ¸íÀÌ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG1, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG1, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -561,7 +562,7 @@ BOOL cTutorialManager::LoadMsg(char* strFileName) 							// Æ©Åä¸®¾ó ¸Þ½ÃÁö¸¦ ·Î
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG2, strFileName);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -589,7 +590,7 @@ BOOL cTutorialManager::LoadMsg(char* strFileName) 							// Æ©Åä¸®¾ó ¸Þ½ÃÁö¸¦ ·Î
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0, };
 				sprintf(tempBuf, MERR_MSG2, nMsgCount);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -600,7 +601,7 @@ BOOL cTutorialManager::LoadMsg(char* strFileName) 							// Æ©Åä¸®¾ó ¸Þ½ÃÁö¸¦ ·Î
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0, };
 				sprintf(tempBuf, MERR_MSG4, nMsgCount);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -623,7 +624,7 @@ BOOL cTutorialManager::LoadMsg(char* strFileName) 							// Æ©Åä¸®¾ó ¸Þ½ÃÁö¸¦ ·Î
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0, };
 				sprintf(tempBuf, MERR_MSG3, nMsgCount);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 		}
@@ -679,7 +680,7 @@ BOOL cTutorialManager::ReadMsgLine(CMHFile* pFile, cTutorial_Msg* pMsg) 	// Æ©Åä
 	if( !pMsg )																// ÀÎÀÚ·Î ³Ñ¾î¿Â Æ©Åä¸®¾ó Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, MERR_MSG3, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( MERR_MSG3, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -710,7 +711,7 @@ BOOL cTutorialManager::ReadMsgLine(CMHFile* pFile, cTutorial_Msg* pMsg) 	// Æ©Åä
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, CERR_MSG3, nMsgIdx, nLineCount);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);;
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );;
 #endif
 				return FALSE;
 			}
@@ -725,7 +726,7 @@ BOOL cTutorialManager::ReadMsgLine(CMHFile* pFile, cTutorial_Msg* pMsg) 	// Æ©Åä
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, CERR_MSG2, nMsgIdx, nLineCount);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);;
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );;
 #endif
 				return FALSE;
 			}
@@ -778,7 +779,7 @@ BOOL cTutorialManager::LoadHelperInfo(char* strFileName) 					// µµ¿ò¸» Á¤º¸¸¦ ·
 	if( !strFileName )														// ÀÎÀÚ·Î ³Ñ¾î¿Â ÆÄÀÏ¸íÀÌ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG1, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG1, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -788,7 +789,7 @@ BOOL cTutorialManager::LoadHelperInfo(char* strFileName) 					// µµ¿ò¸» Á¤º¸¸¦ ·
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG2, strFileName);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -812,7 +813,7 @@ BOOL cTutorialManager::LoadHelperInfo(char* strFileName) 					// µµ¿ò¸» Á¤º¸¸¦ ·
 #ifdef _GMTOOL_
 			char tempBuf[1024] = {0};
 			sprintf(tempBuf, "Invalid linked tutorial index : %d", nLinkCount);
-			MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+			ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
             return FALSE;
 		}
@@ -825,7 +826,7 @@ BOOL cTutorialManager::LoadHelperInfo(char* strFileName) 					// µµ¿ò¸» Á¤º¸¸¦ ·
 #ifdef _GMTOOL_
 			char tempBuf[1024] = {0};
 			sprintf(tempBuf, "Invalid link title : %d", nLinkCount);
-			MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+			ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
             return FALSE;
 		}
@@ -838,7 +839,7 @@ BOOL cTutorialManager::LoadHelperInfo(char* strFileName) 					// µµ¿ò¸» Á¤º¸¸¦ ·
 #ifdef _GMTOOL_
 			char tempBuf[1024] = {0};
 			sprintf(tempBuf, "Failed to create help link : %d", nLinkCount);
-			MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+			ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
             return FALSE;
 		}
@@ -914,7 +915,7 @@ void cTutorialManager::Start_HelpTutorial(cTutorial* pTutorial) 			// µµ¿ò¸» ¸µÅ
 	if( !pTutorial )														// ÀÎÀÚ·Î ³Ñ¾î¿Â Æ©Åä¸®¾ó Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG7, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG7, __FUNCTION__ );
 #endif
         return;
 	}
@@ -947,7 +948,7 @@ void cTutorialManager::NetworkMsgParse(BYTE Protocol,void* pMsg) 			// ³×Æ®¿öÅ© 
 			if(!msg)														// ¸Þ½ÃÁö Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 			{
 #ifdef _GMTOOL_
-				MessageBox(NULL, TERR_MSG1, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( TERR_MSG1, __FUNCTION__ );
 #endif
         		return;
 			}
@@ -980,7 +981,7 @@ void cTutorialManager::NetworkMsgParse(BYTE Protocol,void* pMsg) 			// ³×Æ®¿öÅ© 
 				if( nIndex < 0 )											// ÀÎµ¦½º°¡ 0º¸´Ù ÀÛÀ¸¸é,
 				{
 #ifdef _GMTOOL_
-					MessageBox(NULL, TERR_MSG2, __FUNCTION__, MB_OK);
+					ClientWindow::ShowMessage( TERR_MSG2, __FUNCTION__ );
 #endif
         			continue ;												// continue Ã³¸®¸¦ ÇÑ´Ù.
 				}
@@ -993,7 +994,7 @@ void cTutorialManager::NetworkMsgParse(BYTE Protocol,void* pMsg) 			// ³×Æ®¿öÅ© 
 #ifdef _GMTOOL_
 					char tempBuf[1024] = {0};
 					sprintf(tempBuf, NERR_MSG3, nIndex);
-					MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+					ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 					continue;
 				}
@@ -1006,7 +1007,7 @@ void cTutorialManager::NetworkMsgParse(BYTE Protocol,void* pMsg) 			// ³×Æ®¿öÅ© 
 #ifdef _GMTOOL_
 					char tempBuf[1024] = {0};
 					sprintf(tempBuf, NERR_MSG4, nIndex);
-					MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+					ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 					continue;
 				}
@@ -1026,7 +1027,7 @@ BOOL cTutorialManager::Check_StartCondition(cTutorial* pTutorial) 			// Æ©Åä¸®¾ó
 	if( !pTutorial )														// ÀÎÀÚ·Î ³Ñ¾î¿Â Æ©Åä¸®¾ó Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG7, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG7, __FUNCTION__ );
 #endif
         return FALSE;
 	}
@@ -1039,7 +1040,7 @@ BOOL cTutorialManager::Check_StartCondition(cTutorial* pTutorial) 			// Æ©Åä¸®¾ó
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG5, pTutorial->Get_Index());
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
         return FALSE;
 	}
@@ -1068,7 +1069,7 @@ BOOL cTutorialManager::Check_StartCondition(cTutorial* pTutorial) 			// Æ©Åä¸®¾ó
 #ifdef _GMTOOL_
 				char tempBuf[1024] = {0};
 				sprintf(tempBuf, TERR_MSG15, nCompleteCondition);
-				MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 				return FALSE;
 			}
@@ -1116,7 +1117,7 @@ BOOL cTutorialManager::Check_NpcTalk(void* pMsg) 							// npc¿Í ´ëÈ­¸¦ ÇÏ´Â Á¶°
 	if( !pMsg )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, CERR_MSG4, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( CERR_MSG4, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -1131,7 +1132,7 @@ BOOL cTutorialManager::Check_NpcTalk(void* pMsg) 							// npc¿Í ´ëÈ­¸¦ ÇÏ´Â Á¶°
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, PERR_MSG2, pmsg->dwData1);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return FALSE;
 	}
@@ -1271,7 +1272,7 @@ void cTutorialManager::Check_GetItem(CItem* pItem)							// ¾ÆÀÌÅÛÀ» ½ÀµæÇßÀ» ¶§
 	if( !pItem )															// ÀÎÀÚ·Î ³Ñ¾î¿Â ¾ÆÀÌÅÛ Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, PERR_MSG3, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( PERR_MSG3, __FUNCTION__ );
 #endif
 		return;
 	}
@@ -1313,7 +1314,7 @@ void cTutorialManager::Check_GetItem(CItem* pItem)							// ¾ÆÀÌÅÛÀ» ½ÀµæÇßÀ» ¶§
 			if( !pInven )
 			{
 #ifdef _GMTOOL_
-				MessageBox(NULL, PERR_MSG4, __FUNCTION__, MB_OK);
+				ClientWindow::ShowMessage( PERR_MSG4, __FUNCTION__ );
 #endif
 				continue;
 			}
@@ -1363,7 +1364,7 @@ void cTutorialManager::Check_OpenDialog(DWORD dwWindowID, BOOL bVal) 		// Ã¢À» ¿
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG4, m_nCurTutorialIdx);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return;
 	}
@@ -1376,7 +1377,7 @@ void cTutorialManager::Check_OpenDialog(DWORD dwWindowID, BOOL bVal) 		// Ã¢À» ¿
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG4, m_nCurTutorialIdx);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 	}
 
@@ -1403,7 +1404,7 @@ void cTutorialManager::Check_OpenDialog(DWORD dwWindowID, BOOL bVal) 		// Ã¢À» ¿
 #ifdef _GMTOOL_
 		char tempBuf[1024] = {0};
 		sprintf(tempBuf, TERR_MSG17, pSub->szCompleteCondition2);
-		MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 		return;
 	}
@@ -1477,7 +1478,7 @@ void cTutorialManager::UpdateTutorial(int nCompleteIndex) 					// Æ©Åä¸®¾ó Á¤º¸¸
 #ifdef _GMTOOL_
 			char tempBuf[1024] = {0};
 			sprintf(tempBuf, TERR_MSG4, nIndex);
-			MessageBox(NULL, tempBuf, __FUNCTION__, MB_OK);
+			ClientWindow::ShowMessage( tempBuf, __FUNCTION__ );
 #endif
 			continue;
 		}
@@ -1515,7 +1516,7 @@ void cTutorialManager::Start_CurTutorial(cTutorial* pTutorial)				// ÇöÀç Æ©Åä¸®
 	if( !pTutorial )														// ÀÎÀÚ·Î ³Ñ¾î¿Â Æ©Åä¸®¾ó Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, TERR_MSG7, __FUNCTION__, MB_OK);
+		ClientWindow::ShowMessage( TERR_MSG7, __FUNCTION__ );
 #endif
         return;
 	}
@@ -1586,7 +1587,7 @@ BYTE cTutorialManager::IsCompleteTutorial(BYTE byTutorialType)
 	ASSERT(TRUE) ;
 
 #ifdef _GMTOOL_
-	MessageBox(NULL, "Invalid tutorial type!!", __FUNCTION__, MB_OK) ;
+	ClientWindow::ShowMessage( "Invalid tutorial type!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 	return FALSE ;
 }
@@ -1626,7 +1627,7 @@ void cTutorialManager::Start_Specification_Tutorial(BYTE byTutorialType)
 	ASSERT(TRUE) ;
 
 #ifdef _GMTOOL_
-	MessageBox(NULL, "Invalid tutorial type!!", __FUNCTION__, MB_OK) ;
+	ClientWindow::ShowMessage( "Invalid tutorial type!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 }
 

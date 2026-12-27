@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "cTabDialog.h"
 #include "../Input/Mouse.h"
 #include "cPushupButton.h"
@@ -511,7 +512,7 @@ void cTabDialog::SetTabStyle(BYTE byStyle)
 	{
 		char tempBuf[128] = {0, } ;
 		sprintf(tempBuf, "%d, Invalid tab style.", m_ID) ;
-		MessageBox(NULL, tempBuf, "cTabDialog", MB_OK);
+		ClientWindow::ShowMessage( tempBuf, "cTabDialog" );
 
 		return ;
 	}
@@ -526,7 +527,7 @@ void cTabDialog::SetVisibleTabCount(BYTE byCount)
 	{
 		char tempBuf[128] = {0, } ;
 		sprintf(tempBuf, "%d, Invalid visible count.", m_ID) ;
-		MessageBox(NULL, tempBuf, "cTabDialog", MB_OK);
+		ClientWindow::ShowMessage( tempBuf, "cTabDialog" );
 
 		return ;
 	}
@@ -541,7 +542,7 @@ void cTabDialog::ShowTab(BYTE byTabNum, BOOL bShow)
 	{
 		char tempBuf[128] = {0, } ;
 		sprintf(tempBuf, "%d, Show tab - Invalid tab number.", byTabNum) ;
-		MessageBox(NULL, tempBuf, "cTabDialog", MB_OK);
+		ClientWindow::ShowMessage( tempBuf, "cTabDialog" );
 
 		return ;
 	}

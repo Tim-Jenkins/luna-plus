@@ -3423,7 +3423,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 
 				if(!pDlg)
 				{
-					MessageBox( NULL, "ERR-FRCRD", "GEF-CR_EC", MB_OK) ;
+					ClientWindow::ShowMessage( "ERR-FRCRD", "GEF-CR_EC" ) ;
 					return ;
 				}
 
@@ -5255,7 +5255,7 @@ void ChatRoomMainDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRMDF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRMDF" ) ;
 		return ;
 	}
 
@@ -5266,7 +5266,7 @@ void ChatRoomMainDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRMDF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRMDF" ) ;
  		return ;
  	}
  
@@ -5283,7 +5283,7 @@ void ChatRoomCreateDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRCDF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRCDF" ) ;
 		return ;
 	}
 
@@ -5294,7 +5294,7 @@ void ChatRoomCreateDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRCDF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRCDF" ) ;
  		return ;
  	}
 
@@ -5315,7 +5315,7 @@ void ChatRoomDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRDF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRDF" ) ;
 		return ;
 	}
 
@@ -5326,7 +5326,7 @@ void ChatRoomDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRDF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRDF" ) ;
  		return ;
  	}
 
@@ -5347,7 +5347,7 @@ void ChatRoomGuestListDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRGLDF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRGLDF" ) ;
 		return ;
 	}
 
@@ -5358,7 +5358,7 @@ void ChatRoomGuestListDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRGLDF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRGLDF" ) ;
  		return ;
  	}
 
@@ -5379,7 +5379,7 @@ void ChatRoomJoinDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRJDF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRJDF" ) ;
 		return ;
 	}
 
@@ -5390,7 +5390,7 @@ void ChatRoomJoinDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRJDF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRJDF" ) ;
  		return ;
  	}
 
@@ -5411,7 +5411,7 @@ void ChatRoomOptionDlg_Func(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox( NULL, "ERR-IMP", "CRODF", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-IMP", "CRODF" ) ;
 		return ;
 	}
 
@@ -5422,7 +5422,7 @@ void ChatRoomOptionDlg_Func(LONG lId, void* p, DWORD we )
 
  	if(!pDlg)
  	{
- 		MessageBox(	NULL, "ERR-FRD", "CRODF", MB_OK) ;
+ 		ClientWindow::ShowMessage( "ERR-FRD", "CRODF" ) ;
  		return ;
  	}
 
@@ -5435,7 +5435,7 @@ void Animal_DlgBtnFunc(LONG lId, void* p, DWORD we )
 
 	if(!p)
 	{
-		MessageBox(NULL, "ERR-IMP", "CRLDF", MB_OK);
+		ClientWindow::ShowMessage( "ERR-IMP", "CRLDF" );
 		return;
 	}
 	CAnimalDialog* pDlg = NULL;
@@ -5445,7 +5445,7 @@ void Animal_DlgBtnFunc(LONG lId, void* p, DWORD we )
 
 	if(!pDlg)
 	{
-		MessageBox( NULL, "ERR-FRD", "CRLDF", MB_OK );
+		ClientWindow::ShowMessage( "ERR-FRD", "CRLDF" );
 		return;
 	}
 

@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "EffectTrigger.h"
 #include "EffectUnit.h"
 #include "Effect.h"
@@ -25,7 +26,7 @@ void CEffectTrigger::Init(int TriggerNum,CEffectTriggerUnitDesc** ppEffectTrigge
 	m_TriggerUnitNum = TriggerNum;
 	if(m_TriggerUnitNum > MAX_TRIGGER_NUM)
 	{
-		MessageBox(NULL,"MaxTriggerNum must be less than 32",0,0);
+		ClientWindow::ShowMessage( "MaxTriggerNum must be less than 32", NULL );
 	}
 	m_ppEffectTriggerUnitArray = ppEffectTriggerUnitArray;
 	memset(m_pExecuted,0,sizeof(bool)*MAX_TRIGGER_NUM);

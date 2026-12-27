@@ -1075,7 +1075,7 @@ void cNpcScriptDialog::HyperLinkParser(LPCTSTR selectedText,DWORD selectedData)
    			if( !pDlg )
    			{
    #ifdef _GMTOOL_
-   				MessageBox(NULL, "Failed to receive MapMoveListDlg_Rushen.", __FUNCTION__, MB_OK) ;
+   				ClientWindow::ShowMessage( "Failed to receive MapMoveListDlg_Rushen.", __FUNCTION__ ) ;
    				return ;
    #else
    				return ;
@@ -1109,7 +1109,7 @@ void cNpcScriptDialog::HyperLinkParser(LPCTSTR selectedText,DWORD selectedData)
    			if( !pDlg )
    			{
    #ifdef _GMTOOL_
-   				MessageBox(NULL, "Failed to receive MapMoveListDlg_Zevyn.", __FUNCTION__, MB_OK) ;
+   				ClientWindow::ShowMessage( "Failed to receive MapMoveListDlg_Zevyn.", __FUNCTION__ ) ;
    				return ;
    #else
    				return ;

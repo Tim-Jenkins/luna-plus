@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "UserData.h"
 #include "MainGame.h"
 #include "MainTitle.h"
@@ -313,7 +314,7 @@ int CMainGame::Process()
 			}
 			else
 			{
-				MessageBox( 0, CHATMGR->GetChatMsg(444), 0, 0 );
+				ClientWindow::ShowMessage( CHATMGR->GetChatMsg(444), NULL );
 				SAFE_DELETE_ARRAY(m_pStateInitParam);
 				Release();
 				return -1;				

@@ -1,5 +1,6 @@
 // 080929 LYW --- SiegeWarFlagDlg : 공성 깃발 정보 다이얼로그 추가.
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include ".\siegewarflagdlg.h"
 
 #include "WindowIDEnum.h"
@@ -26,7 +27,7 @@ void CSiegeWarFlagDlg::Linking()
 	if( !m_pFlagName || !m_pMasterName || !m_pGuildName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Failed to linking SiegeWarFlagDlg!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Failed to linking SiegeWarFlagDlg!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -38,7 +39,7 @@ void CSiegeWarFlagDlg::SetFlagName(char* pFlagName)
 	if( !pFlagName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Invalid parameter!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid parameter!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -46,7 +47,7 @@ void CSiegeWarFlagDlg::SetFlagName(char* pFlagName)
 	if( !m_pFlagName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Invalid child control!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid child control!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -61,7 +62,7 @@ void CSiegeWarFlagDlg::SetMasterName(char* pMasterName)
 	if( !pMasterName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Invalid parameter!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid parameter!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -69,7 +70,7 @@ void CSiegeWarFlagDlg::SetMasterName(char* pMasterName)
 	if( !m_pMasterName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Invalid child control!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid child control!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -84,7 +85,7 @@ void CSiegeWarFlagDlg::SetGuildName(char* pGuildName)
 	if( !pGuildName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "Invalid parameter!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid parameter!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}
@@ -92,7 +93,7 @@ void CSiegeWarFlagDlg::SetGuildName(char* pGuildName)
 	if( !m_pGuildName )
 	{
 #ifdef _GMTOOL_
-		MessageBox(NULL, "child control!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "child control!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 		return ;
 	}

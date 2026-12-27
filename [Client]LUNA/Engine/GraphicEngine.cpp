@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "GraphicEngine.h"
 #include "EngineCamera.h"
 #include "EngineObject.h"
@@ -112,7 +113,7 @@ BOOL CGraphicEngine::CreateExecutive(HWND hWnd,DISPLAY_INFO* pDispInfo,DWORD Max
 
 	if (hr != S_OK)
 	{		
-		MessageBox(NULL,"Executive»ý¼º ½ÇÆÐ","Error",MB_OK);
+		ClientWindow::ShowMessage( "Executive»ý¼º ½ÇÆÐ", "Error" );
 		return FALSE;
 	}
 	

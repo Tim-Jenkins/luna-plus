@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "MonsterGuageDlg.h"
 #include "ObjectGuagen.h"
 #include "WindowIDEnum.h"
@@ -485,7 +486,7 @@ void CMonsterGuageDlg::LoadMonsterBuffIconPosition()
 
 	if( !bReault )
 	{
-		MessageBox( NULL, "Loading failed!! Data/Interface/Windows/TargetBuffIconPosition.bin", 0, 0);
+		ClientWindow::ShowMessage( "Loading failed!! Data/Interface/Windows/TargetBuffIconPosition.bin", NULL );
 	}
 
 	if( file.IsEOF() )

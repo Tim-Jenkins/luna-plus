@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "EngineCloud.h"
 #include "MHFile.h"
 
@@ -84,7 +85,7 @@ BOOL CEngineCloud::Init(DWORD CloudNum,float x,float z)
 	{
 		char temp[256];
 		sprintf(temp,"Fail To Create Cloud : %s",(LPCTSTR)m_CloudFileName[CloudNum]);
-		MessageBox(NULL,temp,NULL,NULL);
+		ClientWindow::ShowMessage( temp, NULL );
 		DIRECTORYMGR->SetLoadMode(eLM_Root);
 		return FALSE;		
 	}

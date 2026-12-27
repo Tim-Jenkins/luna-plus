@@ -168,9 +168,10 @@ GLOBAL_FUNC_DLL DWORD			__stdcall	LALGetAllocatedNum(STMPOOL_HANDLE pool);
 
 
 // Various Bytes HashTable
-GLOBAL_FUNC_DLL DWORD			__stdcall	VBHGetAllItem(VBHASH_HANDLE pHash,DWORD* pdwItemList,DWORD dwMaxItemNum);
-GLOBAL_FUNC_DLL	DWORD			__stdcall	VBHSelect(VBHASH_HANDLE pHash,DWORD OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize);
-GLOBAL_FUNC_DLL	void*			__stdcall	VBHInsert(VBHASH_HANDLE pHash,DWORD dwItem,void* pKeyData,DWORD dwSize);
+// The hash tables (VBH*, QBH*) keep pointer-sized items, so they can hold pointers (#84).
+GLOBAL_FUNC_DLL DWORD			__stdcall	VBHGetAllItem(VBHASH_HANDLE pHash,DWORD_PTR* pdwItemList,DWORD dwMaxItemNum);
+GLOBAL_FUNC_DLL	DWORD			__stdcall	VBHSelect(VBHASH_HANDLE pHash,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize);
+GLOBAL_FUNC_DLL	void*			__stdcall	VBHInsert(VBHASH_HANDLE pHash,DWORD_PTR dwItem,void* pKeyData,DWORD dwSize);
 GLOBAL_FUNC_DLL	BOOL			__stdcall	VBHDelete(VBHASH_HANDLE pHash,void* pBucket);
 typedef void (*DelFunc)(void* pVoid);
 GLOBAL_FUNC_DLL DWORD			__stdcall	VBHDeleteWithKey(VBHASH_HANDLE pHash,void* pKeyData,DWORD dwSize,DelFunc pDelFunc);
@@ -186,8 +187,8 @@ GLOBAL_FUNC_DLL	void			__stdcall	VBHRelease(VBHASH_HANDLE pHash);
 GLOBAL_FUNC_DLL	DWORD			__stdcall	VBHGetMaxBucketNum(VBHASH_HANDLE pHash);
 GLOBAL_FUNC_DLL void			__stdcall	VBHDeleteAll(VBHASH_HANDLE pHash);
 
-GLOBAL_FUNC_DLL DWORD			__stdcall	QBHSelect(QBHASH_HANDLE pHash,void** ppHashHandle,DWORD OUT* pItems,DWORD dwMaxItemNum,DWORD dwKeyData);
-GLOBAL_FUNC_DLL void*			__stdcall	QBHInsert(QBHASH_HANDLE pHash,DWORD dwItem,DWORD dwKeyData);
+GLOBAL_FUNC_DLL DWORD			__stdcall	QBHSelect(QBHASH_HANDLE pHash,void** ppHashHandle,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,DWORD_PTR dwKeyData);
+GLOBAL_FUNC_DLL void*			__stdcall	QBHInsert(QBHASH_HANDLE pHash,DWORD_PTR dwItem,DWORD_PTR dwKeyData);
 GLOBAL_FUNC_DLL BOOL			__stdcall 	QBHDelete(QBHASH_HANDLE pHash,void* pBucket);
 
 GLOBAL_FUNC_DLL	QBHASH_HANDLE	__stdcall	QBHCreate();
@@ -195,7 +196,7 @@ GLOBAL_FUNC_DLL BOOL			__stdcall	QBHInitialize(QBHASH_HANDLE pHash,DWORD dwMaxBu
 GLOBAL_FUNC_DLL	void			__stdcall	QBHRelease(QBHASH_HANDLE pHash);
 GLOBAL_FUNC_DLL	DWORD			__stdcall	QBHGetMaxBucketNum(QBHASH_HANDLE pHash);
 GLOBAL_FUNC_DLL	void			__stdcall	QBDeleteAll(QBHASH_HANDLE pHash);
-GLOBAL_FUNC_DLL DWORD			__stdcall	QBHGetAllItem(VBHASH_HANDLE pHash,DWORD* pdwItemList,DWORD dwMaxItemNum);
+GLOBAL_FUNC_DLL DWORD			__stdcall	QBHGetAllItem(VBHASH_HANDLE pHash,DWORD_PTR* pdwItemList,DWORD dwMaxItemNum);
 
 
 
@@ -253,7 +254,7 @@ GLOBAL_FUNC_DLL		void				__stdcall	VHPReleaseHeap(VHEAP_HANDLE pVHeap);
 // DPCQ
 GLOBAL_FUNC_DLL		DPCQ_HANDLE			__stdcall	DPCQCreate();
 GLOBAL_FUNC_DLL		BOOL				__stdcall	DPCQInitialize(DPCQ_HANDLE pDPCQHandle,DWORD dwMaxBufferSize);
-GLOBAL_FUNC_DLL		BOOL				__stdcall	DPCQPushDPC(DPCQ_HANDLE pDPCQHandle,void* pStdcallFunc,WORD wArgNum,DWORD* pArgList,int* pRetAddr,int iOrder);
+GLOBAL_FUNC_DLL		BOOL				__stdcall	DPCQPushDPC(DPCQ_HANDLE pDPCQHandle,void* pStdcallFunc,WORD wArgNum,DWORD_PTR* pArgList,int* pRetAddr,int iOrder);
 GLOBAL_FUNC_DLL		void				__stdcall	DPCQProcess(DPCQ_HANDLE pDPCQHandle);
 GLOBAL_FUNC_DLL		void				__stdcall	DPCQProcessWithAscSort(DPCQ_HANDLE pDPCQHandle);
 
@@ -300,8 +301,8 @@ GLOBAL_FUNC_DLL void __stdcall UnLinkFromSortLink(SORT_LINK** ppHead,SORT_LINK**
 
 GLOBAL_FUNC_DLL STRCPOOL_HANDLE __stdcall CreateResourcePool();
 GLOBAL_FUNC_DLL BOOL			__stdcall RCPInitialize(STRCPOOL_HANDLE pHandle,DWORD dwMaxItemNum,RESOURCR_ALLOC_FUNC pAllocFunc,RESOURCR_FREE_FUNC pFreeFunc);
-GLOBAL_FUNC_DLL void*			__stdcall RCPAlloc(STRCPOOL_HANDLE pHandle,BOOL* pbEnable,DWORD* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize);
-GLOBAL_FUNC_DLL void			__stdcall RCPFree(STRCPOOL_HANDLE pHandle,DWORD dwResourceHandle);
+GLOBAL_FUNC_DLL void*			__stdcall RCPAlloc(STRCPOOL_HANDLE pHandle,BOOL* pbEnable,DWORD_PTR* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize);
+GLOBAL_FUNC_DLL void			__stdcall RCPFree(STRCPOOL_HANDLE pHandle,DWORD_PTR dwResourceHandle);
 GLOBAL_FUNC_DLL void			__stdcall RCPFreeAll(STRCPOOL_HANDLE pHandle);
 GLOBAL_FUNC_DLL void			__stdcall RCPRelease(STRCPOOL_HANDLE pHandle);
 

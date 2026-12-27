@@ -6,10 +6,6 @@
 #include "global.h"
 #include "ItemQueue.h"
 
-#if !defined(_WIN64) && !defined(__LP64__)
-// This API passes pointers as DWORD handles, so it only works in 32-bit builds. Nothing
-// in the repo calls it (#10).
-
 
 CItemQueue::CItemQueue()
 {
@@ -80,7 +76,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall SetType(ITEMQ_HANDLE pQ,DWORD dwTypeID,DWORD dwIt
 		goto lb_return;
 
 	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwTypeID = dwTypeID;
-	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer = new DWORD[dwMaxNum];
+	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer = new char*[dwMaxNum];
 	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwMaxIndexNum = dwMaxNum;
 	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwItemSize = dwItemSize;
 	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pFunc = pFunc;
@@ -94,7 +90,7 @@ GLOBAL_FUNC_DLL void __stdcall EndInitialize(ITEMQ_HANDLE pQ)
 {
 	for (DWORD i=0; i<((CItemQueue*)pQ)->m_dwMaxTypeNum; i++)
 	{
-		((CItemQueue*)pQ)->m_dwMaxBufferSize += ( (((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwItemSize + sizeof(DWORD)) * ((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwMaxIndexNum);
+		((CItemQueue*)pQ)->m_dwMaxBufferSize += ( (((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwItemSize + ITEM_QUEUE_HEADER_SIZE) * ((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwMaxIndexNum);
 	}
 	((CItemQueue*)pQ)->m_pItemBuffer = new char[((CItemQueue*)pQ)->m_dwMaxBufferSize];
 }
@@ -111,11 +107,11 @@ GLOBAL_FUNC_DLL BOOL __stdcall PushItem(ITEMQ_HANDLE pQ,DWORD dwTypeID,char* pIt
 	pBuffer = ((CItemQueue*)pQ)->m_pItemBuffer + ((CItemQueue*)pQ)->m_dwCurrentWriteOffset;
 
 	*(DWORD*)pBuffer = dwTypeID;
-	pBuffer += sizeof(DWORD);
+	pBuffer += ITEM_QUEUE_HEADER_SIZE;
 	memcpy(pBuffer,pItem,dwSize);
-	((CItemQueue*)pQ)->m_dwCurrentWriteOffset += (dwSize + sizeof(DWORD));
+	((CItemQueue*)pQ)->m_dwCurrentWriteOffset += (dwSize + ITEM_QUEUE_HEADER_SIZE);
 
-	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer[((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwIndexNum] = (DWORD)pBuffer;
+	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer[((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwIndexNum] = pBuffer;
 	((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwIndexNum++;
 	((CItemQueue*)pQ)->m_dwWritedItemNum++;
 
@@ -134,8 +130,8 @@ GLOBAL_FUNC_DLL char* __stdcall GetItemSeq(ITEMQ_HANDLE pQ,DWORD* pdwTypeID,void
 		goto lb_return;
 
 	dwTypeID = *pdwTypeID = *(DWORD*)(((CItemQueue*)pQ)->m_pItemBuffer+((CItemQueue*)pQ)->m_dwCurrentReadOffset);
-	pItem = ((CItemQueue*)pQ)->m_pItemBuffer + ((CItemQueue*)pQ)->m_dwCurrentReadOffset + sizeof(DWORD);
-	((CItemQueue*)pQ)->m_dwCurrentReadOffset += (((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwItemSize + sizeof(DWORD));
+	pItem = ((CItemQueue*)pQ)->m_pItemBuffer + ((CItemQueue*)pQ)->m_dwCurrentReadOffset + ITEM_QUEUE_HEADER_SIZE;
+	((CItemQueue*)pQ)->m_dwCurrentReadOffset += (((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].dwItemSize + ITEM_QUEUE_HEADER_SIZE);
 	*ppFunc = ((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pFunc;
 
 	((CItemQueue*)pQ)->m_dwReadedItemNum++;
@@ -146,7 +142,7 @@ lb_return:
 GLOBAL_FUNC_DLL char* __stdcall GetItem(ITEMQ_HANDLE pQ,void** ppFunc,DWORD dwTypeID,DWORD dwSeqIndex)
 {
 	*ppFunc = ((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pFunc;
-	return (char*)((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer[dwSeqIndex];
+	return ((CItemQueue*)pQ)->m_pIndexBufferPerItem[dwTypeID].pIndexBuffer[dwSeqIndex];
 }
 
 GLOBAL_FUNC_DLL void __stdcall Clear(ITEMQ_HANDLE pQ)
@@ -160,4 +156,3 @@ GLOBAL_FUNC_DLL void __stdcall Clear(ITEMQ_HANDLE pQ)
 		((CItemQueue*)pQ)->m_pIndexBufferPerItem[i].dwIndexNum = 0;
 }
 
-#endif // !_WIN64 && !__LP64__

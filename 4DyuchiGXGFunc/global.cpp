@@ -4941,8 +4941,9 @@ lb_exit:
 }
 
 #if LUNA_INLINE_ASM
-// The 2-bit image functions only exist in assembly, and only the 32-bit client uses them (for
-// lightmaps). Port them when the client moves to 64-bit (#10).
+// The 2-bit image functions (lightmaps and tile masks): assembly in 32-bit builds, with C
+// versions below for 64-bit builds (#84). A 2-bit image packs four pixels in a byte, the first
+// in the low bits.
 #define DIV_64_MASK	0xC0C0C0C0
 
 GLOBAL_FUNC_DLL void __stdcall Convert8BitTo2BitImage(char* p2Bits,char* p8Bits,DWORD dwWidth,DWORD dwHeight)
@@ -5281,6 +5282,114 @@ lb_not_overflow:
 		or		bl,al
 		mov		byte ptr[esi],bl
 	}
+}
+
+#else
+
+// Each 8-bit pixel's top two bits, four pixels to a byte, the first in the low bits. Converts
+// width*height/4 bytes.
+GLOBAL_FUNC_DLL void __stdcall Convert8BitTo2BitImage(char* p2Bits,char* p8Bits,DWORD dwWidth,DWORD dwHeight)
+{
+	const BYTE*	pSrc = (const BYTE*)p8Bits;
+	BYTE*		pDest = (BYTE*)p2Bits;
+	const DWORD	dwNum = (dwWidth*dwHeight) >> 2;
+
+	for (DWORD i=0; i<dwNum; i++)
+	{
+		pDest[i] = BYTE( (pSrc[0] >> 6) | ((pSrc[1] >> 6) << 2) | ((pSrc[2] >> 6) << 4) | ((pSrc[3] >> 6) << 6) );
+		pSrc += 4;
+	}
+}
+
+// Each byte back to four 8-bit pixels, each 2-bit value in the top two bits. As the assembly,
+// the four come out in the opposite order to Convert8BitTo2BitImage's: the byte's high bits
+// first.
+GLOBAL_FUNC_DLL void __stdcall Convert2BitTo8BitImage(char* p8Bits,char* p2Bits,DWORD dwWidth,DWORD dwHeight)
+{
+	const BYTE*	pSrc = (const BYTE*)p2Bits;
+	BYTE*		pDest = (BYTE*)p8Bits;
+	const DWORD	dwNum = (dwWidth*dwHeight) >> 2;
+
+	for (DWORD i=0; i<dwNum; i++)
+	{
+		const BYTE	b = pSrc[i];
+
+		pDest[0] = BYTE(((b >> 6) & 3) << 6);
+		pDest[1] = BYTE(((b >> 4) & 3) << 6);
+		pDest[2] = BYTE(((b >> 2) & 3) << 6);
+		pDest[3] = BYTE((b & 3) << 6);
+		pDest += 4;
+	}
+}
+
+// Each 2-bit pixel v to a 16-bit pixel (v << 14) | (v << 12) | 0x0fff, in order, a row of
+// width/4 bytes at a time. As the assembly, each row moves the destination on by pitch less
+// width*2 after the 8 bytes per source byte it wrote, which is a row only when width is a
+// multiple of 4.
+GLOBAL_FUNC_DLL void __stdcall Convert2BitTo16BitImageWithPitch(char* p16Bits,char* p2Bits,DWORD dwWidth,DWORD dwHeight,DWORD dwPitch)
+{
+	const BYTE*	pSrc = (const BYTE*)p2Bits;
+	char*		pDest = p16Bits;
+
+	for (DWORD y=0; y<dwHeight; y++)
+	{
+		for (DWORD x=0; x<(dwWidth >> 2); x++)
+		{
+			const BYTE	b = *pSrc++;
+
+			for (DWORD k=0; k<4; k++)
+			{
+				const WORD	v = WORD((b >> (k*2)) & 3);
+				const WORD	wPixel = WORD((v << 14) | (v << 12) | 0x0fff);
+
+				memcpy(pDest + k*2,&wPixel,sizeof(wPixel));
+			}
+			pDest += 8;
+		}
+		pDest += (int)(dwPitch - dwWidth*2);
+	}
+}
+
+// The byte and shift of pixel (px, py). As the assembly, the shift comes from px alone, not
+// from py*width + px.
+static BYTE* Pixel2Bit(char* p2Bits,DWORD dwPx,DWORD dwPy,DWORD dwWidth,DWORD* pdwShift)
+{
+	*pdwShift = (dwPx & 3) * 2;
+	return (BYTE*)p2Bits + ((dwPy*dwWidth + dwPx) >> 2);
+}
+
+GLOBAL_FUNC_DLL void __stdcall SetPixel2BitImage(char* p2Bits,DWORD dwPx,DWORD dwPy,DWORD dwWidth,DWORD dwHeight,DWORD dwColor)
+{
+	DWORD	dwShift;
+	BYTE*	p = Pixel2Bit(p2Bits,dwPx,dwPy,dwWidth,&dwShift);
+
+	*p = BYTE((*p & ~(3 << dwShift)) | ((dwColor & 3) << dwShift));
+}
+
+// Lowers the pixel by dwColor, stopping at 0.
+GLOBAL_FUNC_DLL void __stdcall SubPixel2BitImage(char* p2Bits,DWORD dwPx,DWORD dwPy,DWORD dwWidth,DWORD dwHeight,DWORD dwColor)
+{
+	DWORD	dwShift;
+	BYTE*	p = Pixel2Bit(p2Bits,dwPx,dwPy,dwWidth,&dwShift);
+	int		iValue = (*p >> dwShift) & 3;
+
+	iValue -= (int)(dwColor & 3);
+	if (iValue < 0)
+		iValue = 0;
+	*p = BYTE((*p & ~(3 << dwShift)) | (iValue << dwShift));
+}
+
+// Raises the pixel by dwColor, stopping at 3.
+GLOBAL_FUNC_DLL void __stdcall AddPixel2BitImage(char* p2Bits,DWORD dwPx,DWORD dwPy,DWORD dwWidth,DWORD dwHeight,DWORD dwColor)
+{
+	DWORD	dwShift;
+	BYTE*	p = Pixel2Bit(p2Bits,dwPx,dwPy,dwWidth,&dwShift);
+	int		iValue = (*p >> dwShift) & 3;
+
+	iValue += (int)(dwColor & 3);
+	if (iValue > 3)
+		iValue = 3;
+	*p = BYTE((*p & ~(3 << dwShift)) | (iValue << dwShift));
 }
 
 #endif // LUNA_INLINE_ASM

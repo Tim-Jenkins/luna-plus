@@ -11,9 +11,14 @@ struct ITEM_INDEX_BUFFER
 	DWORD		dwMaxIndexNum;
 	DWORD		dwItemSize;
 	void*		pFunc;
-	DWORD*		pIndexBuffer;
+	char**		pIndexBuffer;	// where each item of this type is in the item buffer
 
 };
+// Each item in the buffer is its type ID, in a slot the size of a pointer, then the item. In
+// 64-bit builds the slot keeps items that hold pointers 8-byte aligned; in 32-bit builds it is
+// a DWORD, as before (#84).
+#define ITEM_QUEUE_HEADER_SIZE	sizeof(DWORD_PTR)
+
 struct QUEUE_ITEM
 {
 	DWORD		dwTypeID;

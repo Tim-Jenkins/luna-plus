@@ -153,7 +153,7 @@ void* __stdcall CoStorage::MapPackFile(char* szPackFileName, BOOL bFileShareMode
 	dwSearchPackFileLen = GetSearchFileName(szSearchPackFileName,szPackFileName);
 
 
-	if (VBHSelect(m_pPackFileNameHash,(DWORD*)&pPackFile,1,szSearchPackFileName,dwSearchPackFileLen))
+	if (VBHSelect(m_pPackFileNameHash,(DWORD_PTR*)&pPackFile,1,szSearchPackFileName,dwSearchPackFileLen))
 	{
 		pPackFile = NULL;
 		goto lb_return;
@@ -165,7 +165,7 @@ void* __stdcall CoStorage::MapPackFile(char* szPackFileName, BOOL bFileShareMode
 
 
 	void*	pHashHandle;
-	pHashHandle = VBHInsert(m_pPackFileNameHash,(DWORD)pPackFile,szSearchPackFileName,dwSearchPackFileLen);
+	pHashHandle = VBHInsert(m_pPackFileNameHash,(DWORD_PTR)pPackFile,szSearchPackFileName,dwSearchPackFileLen);
 	if (!pHashHandle)
 	{
 		delete pPackFile;
@@ -199,7 +199,7 @@ BOOL __stdcall CoStorage::LockPackFile(char* szPackFileName,DWORD dwFlag)
 
 
 	CPackFile*	pPackFile;
-	if (!VBHSelect(m_pPackFileNameHash,(DWORD*)&pPackFile,1,szSearchPackFileName,dwSearchPackFileLen))
+	if (!VBHSelect(m_pPackFileNameHash,(DWORD_PTR*)&pPackFile,1,szSearchPackFileName,dwSearchPackFileLen))
 	{
 		goto lb_return;
 	}
@@ -251,7 +251,7 @@ BOOL __stdcall CoStorage::IsExistInFileStorage(char* szFileName)
 	dwSearchFileItemLen = GetSearchFileName(szSearchFileItemName,szFileName);
 
 	FSFILE_DESC*	pOldDesc;
-	if (VBHSelect(m_pFileItemNameHash,(DWORD*)&pOldDesc,1,szSearchFileItemName,dwSearchFileItemLen))
+	if (VBHSelect(m_pFileItemNameHash,(DWORD_PTR*)&pOldDesc,1,szSearchFileItemName,dwSearchFileItemLen))
 	{
 		bResult = TRUE;
 	}
@@ -297,7 +297,7 @@ BOOL CoStorage::AddFileToPackFile(CPackFile* pPackFile,char* szFileName,FSFILE_H
 	memset(pNewDesc,0,sizeof(FSFILE_DESC));
 
 	FSFILE_DESC*	pOldDesc;
-	if (VBHSelect(m_pFileItemNameHash,(DWORD*)&pOldDesc,1,szSearchFileItemName,dwSearchFileItemLen))
+	if (VBHSelect(m_pFileItemNameHash,(DWORD_PTR*)&pOldDesc,1,szSearchFileItemName,dwSearchFileItemLen))
 	{
 
 		// 팩 파일에서 삭제한다.
@@ -312,7 +312,7 @@ BOOL CoStorage::AddFileToPackFile(CPackFile* pPackFile,char* szFileName,FSFILE_H
 
 	// 해쉬에다 넣는다.
 	void*	pHashHandle;
-	pHashHandle = VBHInsert(m_pFileItemNameHash,(DWORD)pNewDesc,szSearchFileItemName,dwSearchFileItemLen);
+	pHashHandle = VBHInsert(m_pFileItemNameHash,(DWORD_PTR)pNewDesc,szSearchFileItemName,dwSearchFileItemLen);
 	if (!pHashHandle)
 	{
 		memset(pNewDesc,0,sizeof(FSFILE_DESC));
@@ -363,7 +363,7 @@ BOOL __stdcall CoStorage::DeleteFileFromPackFile(char* szFileName)
 	dwSearchFileItemLen = GetSearchFileName(szSearchFileItemName,szFileName);
 
 	FSFILE_DESC*	pDelDesc;
-	if (!VBHSelect(m_pFileItemNameHash,(DWORD*)&pDelDesc,1,szSearchFileItemName,dwSearchFileItemLen))
+	if (!VBHSelect(m_pFileItemNameHash,(DWORD_PTR*)&pDelDesc,1,szSearchFileItemName,dwSearchFileItemLen))
 		goto lb_return;
 
 	bResult = RemoveFileFromPackFile(pDelDesc);
@@ -375,7 +375,7 @@ BOOL __stdcall CoStorage::ExtractAllFiles()
 {
 	FSFILE_DESC**	ppDescList = new FSFILE_DESC*[m_dwMaxFileNum];
 	
-	DWORD dwNum = VBHGetAllItem(m_pFileItemNameHash,(DWORD*)ppDescList,m_dwMaxFileNum);
+	DWORD dwNum = VBHGetAllItem(m_pFileItemNameHash,(DWORD_PTR*)ppDescList,m_dwMaxFileNum);
 
 	for (DWORD i=0; i<dwNum; i++)
 	{
@@ -396,7 +396,7 @@ BOOL __stdcall CoStorage::ExtractFile(char* szFileName)
 	dwSearchFileItemLen = GetSearchFileName(szSearchFileItemName,szFileName);
 
 	FSFILE_DESC*	pDesc;
-	if (!VBHSelect(m_pFileItemNameHash,(DWORD*)&pDesc,1,szSearchFileItemName,dwSearchFileItemLen))
+	if (!VBHSelect(m_pFileItemNameHash,(DWORD_PTR*)&pDesc,1,szSearchFileItemName,dwSearchFileItemLen))
 		goto lb_return;
 
 	bResult = pDesc->pOwnerPackFile->ExtractFile(pDesc);
@@ -464,7 +464,7 @@ void* __stdcall	CoStorage::FSOpenFile(char* szFileName,DWORD dwAccessMode)
 	dwSearchFileItemLen = GetSearchFileName(szSearchFileItemName,szFileName);
 	
 	
-	if (VBHSelect(m_pFileItemNameHash,(DWORD*)&pDesc,1,szSearchFileItemName,dwSearchFileItemLen))
+	if (VBHSelect(m_pFileItemNameHash,(DWORD_PTR*)&pDesc,1,szSearchFileItemName,dwSearchFileItemLen))
 	{
 		pFP->bFromPack = TRUE;
 		pFP->pFSDesc = pDesc;
@@ -699,7 +699,7 @@ void CoStorage::Cleanup()
 	}
 
 	CPackFile*		pPackFile[MAX_PACK_FILE_NUM];
-	DWORD dwNum = VBHGetAllItem(m_pPackFileNameHash,(DWORD*)pPackFile,MAX_PACK_FILE_NUM);
+	DWORD dwNum = VBHGetAllItem(m_pPackFileNameHash,(DWORD_PTR*)pPackFile,MAX_PACK_FILE_NUM);
 
 	for (DWORD i=0; i<dwNum; i++)
 	{

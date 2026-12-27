@@ -18,8 +18,9 @@ struct DPC_ITEM
 	WORD				wArgNum;			// 2
 	void*				pStdcallFunc;		// 4
 	int*				pRetAddr;			// 8
-	DWORD				pArg[1];			// 12
+	DWORD_PTR			pArg[1];			// 12
 };
+// The offsets are the 32-bit ones, for the assembly.
 #define					W_SIZE_OFFSET		0
 #define					W_ARG_NUM_OFFSET	2
 #define					FUNCPTR_OFFSET		4
@@ -38,7 +39,7 @@ class CDPCQ
 
 public:
 	BOOL				Initialize(DWORD dwMaxBufferSize);
-	BOOL				PushDPC(void* pStdcallFunc,WORD wArgNum,DWORD* pArgList,int* pRetAddr,int iOrder);
+	BOOL				PushDPC(void* pStdcallFunc,WORD wArgNum,DWORD_PTR* pArgList,int* pRetAddr,int iOrder);
 	void				Process();
 	void				ProcessWithAscSort();
 	void				Clear();

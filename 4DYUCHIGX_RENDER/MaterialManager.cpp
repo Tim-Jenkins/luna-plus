@@ -66,14 +66,14 @@ BOOL CMaterialManager::Initialize(CoD3DDevice* pRenderer,DWORD dwMaxMtlNum,DWORD
 
 MTL_HANDLE* CMaterialManager::Add(DWORD* pdwIndexResult,MATERIAL* pMtl,DWORD dwFlag)
 {
-	DWORD	dwItem;
+	DWORD_PTR	dwItem;
 	DWORD	dwIndex = 0xffffffff;
 	void*	pSearchHandle;
 	MTL_HANDLE*	pMtlHandle = NULL;
 
 	if (VBHSelect(m_pMtlHash,&dwItem,1,pMtl,sizeof(MATERIAL)))
 	{
-		*pdwIndexResult = dwItem;
+		*pdwIndexResult = (DWORD)dwItem;
 		pMtlHandle = m_ppMtlHandleList[dwItem];
 		goto lb_return;
 	}
@@ -141,10 +141,13 @@ DIMATERIAL* CMaterialManager::Alloc(MATERIAL* pMtl,DWORD* pdwWidth,DWORD* pdwHei
 	
 
 	DWORD	dwIndex;
+	DWORD_PTR	dwItem;
 	
 	MTL_HANDLE*	pMtlHandle;
 
-	if (!VBHSelect(m_pMtlHash,&dwIndex,1,pMtl,sizeof(MATERIAL)))
+	if (VBHSelect(m_pMtlHash,&dwItem,1,pMtl,sizeof(MATERIAL)))
+		dwIndex = (DWORD)dwItem;
+	else
 	{
 		pMtlHandle = Add(&dwIndex,pMtl,dwFlag);
 		if (!pMtlHandle)

@@ -54,9 +54,9 @@ BOOL CSpriteBuffer::PushSpriteItem(DPCQ_HANDLE pDPCQ,IDISpriteObject* pSprite,VE
 		pItemBuffer->v2Trans = *pv2Trans;
 	}
 
-	DWORD	dwArgList[2];
-	dwArgList[0] = (DWORD)this;
-	dwArgList[1] = (DWORD)pItemBuffer;
+	DWORD_PTR	dwArgList[2];
+	dwArgList[0] = (DWORD_PTR)this;
+	dwArgList[1] = (DWORD_PTR)pItemBuffer;
 
 	DPCQPushDPC(pDPCQ,RenderSpriteItem,2,dwArgList,NULL,iZOrder);
 

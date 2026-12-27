@@ -216,7 +216,7 @@ BOOL CTextureManager::AllocTexture(CTexture* pTextureHandle,char* szFileName,DWO
 
 	CTextureContainer* pResult = NULL;
 
-	DWORD			dwIndexOut;
+	DWORD_PTR		dwIndexOut;
 	BOOL			bResult = FALSE;
 
 //	if (!szFileName)
@@ -426,7 +426,7 @@ lb_success:
 
 	
 	pTexContainer->m_dwTexFlag |= dwTexFlag;
-	pTexContainer->m_pSearchHandle = VBHInsert(m_pFileNameHash,(DWORD)pTexContainer,szSearchFileName,dwSearchNameLen);
+	pTexContainer->m_pSearchHandle = VBHInsert(m_pFileNameHash,(DWORD_PTR)pTexContainer,szSearchFileName,dwSearchNameLen);
 	pTexContainer->m_pTextureManager = this;
 
 //	m_pTexContainerSortTable[m_dwTextureNum].pItem = (void*)pTexContainer;
@@ -522,7 +522,7 @@ void CTextureManager::ResourceCheck()
 	CTextureContainer*	pTexList[2048];
 	memset(pTexList,0,sizeof(pTexList));
 
-	DWORD	dwNum = VBHGetAllItem(m_pFileNameHash,(DWORD*)pTexList,2048);
+	DWORD	dwNum = VBHGetAllItem(m_pFileNameHash,(DWORD_PTR*)pTexList,2048);
 	if (dwNum)
 	{
 		char	txt[512];

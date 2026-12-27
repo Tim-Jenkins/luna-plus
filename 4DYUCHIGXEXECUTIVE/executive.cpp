@@ -1032,7 +1032,7 @@ GXMAP_OBJECT_HANDLE __stdcall CoExecutive::GetGXMapObjectWithID(DWORD dwID)
 	//	QBHSelect(QBHASH_HANDLE pHash,DWORD OUT* pItems,DWORD dwMaxItemNum,DWORD dwKeyData);
 	CGXMapObject*	pObj = NULL;
 	void*	pSearchHandle;
-	QBHSelect(m_pIDHash,&pSearchHandle,(DWORD*)&pObj,1,dwID);
+	QBHSelect(m_pIDHash,&pSearchHandle,(DWORD_PTR*)&pObj,1,dwID);
 	return pObj;
 }
 
@@ -1272,7 +1272,7 @@ GXOBJECT_HANDLE CoExecutive::CreateGXObject(char* szFileName,GXSchedulePROC pPro
 	MODEL_HANDLE	modelHandle[MAX_MODEL_NUM_PER_GXOBJECT];
 	DWORD			i;
 
-	DWORD				dwItem;
+	DWORD_PTR			dwItem;
 	MODEL_FILE_DESC*	pModDesc = NULL;
 	
 	
@@ -1308,7 +1308,7 @@ GXOBJECT_HANDLE CoExecutive::CreateGXObject(char* szFileName,GXSchedulePROC pPro
 	pModDesc->dwRefCount = 1;
 	memcpy(pModDesc->szFileName,szSearchFileName,dwSearchNameLen);
 
-	pModDesc->pSearchHandle = VBHInsert(m_pFileNameHash,(DWORD)pModDesc,szSearchFileName,dwSearchNameLen);
+	pModDesc->pSearchHandle = VBHInsert(m_pFileNameHash,(DWORD_PTR)pModDesc,szSearchFileName,dwSearchNameLen);
 	if (!pModDesc->pSearchHandle)
 	{
 		delete pModDesc;
@@ -4273,9 +4273,9 @@ BOOL __stdcall CoExecutive::DeleteGXDecal(GXLIGHT_HANDLE gxh)
 BOOL __stdcall CoExecutive::DefDeleteGXObject(GXOBJECT_HANDLE gxh)
 {
 	BOOL	bResult;
-	DWORD	argList[2];
-	argList[0] = (DWORD)this;
-	argList[1] = (DWORD)gxh;
+	DWORD_PTR	argList[2];
+	argList[0] = (DWORD_PTR)this;
+	argList[1] = (DWORD_PTR)gxh;
 	bResult =  DPCQPushDPC(m_pDPCQ,Def_DeleteGXObject,2,argList,NULL,0);
 #ifdef	_DEBUG
 	if (!bResult)
@@ -4294,9 +4294,9 @@ BOOL __stdcall CoExecutive::DefDeleteGXObject(GXOBJECT_HANDLE gxh)
 BOOL __stdcall CoExecutive::DefDeleteGXLight(GXLIGHT_HANDLE gxh)
 {
 	BOOL	bResult;
-	DWORD	argList[2];
-	argList[0] = (DWORD)this;
-	argList[1] = (DWORD)gxh;
+	DWORD_PTR	argList[2];
+	argList[0] = (DWORD_PTR)this;
+	argList[1] = (DWORD_PTR)gxh;
 	bResult = DPCQPushDPC(m_pDPCQ,Def_DeleteGXLight,2,argList,NULL,0);
 #ifdef	_DEBUG
 	if (!bResult)
@@ -4314,9 +4314,9 @@ BOOL __stdcall CoExecutive::DefDeleteGXLight(GXLIGHT_HANDLE gxh)
 BOOL __stdcall CoExecutive::DefDeleteGXEventTrigger(GXTRIGGER_HANDLE gxh)
 {
 	BOOL	bResult;
-	DWORD	argList[2];
-	argList[0] = (DWORD)this;
-	argList[1] = (DWORD)gxh;
+	DWORD_PTR	argList[2];
+	argList[0] = (DWORD_PTR)this;
+	argList[1] = (DWORD_PTR)gxh;
 	bResult = DPCQPushDPC(m_pDPCQ,Def_DeleteGXEventTrigger,2,argList,NULL,0);
 #ifdef	_DEBUG
 	if (!bResult)
@@ -4737,9 +4737,9 @@ lb_return:
 BOOL __stdcall CoExecutive::DefDeleteGXDecal(GXTRIGGER_HANDLE gxh)
 {
 	BOOL	bResult;
-	DWORD	argList[2];
-	argList[0] = (DWORD)this;
-	argList[1] = (DWORD)gxh;
+	DWORD_PTR	argList[2];
+	argList[0] = (DWORD_PTR)this;
+	argList[1] = (DWORD_PTR)gxh;
 	bResult = DPCQPushDPC(m_pDPCQ,Def_DeleteGXDecal,2,argList,NULL,0);
 #ifdef	_DEBUG
 	if (!bResult)

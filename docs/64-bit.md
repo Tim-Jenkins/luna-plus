@@ -14,7 +14,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | Project | 64-bit | Notes |
 |---|---|---|
 | `[Lib]YHLibrary` | Yes | `CIndexGenerator` is now source (see below); `CFileIO` keeps its handle in a `UINT_PTR`. |
-| `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | What the servers use | See "Inline assembly". |
+| `4DyuchiGXGFunc` (`SS3DGFunc.dll`) | Yes | See "Inline assembly" and "4DyuchiGXGFunc". |
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
 | `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
 | `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. They work with the 32-bit client. |
@@ -30,23 +30,26 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
 - `_asm`: 32-bit, with the assembly;
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
 
-In `4DyuchiGXGFunc`:
-- **Ported to C:**
-  - the index creator (`IC*`) and the memory pool (`LAL*`, `*StaticMemoryPool`);
-  - the frame counters (`BeginAnalyze`, `EndAnalyze`), `IsValidFloat`, `IsValidVector3`, `GetEIP` and `CharToSmallASCII*`.
+Tests that need nothing from Windows (`LINUX_COMPARE_TESTS` in the workflow; so far `GXGFuncContainerCompare`) are also built on Linux, and must print the same there.
 
-  The C versions size blocks with `sizeof`, where the assembly assumed 4-byte pointers. `IsValidVector3` checks every float; the assembly only ever checked the first.
-- **Already C:** the vector and matrix math. CMake builds never define `_USE_SSE`, so they always used the C versions of those functions.
-- **32-bit only, for now:**
-  - the quick sorts, the two hash tables (`VBH*`, `QBH*`), `DPCQ` and the 2-bit image functions;
-  - `ItemQueue` and `StaticResourcePool`.
+In `4DyuchiGXGFunc`, every block is ported to C:
+- the index creator (`IC*`) and the memory pool (`LAL*`, `*StaticMemoryPool`);
+- the frame counters (`BeginAnalyze`, `EndAnalyze`), `IsValidFloat`, `IsValidVector3`, `GetEIP` and `CharToSmallASCII*`;
+- (#84) the quick sorts (`QSort*`), the lookups and inserts of the two hash tables (`VBH*`, `QBH*`), `DPCQ`'s two process functions and the 2-bit image functions.
 
-  The first group is assembly. Only the client and its tools use it, and some of it keeps pointers in `DWORD`s. The last two keep pointers in `DWORD`s. Nothing calls `StaticResourcePool`; `ItemQueue` is `4DyuchiGXGeometry`'s render queue, so it needs porting before that library builds as 64-bit. A 64-bit program that calls any of these fails to link, rather than running wrong.
+The C versions size blocks with `sizeof`, where the assembly assumed 4-byte pointers, and keep the assembly's behaviour where it isn't what the code looks meant to do:
+- `IsValidVector3` checks every float; the assembly only ever checked the first.
+- `VBH`'s key ORs the first odd byte, the next `WORD` and only one `DWORD` after them: the assembly's loop never moved on. A key of size 0 never matches (the assembly compares memory until it finds a difference).
+- `DPCQProcessWithAscSort` writes 0 to each return address, not the function's result.
+- `Convert2BitTo8BitImage` puts a byte's four pixels out in the opposite order to `Convert8BitTo2BitImage`'s. The 2-bit pixel functions take the bit position from x alone, not from y*width + x.
+- With a size of 0 (no rows, fewer than 4 pixels in a row), the assembly's loops run 2^32 times; the C versions do nothing.
+
+The vector and matrix math was already C: CMake builds never define `_USE_SSE`, so they always used the C versions of those functions. `GXGFuncContainerCompare` runs the containers and the functions from #84 with values above 4 GB in 64-bit builds (see "4DyuchiGXGFunc").
 
 `__asm int 3` and `__asm nop` are now `__debugbreak()` and `__nop()`: the same instructions on x86, and available on x64.
 
@@ -79,6 +82,16 @@ The rest of the client's inline assembly (#84) is ported to C too:
 - **`__asm int 3` and `__asm nop`** in those libraries, `SoundLib`, `[Client]LUNA` and the rest of the `4DyuchiGRX_myself97` files the executive compiles, as in `4DyuchiGXGFunc`.
 
 None of it is floating-point except `SScanf`'s `%f`, which calls `atof` in both versions, so the outputs match exactly. Left alone: blocks inside comments; `RDTSC_BEGIN` and `RDTSC_END` in `4DyuchiGXGFunc/global.h`, which nothing uses; `MSSBreakPoint` in the Miles header (`SoundLib/mss/mss.h`); and the launchers, patcher and crash reporter (`[Client]LogReporter`), which are out of scope (#83).
+
+## 4DyuchiGXGFunc
+
+The engine's containers kept pointers in `DWORD`s. Now (#84):
+- **`ItemQueue`** (`4DyuchiGXGeometry`'s render queue) keeps where each item is as a `char*`. Each item's type ID is in a slot the size of a pointer, so items holding pointers stay 8-byte aligned in 64-bit builds.
+- **The hash tables:** `VBH*` items and `QBH*` keys and items are `DWORD_PTR`: callers keep pointers in them, and `D3DResourceManager` keys on resource pointers, which would collide if cut to 32 bits. `VBHSelect`, `VBHGetAllItem`, `QBHSelect` and `QBHGetAllItem` write `DWORD_PTR`s, so callers that keep indices in them read them into a `DWORD_PTR` too.
+- **`DPCQ`** arguments are `DWORD_PTR`s. A 64-bit item is twice the size, so the buffer is twice the size given, and holds as many.
+- **`StaticResourcePool`** handles are `DWORD_PTR`s. Nothing calls it.
+
+The callers in the engine and the client (`4DyuchiGXGeometry`, `4DYUCHIGX_RENDER`, `4DYUCHIGXEXECUTIVE`, `4DyuchiFileStorage`, `SoundLib`, `[Client]LUNA`) pass and read `DWORD_PTR`s. In 32-bit builds `DWORD_PTR` is the same type as `DWORD`, so nothing changes there.
 
 ## 4DyuchiNET
 

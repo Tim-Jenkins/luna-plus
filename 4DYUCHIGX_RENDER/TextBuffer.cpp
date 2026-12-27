@@ -53,9 +53,9 @@ BOOL CTextBuffer::PushTextItem(DPCQ_HANDLE pDPCQ,IDIFontObject* pFont,TCHAR* str
 	pFontItem->dwFlag = dwFlag;
 	memcpy(pFontItem->pStr,str,dwStrSize);
 
-	DWORD	dwArgList[2];
-	dwArgList[0] = (DWORD)this;
-	dwArgList[1] = (DWORD)pFontItem;
+	DWORD_PTR	dwArgList[2];
+	dwArgList[0] = (DWORD_PTR)this;
+	dwArgList[1] = (DWORD_PTR)pFontItem;
 
 	DPCQPushDPC(pDPCQ,RenderFontItem,2,dwArgList,NULL,iZOrder);
 

@@ -21,7 +21,7 @@ void CGXMapObject::Cleanup()
 BOOL CGXMapObject::SetID(DWORD dwID)	
 {
 	QBHASH_HANDLE	pHash = m_pExecutive->GetIDHash();
-	DWORD	dwItem;
+	DWORD_PTR	dwItem;
 
 	BOOL	bResult = FALSE;
 
@@ -39,7 +39,7 @@ BOOL CGXMapObject::SetID(DWORD dwID)
 		goto lb_return;
 	}
 
-	pSearchHandle = QBHInsert(pHash,(DWORD)this,dwID);
+	pSearchHandle = QBHInsert(pHash,(DWORD_PTR)this,dwID);
 	if (!pSearchHandle)
 		goto lb_return;
 

@@ -8,9 +8,8 @@
 
 #include "StaticResourcePool.h"
 
-#if !defined(_WIN64) && !defined(__LP64__)
-// This API passes pointers as DWORD handles, so it only works in 32-bit builds. Nothing
-// in the repo calls it (#10).
+// Resource handles are the items' addresses, so they are pointer-sized (#84). Nothing in the
+// repo calls this.
 
 GLOBAL_FUNC_DLL STRCPOOL_HANDLE __stdcall CreateResourcePool()
 {
@@ -24,12 +23,12 @@ GLOBAL_FUNC_DLL BOOL __stdcall RCPInitialize(STRCPOOL_HANDLE pHandle,DWORD dwMax
 	return pRCPool->Initialize(dwMaxItemNum,pAllocFunc,pFreeFunc);
 }
 
-GLOBAL_FUNC_DLL void* __stdcall RCPAlloc(STRCPOOL_HANDLE pHandle,BOOL* pbEnable,DWORD* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
+GLOBAL_FUNC_DLL void* __stdcall RCPAlloc(STRCPOOL_HANDLE pHandle,BOOL* pbEnable,DWORD_PTR* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
 {
 	CStaticResourcePool*	pRCPool = (CStaticResourcePool*)pHandle;
 	return pRCPool->Alloc(pbEnable,pdwResourceHandle,pArg1,pArg2,pArg3,dwSize);
 }
-GLOBAL_FUNC_DLL void __stdcall RCPFree(STRCPOOL_HANDLE pHandle,DWORD dwResourceHandle)
+GLOBAL_FUNC_DLL void __stdcall RCPFree(STRCPOOL_HANDLE pHandle,DWORD_PTR dwResourceHandle)
 {
 	CStaticResourcePool*	pRCPool = (CStaticResourcePool*)pHandle;
 	pRCPool->Free(dwResourceHandle);
@@ -83,7 +82,7 @@ BOOL CStaticResourcePool::Initialize(DWORD dwMaxItemNum,RESOURCR_ALLOC_FUNC pAll
 lb_return:
 	return bResult;
 }
-void* CStaticResourcePool::Alloc(BOOL* pbEnable,DWORD* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
+void* CStaticResourcePool::Alloc(BOOL* pbEnable,DWORD_PTR* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
 {
 lb_alloc:
 	STATIC_RESOURCE_ITEM*	pItem= (STATIC_RESOURCE_ITEM*)LALAlloc(m_pItemPool);
@@ -93,7 +92,7 @@ lb_alloc:
 		if (!m_pSortLinkHead)
 			goto lb_return;
 
-		Free((DWORD)m_pSortLinkHead->pItem);
+		Free((DWORD_PTR)m_pSortLinkHead->pItem);
 		goto lb_alloc;
 	}
 
@@ -105,7 +104,7 @@ lb_alloc:
 	pItem->pbEnable = pbEnable;
 
 	if (pdwResourceHandle)
-		*pdwResourceHandle = (DWORD)pItem;
+		*pdwResourceHandle = (DWORD_PTR)pItem;
 	
 lb_return:
 	return pItem;
@@ -119,11 +118,11 @@ void CStaticResourcePool::FreeAll()
 	while (pCur)
 	{
 		pNext = pCur;
-		Free((DWORD)pCur->pItem);
+		Free((DWORD_PTR)pCur->pItem);
 		pCur = pNext;
 	}
 }
-void CStaticResourcePool::Free(DWORD dwResourceHandle)
+void CStaticResourcePool::Free(DWORD_PTR dwResourceHandle)
 {
 	STATIC_RESOURCE_ITEM* pItem = (STATIC_RESOURCE_ITEM*)dwResourceHandle;
 	*pItem->pbEnable = FALSE;
@@ -149,4 +148,3 @@ CStaticResourcePool::~CStaticResourcePool()
 
 }
 
-#endif // !_WIN64 && !__LP64__

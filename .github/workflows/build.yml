@@ -26,6 +26,7 @@ env:
   MACOS_COMPARE_TESTS: |
     GXGFuncCompare
     GXGFuncContainerCompare
+    NetCompare
     GeometryCompare
     RenderCompare
     ExecutiveCompare
@@ -219,6 +220,9 @@ jobs:
         run: build/macos/bin/platform_test
       - name: Check SoundLib on miniaudio's null device (#86)
         run: build/macos/bin/soundlib_test
+      - name: Check the completion ports on kqueue through 4DyuchiNET (an echo server and TCP clients, #87)
+        timeout-minutes: 3
+        run: build/macos/bin/network_test
       - name: Run the C versions of the assembly that build on macOS
         run: |
           targets=

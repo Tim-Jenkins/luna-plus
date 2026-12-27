@@ -131,7 +131,11 @@ static void MsgQue()
 			}
 			for (int i = 0; i < 100; i++) msg[i] = char(Rand(256));
 			if (disconnect) { n = 1; total = 0; }
-			BOOL ok = PushMsg(&q, 0x01000000 | Rand(1000), disconnect ? NULL : bufs, n, total, Rand(5), &num);
+			// Taken in the order MSVC evaluated the arguments of the call, right to left; clang
+			// evaluates them left to right (#87).
+			const DWORD flag = Rand(5);
+			const DWORD index = 0x01000000 | Rand(1000);
+			BOOL ok = PushMsg(&q, index, disconnect ? NULL : bufs, n, total, flag, &num);
 			printf("push %lu,%lu%s -> %d num=%lu pos=%lu\n", n, total, disconnect ? " (disconnect)" : "", ok, ok ? num : 0, q.GetBufferPosition());
 			if (!ok) break;
 		}

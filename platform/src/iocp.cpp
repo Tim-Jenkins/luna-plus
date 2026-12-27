@@ -1,16 +1,20 @@
-// Completion ports and overlapped socket I/O for the Linux server build (#12), on epoll.
+// Completion ports and overlapped socket I/O, on epoll on Linux (the servers, #12) and kqueue on
+// macOS (the client, #87).
 //
-// 4DyuchiNET does its socket I/O through a Windows I/O completion port: it starts a receive or a
-// send with WSARecv or WSASend, and worker threads pick up the results with
-// GetQueuedCompletionStatus. This file gives those calls the same behaviour on Linux:
+// 4DyuchiNET and the client's BaseNetwork do their socket I/O through a Windows I/O completion
+// port: they start a receive or a send with WSARecv or WSASend, and worker threads pick up the
+// results with GetQueuedCompletionStatus. This file gives those calls the same behaviour:
 //
 // - A completion port is a queue of completions, with a lock and a condition variable.
-// - CreateIoCompletionPort(socket, ...) makes the socket non-blocking and adds it to one epoll
-//   instance, watched by one I/O thread for the whole process.
+// - CreateIoCompletionPort(socket, ...) makes the socket non-blocking and adds it to one epoll or
+//   kqueue instance (the poller), watched by one I/O thread for the whole process.
 // - WSARecv and WSASend try the operation at once. If it can't finish yet, it stays pending, and
-//   the I/O thread finishes it when epoll says the socket is ready. Either way, one completion
-//   goes to the port, as on Windows.
+//   the I/O thread finishes it when the poller says the socket is ready. Either way, one
+//   completion goes to the port, as on Windows.
 // - closesocket aborts the operations still pending on a socket.
+//
+// epoll and kqueue are used the same way: edge-triggered (EPOLLET; EV_CLEAR), for reading and
+// writing at once, so the poller reports a socket only when it becomes ready again.
 //
 // The socket table and every socket's operations share one lock, held across the system calls.
 // That keeps an operation from being started, finished and aborted at the same time, and the
@@ -28,10 +32,19 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <netinet/tcp.h>
+#ifdef __APPLE__
+#include <sys/event.h>
+#else
 #include <sys/epoll.h>
+#endif
 #include <sys/socket.h>
 #include <sys/uio.h>
 #include <unistd.h>
+
+#ifndef MSG_NOSIGNAL
+// Older macOS SDKs have no MSG_NOSIGNAL; CreateIoCompletionPort sets SO_NOSIGPIPE as well.
+#define MSG_NOSIGNAL 0
+#endif
 
 namespace
 {
@@ -166,12 +179,80 @@ namespace
 		}
 	}
 
+#ifdef __APPLE__
+	typedef struct kevent PollEvent;
+
+	int Wait(PollEvent* events, int size)
+	{
+		return kevent(poller, NULL, 0, events, size, NULL);
+	}
+
+	int EventSocket(const PollEvent& event)
+	{
+		return int(event.ident);
+	}
+
+	int CreatePoller()
+	{
+		const int created = kqueue();
+		if (created >= 0)
+			fcntl(created, F_SETFD, FD_CLOEXEC);
+		return created;
+	}
+
+	bool Watch(int fd)
+	{
+		struct kevent changes[2];
+		EV_SET(&changes[0], fd, EVFILT_READ, EV_ADD | EV_CLEAR, 0, 0, NULL);
+		EV_SET(&changes[1], fd, EVFILT_WRITE, EV_ADD | EV_CLEAR, 0, 0, NULL);
+		return kevent(poller, changes, 2, NULL, 0, NULL) == 0;
+	}
+
+	void Unwatch(int fd)
+	{
+		struct kevent changes[2];
+		EV_SET(&changes[0], fd, EVFILT_READ, EV_DELETE, 0, 0, NULL);
+		EV_SET(&changes[1], fd, EVFILT_WRITE, EV_DELETE, 0, 0, NULL);
+		kevent(poller, changes, 2, NULL, 0, NULL);
+	}
+#else
+	typedef epoll_event PollEvent;
+
+	int Wait(PollEvent* events, int size)
+	{
+		return epoll_wait(poller, events, size, -1);
+	}
+
+	int EventSocket(const PollEvent& event)
+	{
+		return event.data.fd;
+	}
+
+	int CreatePoller()
+	{
+		return epoll_create1(EPOLL_CLOEXEC);
+	}
+
+	bool Watch(int fd)
+	{
+		epoll_event event = {};
+		event.events = EPOLLIN | EPOLLOUT | EPOLLRDHUP | EPOLLET;
+		event.data.fd = fd;
+		return epoll_ctl(poller, EPOLL_CTL_ADD, fd, &event) == 0;
+	}
+
+	void Unwatch(int fd)
+	{
+		epoll_ctl(poller, EPOLL_CTL_DEL, fd, NULL);
+	}
+#endif
+
 	void WatchSockets()
 	{
-		epoll_event events[64];
+		PollEvent events[64];
 		for (;;)
 		{
-			const int count = epoll_wait(poller, events, 64, -1);
+			const int count = Wait(events, 64);
 			if (count < 0)
 			{
 				if (errno == EINTR)
@@ -184,7 +265,8 @@ namespace
 			{
 				// A socket closed since the event, or a new one with the same descriptor, is
 				// harmless: its operations are only tried, and wait again if they can't finish.
-				const auto socket = sockets.find(events[i].data.fd);
+				// kqueue reports reading and writing as two events; each tries both.
+				const auto socket = sockets.find(EventSocket(events[i]));
 				if (socket != sockets.end())
 					Advance(socket->first, socket->second);
 			}
@@ -196,11 +278,18 @@ namespace
 		static std::once_flag once;
 		std::call_once(once, []
 		{
-			poller = epoll_create1(EPOLL_CLOEXEC);
+			poller = CreatePoller();
 			if (poller >= 0)
 				std::thread(WatchSockets).detach();
 		});
 		return poller >= 0;
+	}
+
+	void SetCloseOnExec(int fd)
+	{
+		const int flags = fcntl(fd, F_GETFD);
+		if (flags >= 0)
+			fcntl(fd, F_SETFD, flags | FD_CLOEXEC);
 	}
 
 	Port* ToPort(HANDLE handle)
@@ -233,6 +322,11 @@ HANDLE CreateIoCompletionPort(HANDLE file, HANDLE existing, ULONG_PTR key, DWORD
 	const int flags = fcntl(fd, F_GETFL);
 	if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) < 0)
 		return NULL;
+#ifdef __APPLE__
+	// A send to a socket the peer has closed fails with EPIPE, instead of raising SIGPIPE.
+	const int on = 1;
+	setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+#endif
 
 	std::lock_guard<std::mutex> hold(lock);
 	if (sockets.count(fd))
@@ -246,10 +340,7 @@ HANDLE CreateIoCompletionPort(HANDLE file, HANDLE existing, ULONG_PTR key, DWORD
 
 	// Edge-triggered: an operation is always tried when it starts, so only readiness that comes
 	// after a try that had to wait matters.
-	epoll_event event = {};
-	event.events = EPOLLIN | EPOLLOUT | EPOLLRDHUP | EPOLLET;
-	event.data.fd = fd;
-	if (epoll_ctl(poller, EPOLL_CTL_ADD, fd, &event) < 0)
+	if (!Watch(fd))
 	{
 		sockets.erase(fd);
 		return NULL;
@@ -381,7 +472,7 @@ int closesocket(SOCKET s)
 				Complete(socket, socket.read, 0, ERROR_OPERATION_ABORTED);
 			if (socket.write.pending)
 				Complete(socket, socket.write, 0, ERROR_OPERATION_ABORTED);
-			epoll_ctl(poller, EPOLL_CTL_DEL, s, NULL);
+			Unwatch(s);
 			sockets.erase(found);
 		}
 	}
@@ -394,7 +485,14 @@ int closesocket(SOCKET s)
 
 SOCKET WSASocketA(int family, int type, int protocol, LPWSAPROTOCOL_INFOA, GROUP, DWORD)
 {
+#ifdef __APPLE__
+	const SOCKET created = socket(family, type, protocol);	// no SOCK_CLOEXEC
+	if (created != INVALID_SOCKET)
+		SetCloseOnExec(created);
+	return created;
+#else
 	return socket(family, type | SOCK_CLOEXEC, protocol);
+#endif
 }
 
 SOCKET WSAAccept(SOCKET s, struct sockaddr* address, int* length, LPCONDITIONPROC condition, DWORD_PTR)
@@ -407,7 +505,13 @@ SOCKET WSAAccept(SOCKET s, struct sockaddr* address, int* length, LPCONDITIONPRO
 	for (;;)
 	{
 		socklen_t size = length ? socklen_t(*length) : 0;
+#ifdef __APPLE__
+		const SOCKET accepted = ::accept(s, address, length ? &size : NULL);	// no accept4
+		if (accepted != INVALID_SOCKET)
+			SetCloseOnExec(accepted);
+#else
 		const SOCKET accepted = accept4(s, address, length ? &size : NULL, SOCK_CLOEXEC);
+#endif
 		if (accepted == INVALID_SOCKET && errno == EINTR)
 			continue;
 		if (length)
@@ -427,11 +531,16 @@ int WSAIoctl(SOCKET s, DWORD code, void* in, DWORD inSize, void*, DWORD, LPDWORD
 
 	const tcp_keepalive* const settings = (const tcp_keepalive*)in;
 	const int on = settings->onoff ? 1 : 0;
-	// Linux counts in whole seconds, Windows in milliseconds.
+#ifdef __APPLE__
+	const int idleOption = TCP_KEEPALIVE;	// macOS's name for it
+#else
+	const int idleOption = TCP_KEEPIDLE;
+#endif
+	// Linux and macOS count in whole seconds, Windows in milliseconds.
 	const int idle = int(max(1u, unsigned((settings->keepalivetime + 999) / 1000)));
 	const int interval = int(max(1u, unsigned((settings->keepaliveinterval + 999) / 1000)));
 	if (setsockopt(s, SOL_SOCKET, SO_KEEPALIVE, &on, sizeof(on)) < 0
-		|| (on && setsockopt(s, IPPROTO_TCP, TCP_KEEPIDLE, &idle, sizeof(idle)) < 0)
+		|| (on && setsockopt(s, IPPROTO_TCP, idleOption, &idle, sizeof(idle)) < 0)
 		|| (on && setsockopt(s, IPPROTO_TCP, TCP_KEEPINTVL, &interval, sizeof(interval)) < 0))
 		return SOCKET_ERROR;
 	if (bytesReturned)

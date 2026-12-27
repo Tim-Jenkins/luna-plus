@@ -11,7 +11,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `[Server]Agent`: `AgentServer`. The same: it connects to Distribute and its databases, and closes cleanly.
 - `[Server]Map`: `MapServer`. It loads its map (tiles, monsters and their AI, NPCs, quests), connects to Agent and its databases, runs the game, and closes cleanly.
 
-The same platform layer also builds the code that is portable so far on macOS ([macos.md](macos.md)).
+The same platform layer also builds the code that is portable so far on macOS ([macos.md](macos.md)), with its completion ports on kqueue.
 
 The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test` and `network_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 
@@ -112,7 +112,7 @@ The code stays as written for MSVC, and the build makes clang accept it:
 - **`atoi`:** `luna_compat.h` makes it MSVC's, which gives `INT_MAX` or `INT_MIN` for a number out of range; glibc's keeps the low 32 bits.
 - **Text:** `IsDBCSLeadByte` is always false. The servers handle English (single-byte) text only, as on an English Windows.
 - **Libraries named in the source:** `#pragma comment(lib, ...)` names Windows libraries. The build links with lld and tells it to ignore them.
-- **Network I/O:** 4DyuchiNET works through a Windows I/O completion port. `platform/src/iocp.cpp` provides the calls it uses, on epoll:
+- **Network I/O:** 4DyuchiNET, and the client's BaseNetwork since #87, work through a Windows I/O completion port. `platform/src/iocp.cpp` provides the calls they use, on epoll (on macOS, kqueue; see [macos.md](macos.md)):
   - **Ports:** a completion port is a queue of completions.
   - **Sockets:** a socket attached to one becomes non-blocking and is watched by one I/O thread.
   - **Starting I/O:** `WSARecv` and `WSASend` try at once, and finish on the I/O thread if they have to wait. Either way they queue one completion, as on Windows.

@@ -179,7 +179,7 @@ CoExecutive::CoExecutive()
 {
 	InterlockedIncrement( &g_lComponent);
 
-	memset((char*)this+4,0,sizeof(CoExecutive)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoExecutive)-sizeof(void*));	// all but the vtable pointer (#84)
 	
 	m_dwGameFPS = 30;
 	SetFramePerSec(m_dwGameFPS);
@@ -1419,7 +1419,7 @@ BOOL __stdcall CoExecutive::PreCreateLight(char* szFileName,DWORD dwFlag)
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 
 		goto lb_return;
@@ -1496,7 +1496,7 @@ DWORD CoExecutive::LoadGXObject(MODEL_HANDLE* pModelHandle,DWORD dwMaxModelNum,c
 			// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 			///////////////////////////////////////////////////////////////////////////
 			goto lb_return;
 		}
@@ -1520,7 +1520,7 @@ DWORD CoExecutive::LoadGXObject(MODEL_HANDLE* pModelHandle,DWORD dwMaxModelNum,c
 			// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 			///////////////////////////////////////////////////////////////////////////
 			goto lb_return;
 		}
@@ -1683,7 +1683,7 @@ DWORD CoExecutive::PreLoadGXObject(char* szFileName)
 			// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 			///////////////////////////////////////////////////////////////////////////
 			goto lb_return;
 		}
@@ -1708,7 +1708,7 @@ DWORD CoExecutive::PreLoadGXObject(char* szFileName)
 			// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+			g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 			///////////////////////////////////////////////////////////////////////////
 
 			goto lb_return;
@@ -2917,14 +2917,14 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXObject*	pGXO = (CoGXObject*)ITGetItemSequential(m_pIndexItemTableGXObject,i);
-				wsprintf(txt,"Handle:%x,Relative Resource : %s \n",(DWORD)pGXO,pGXO->m_pModelFileItem->szFileName);
+				wsprintf(txt,"Handle:%x,Relative Resource : %s \n",(DWORD)(DWORD_PTR)pGXO,pGXO->m_pModelFileItem->szFileName);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
 			wsprintf(txt,"CoExecutive::ResourceCheck(), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 
@@ -2939,14 +2939,14 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXLight*	pGXL = (CoGXLight*)ITGetItemSequential(m_pIndexItemTableGXLight,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXL);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXL);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
 			wsprintf(txt,"CoExecutive::ResourceCheck(), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	if (m_pIndexItemTableGXTrigger)
@@ -2960,14 +2960,14 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXEventTrigger*	pGXT = (CoGXEventTrigger*)ITGetItemSequential(m_pIndexItemTableGXTrigger,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXT);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXT);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
 			wsprintf(txt,"CoExecutive::ResourceCheck(), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 	if (m_pIndexItemTableGXDecal)
@@ -2981,7 +2981,7 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CGXDecal*	pGXD = (CGXDecal*)ITGetItemSequential(m_pIndexItemTableGXDecal,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXD);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXD);
 				OutputDebugString(txt);
 
 			}
@@ -2989,7 +2989,7 @@ void CoExecutive::ResourceCheck()
 			wsprintf(txt,"CoExecutive::ResourceCheck(), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 #endif 
@@ -3237,7 +3237,7 @@ BOOL __stdcall CoExecutive::LoadMapScript(char* szFileName,LOAD_CALLBACK_FUNC pF
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 
 		return FALSE;
@@ -3395,7 +3395,7 @@ lb_set_proc_exit:
 					wsprintf(txt,"CoExecutive::LoadMapScript(), Fail to CreateGXObject,File:%s , Line:%d \n",__FILE__,__LINE__);
 					DWORD	dwAddr;
 					GetEIP(&dwAddr);
-					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 				}
 #endif 
 			}
@@ -3439,7 +3439,7 @@ lb_set_proc_exit:
 					wsprintf(txt,"CoExecutive::LoadMapScript(), Fail to CreateGXLight, File:%s , Line:%d \n",__FILE__,__LINE__);
 					DWORD	dwAddr;
 					GetEIP(&dwAddr);
-					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 				}
 #endif
 
@@ -3489,7 +3489,7 @@ lb_set_proc_exit:
 					wsprintf(txt,"CoExecutive::LoadMapScript(), Fail to CreateGXEventTrigger, File:%s , Line:%d \n",__FILE__,__LINE__);
 					DWORD	dwAddr;
 					GetEIP(&dwAddr);
-					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+					g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 				}
 #endif
 			}
@@ -4285,7 +4285,7 @@ BOOL __stdcall CoExecutive::DefDeleteGXObject(GXOBJECT_HANDLE gxh)
 		wsprintf(txt,"Fail to DeleteGXObject,DPCQ Overflow : %x\n",gxh);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 
 	}
 #endif
@@ -4306,7 +4306,7 @@ BOOL __stdcall CoExecutive::DefDeleteGXLight(GXLIGHT_HANDLE gxh)
 		wsprintf(txt,"Fail to DeleteGXLight,DPCQ Overflow : %x\n",gxh);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	return bResult;
@@ -4326,7 +4326,7 @@ BOOL __stdcall CoExecutive::DefDeleteGXEventTrigger(GXTRIGGER_HANDLE gxh)
 		wsprintf(txt,"Fail to DeleteGXEventTrigger,DPCQ Overflow : %x\n",gxh);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	return bResult;
@@ -4749,7 +4749,7 @@ BOOL __stdcall CoExecutive::DefDeleteGXDecal(GXTRIGGER_HANDLE gxh)
 		wsprintf(txt,"Fail to DeleteGXDecal,DPCQ Overflow : %x\n",gxh);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	return bResult;

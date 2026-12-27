@@ -16,9 +16,10 @@ struct FILE_MOTION_HEADER
 	DWORD					dwFrameSpeed;
 	DWORD					dwMotionObjectNum;
 	DWORD					dwKeyFrameStep;
-	CMotionObject*			pBaseMotionObject;
+	DWORD					dwBaseMotionObject;	// a CMotionObject* in the exporter, 32 bits in the file (#84); unused
 	char					szMotionName[MAX_NAME_LEN];
 };
+static_assert(sizeof(FILE_MOTION_HEADER) == 160, "FILE_MOTION_HEADER is 160 bytes in a motion file");
 
 class CMotion : public IUnknown
 {

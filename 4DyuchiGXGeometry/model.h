@@ -30,6 +30,7 @@ struct FILE_SCENE_HEADER
 	DWORD			dwMaxCameraObjectNum;
 	DWORD			dwMaxBoneObjectNum;
 };
+static_assert(sizeof(FILE_SCENE_HEADER) == 28, "FILE_SCENE_HEADER is 28 bytes in a model file (#84)");
 
 struct MOTION_LIST_DESC
 {

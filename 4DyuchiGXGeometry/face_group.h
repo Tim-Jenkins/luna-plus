@@ -15,6 +15,7 @@ struct FILE_FACE_GROUP_HEADER
 	DWORD					dwLightUVNum2;
 };	
 #pragma pack(pop)
+static_assert(sizeof(FILE_FACE_GROUP_HEADER) == 28, "FILE_FACE_GROUP_HEADER is 28 bytes in a model file (#84)");
 
 class CFaceGroup
 {

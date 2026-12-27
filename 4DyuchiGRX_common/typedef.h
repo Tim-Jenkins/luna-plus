@@ -577,6 +577,7 @@ struct TVERTEX
 	float u;
 	float v;
 };
+static_assert(sizeof(TVERTEX) == 8, "TVERTEX is 8 bytes in model and motion files (#84)");
 
 struct TPVERTEX
 {
@@ -598,6 +599,7 @@ struct NODE_TM
 	MATRIX4		mat4;
 	MATRIX4		mat4Inverse;
 };
+static_assert(sizeof(NODE_TM) == 184, "NODE_TM is 184 bytes in a model file (#84)");
 
 enum SPOT_LIGHT_TYPE
 {
@@ -684,6 +686,7 @@ struct PLANE
 	VECTOR3		v3Up;
 	float		D;
 };
+static_assert(sizeof(PLANE) == 16, "PLANE is 16 bytes in a collision file (#84)");
 #define PLANE_D_OFFSET	VECTOR3_SIZE
 
 
@@ -700,6 +703,22 @@ struct TEXTURE_PLANE
 	PATCH*			pPatch;
 	DWORD			dwTexelSize;
 };
+
+// TEXTURE_PLANE as it is in model files (a light texture's planes), where pPatch is 32 bits
+// (#84). The engine doesn't use what the file has there: it sets pPatch itself.
+struct FILE_TEXTURE_PLANE
+{
+	VECTOR3			v3Normal;
+	VECTOR3			v3Rect[4];
+	DWORD			dwEntryPosX;
+	DWORD			dwEntryPosY;
+	PLANE			plane;
+	DWORD			dwReserved;
+	DWORD			dwPatchNum;
+	DWORD			dwPatch;
+	DWORD			dwTexelSize;
+};
+static_assert(sizeof(FILE_TEXTURE_PLANE) == 100, "FILE_TEXTURE_PLANE is 100 bytes in a model file");
 class CBaseObject;
 class CMeshObject;
 
@@ -721,6 +740,7 @@ struct TGA_HEADER
 	char Descriptor;
 };
 #pragma pack(pop)
+static_assert(sizeof(TGA_HEADER) == 18, "TGA_HEADER is 18 bytes in a .tga file (#84)");
 
 
 #ifdef _MAX_EXP
@@ -821,6 +841,36 @@ struct PHYSIQUE_VERTEX
 #define POS_OFFSET_IN_BONE		8
 #define NORMAL_OFFSET_IN_BONE	20
 #define TANGENT_OFFSET_IN_BONE	32
+
+// BONE, BONE_OLD and PHYSIQUE_VERTEX as they are in model files (.mod). Where the structs in memory
+// have pointers, a file has 32-bit numbers: the bone object's index, and the index of the vertex's
+// first bone in the bone list. In 32-bit builds the structs in memory have the same layout, but in
+// 64-bit builds their pointers are 8 bytes, so files are read and written through these (#84).
+#pragma pack(push,1)
+struct FILE_BONE_OLD
+{
+	DWORD			dwBoneIndex;
+	float			fWeight;
+	VECTOR3			v3Offset;
+	VECTOR3			v3NormalOffset;
+};
+struct FILE_BONE
+{
+	DWORD			dwBoneIndex;
+	float			fWeight;
+	VECTOR3			v3Offset;
+	VECTOR3			v3NormalOffset;
+	VECTOR3			v3TangentOffset;
+};
+struct FILE_PHYSIQUE_VERTEX
+{
+	BYTE			bBonesNum;
+	DWORD			dwBoneListIndex;
+};
+#pragma pack(pop)
+static_assert(sizeof(FILE_BONE_OLD) == BONE_OLD_SIZE, "FILE_BONE_OLD is 32 bytes in a model file");
+static_assert(sizeof(FILE_BONE) == BONE_SIZE, "FILE_BONE is 44 bytes in a model file");
+static_assert(sizeof(FILE_PHYSIQUE_VERTEX) == PHYSIQUE_VERTEX_SIZE, "FILE_PHYSIQUE_VERTEX is 5 bytes in a model file");
 
 
 
@@ -1021,6 +1071,7 @@ struct COLLISION_MESH_OBJECT_DESC_SAVELOAD
 	DWORD				dwObjIndex;
 	char				szObjName[MAX_NAME_LEN];
 };
+static_assert(sizeof(COLLISION_MESH_OBJECT_DESC_SAVELOAD) == 264, "COLLISION_MESH_OBJECT_DESC_SAVELOAD is 264 bytes in a model file (#84)");
 
 struct COLLISION_MESH_OBJECT_DESC
 {
@@ -1029,6 +1080,7 @@ struct COLLISION_MESH_OBJECT_DESC
 	BOUNDING_CYLINDER	boundingCylinder;
 	DWORD				dwObjIndex;
 };
+static_assert(sizeof(COLLISION_MESH_OBJECT_DESC) == 136, "COLLISION_MESH_OBJECT_DESC is 136 bytes in a static model file (#84)");
 
 
 struct COLLISION_MODEL_DESC
@@ -1052,6 +1104,7 @@ struct IMAGE_HEADER
 	DWORD				dwPitch;
 	DWORD				dwBPS;
 };
+static_assert(sizeof(IMAGE_HEADER) == 16, "IMAGE_HEADER is 16 bytes in a light map file (#84)");
 struct IMAGE_DESC
 {
 	IMAGE_HEADER	imgHeader;
@@ -1064,6 +1117,7 @@ struct TEXTURE_TABLE
 	char		szTextureName[MAX_NAME_LEN];
 
 };
+static_assert(sizeof(TEXTURE_TABLE) == 130, "TEXTURE_TABLE is 130 bytes in a height field file (#84)");
 struct PACKFILE_NAME_TABLE
 {
 	char	szFileName[_MAX_PATH];
@@ -1125,6 +1179,110 @@ struct HFIELD_DESC
 	DWORD			dwTileNumZ;
 	float			fTileSize;
 };
+
+// HFIELD_DESC as it is in height field files (.ttb), where its three pointers are 32 bits (#84).
+// Files have whatever the pointers were when they were written, or NULL: the engine allocates the
+// lists itself and reads them from after the struct.
+struct FILE_HFIELD_DESC
+{
+	float			left;
+	float			top;
+	float			right;
+	float			bottom;
+	float			fFaceSize;
+	DWORD			dwFacesNumPerObjAxis;
+	DWORD			dwObjNumX;
+	DWORD			dwObjNumZ;
+	BYTE			bDetailLevelNum;
+	BYTE			bReserved0;
+	BYTE			bReserved1;
+	BYTE			bBlendEnable;
+	DWORD			dwIndexBufferNumLV0;
+	DWORD			dwTexTable;		// pTexTable
+	DWORD			dwTileTextureNum;
+	DWORD			dwYFList;		// pyfList
+	DWORD			dwYFNumX;
+	DWORD			dwYFNumZ;
+	float			width;
+	float			height;
+	DWORD			dwFacesNumX;
+	DWORD			dwFacesNumZ;
+	DWORD			dwTriNumPerObj;
+	DWORD			dwVerticesNumPerObj;
+	DWORD			dwTileTable;		// pwTileTable
+	DWORD			dwFacesNumPerTileAxis;
+	DWORD			dwTileNumPerObjAxis;
+	DWORD			dwTileNumX;
+	DWORD			dwTileNumZ;
+	float			fTileSize;
+};
+static_assert(sizeof(FILE_HFIELD_DESC) == 108, "FILE_HFIELD_DESC is 108 bytes in a height field file");
+
+// Copies the fields of a height field file's FILE_HFIELD_DESC; its pointers are left NULL.
+inline void HFieldDescFromFile(HFIELD_DESC* pDesc,const FILE_HFIELD_DESC* pFile)
+{
+	memset(pDesc,0,sizeof(HFIELD_DESC));
+	pDesc->left = pFile->left;
+	pDesc->top = pFile->top;
+	pDesc->right = pFile->right;
+	pDesc->bottom = pFile->bottom;
+	pDesc->fFaceSize = pFile->fFaceSize;
+	pDesc->dwFacesNumPerObjAxis = pFile->dwFacesNumPerObjAxis;
+	pDesc->dwObjNumX = pFile->dwObjNumX;
+	pDesc->dwObjNumZ = pFile->dwObjNumZ;
+	pDesc->bDetailLevelNum = pFile->bDetailLevelNum;
+	pDesc->bReserved0 = pFile->bReserved0;
+	pDesc->bReserved1 = pFile->bReserved1;
+	pDesc->bBlendEnable = pFile->bBlendEnable;
+	pDesc->dwIndexBufferNumLV0 = pFile->dwIndexBufferNumLV0;
+	pDesc->dwTileTextureNum = pFile->dwTileTextureNum;
+	pDesc->dwYFNumX = pFile->dwYFNumX;
+	pDesc->dwYFNumZ = pFile->dwYFNumZ;
+	pDesc->width = pFile->width;
+	pDesc->height = pFile->height;
+	pDesc->dwFacesNumX = pFile->dwFacesNumX;
+	pDesc->dwFacesNumZ = pFile->dwFacesNumZ;
+	pDesc->dwTriNumPerObj = pFile->dwTriNumPerObj;
+	pDesc->dwVerticesNumPerObj = pFile->dwVerticesNumPerObj;
+	pDesc->dwFacesNumPerTileAxis = pFile->dwFacesNumPerTileAxis;
+	pDesc->dwTileNumPerObjAxis = pFile->dwTileNumPerObjAxis;
+	pDesc->dwTileNumX = pFile->dwTileNumX;
+	pDesc->dwTileNumZ = pFile->dwTileNumZ;
+	pDesc->fTileSize = pFile->fTileSize;
+}
+
+// The FILE_HFIELD_DESC a height field file is written with; its pointers are written as 0.
+inline void HFieldDescToFile(FILE_HFIELD_DESC* pFile,const HFIELD_DESC* pDesc)
+{
+	memset(pFile,0,sizeof(FILE_HFIELD_DESC));
+	pFile->left = pDesc->left;
+	pFile->top = pDesc->top;
+	pFile->right = pDesc->right;
+	pFile->bottom = pDesc->bottom;
+	pFile->fFaceSize = pDesc->fFaceSize;
+	pFile->dwFacesNumPerObjAxis = pDesc->dwFacesNumPerObjAxis;
+	pFile->dwObjNumX = pDesc->dwObjNumX;
+	pFile->dwObjNumZ = pDesc->dwObjNumZ;
+	pFile->bDetailLevelNum = pDesc->bDetailLevelNum;
+	pFile->bReserved0 = pDesc->bReserved0;
+	pFile->bReserved1 = pDesc->bReserved1;
+	pFile->bBlendEnable = pDesc->bBlendEnable;
+	pFile->dwIndexBufferNumLV0 = pDesc->dwIndexBufferNumLV0;
+	pFile->dwTileTextureNum = pDesc->dwTileTextureNum;
+	pFile->dwYFNumX = pDesc->dwYFNumX;
+	pFile->dwYFNumZ = pDesc->dwYFNumZ;
+	pFile->width = pDesc->width;
+	pFile->height = pDesc->height;
+	pFile->dwFacesNumX = pDesc->dwFacesNumX;
+	pFile->dwFacesNumZ = pDesc->dwFacesNumZ;
+	pFile->dwTriNumPerObj = pDesc->dwTriNumPerObj;
+	pFile->dwVerticesNumPerObj = pDesc->dwVerticesNumPerObj;
+	pFile->dwFacesNumPerTileAxis = pDesc->dwFacesNumPerTileAxis;
+	pFile->dwTileNumPerObjAxis = pDesc->dwTileNumPerObjAxis;
+	pFile->dwTileNumX = pDesc->dwTileNumX;
+	pFile->dwTileNumZ = pDesc->dwTileNumZ;
+	pFile->fTileSize = pDesc->fTileSize;
+}
 
 struct HFIELD_OBJECT_DESC
 {
@@ -1279,11 +1437,15 @@ typedef void* GXSOUND_HANDLE;
 
 
 
-typedef DWORD (__stdcall *GXSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
-typedef DWORD (__stdcall *GXLightSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
-typedef DWORD (__stdcall *GXMapObjectSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXMAP_OBJECT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+// arg1 carries a pointer with some messages (GXSCHEDULE_PROC_MSG_COLLISION and
+// GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER), so it's pointer-sized, here and in the procs below, which
+// the engine assigns to each other: INT_PTR is int in 32-bit builds, so 32-bit procs written with
+// int arg1 still match (#84).
+typedef DWORD (__stdcall *GXSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXLightSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXMapObjectSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXMAP_OBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
 typedef DWORD (__stdcall *GXMapSchedulePROC)(DWORD msg,int frame_ince,int arg2,void* pData);
-typedef DWORD (__stdcall *GXDecalSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+typedef DWORD (__stdcall *GXDecalSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
 
 enum ERROR_TYPE
 {
@@ -1609,6 +1771,7 @@ struct CUSTOM_EFFECT_DESC
 	DWORD			dwReserved3;
 	DWORD			dwReserved4;
 };
+static_assert(sizeof(CUSTOM_EFFECT_DESC) == 188, "CUSTOM_EFFECT_DESC is 188 bytes in an effect shader palette file (#84)");
 
 enum TRANSFORM_MATRIX_TYPE
 {

@@ -147,7 +147,7 @@ void AAEllipsoidCollisionTest( CoExecutive* pExecutive, CoGXObject* pThis, COLLI
 			{
 				GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER_ARG		TriggerArg;
 				TriggerArg.dwEventTriggerID		=	ppTrigger[i]->GetID();
-				DWORD	dwEventTriggerReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, DWORD( &TriggerArg), 0, pThis->GetData());
+				DWORD	dwEventTriggerReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, INT_PTR( &TriggerArg), 0, pThis->GetData());
 			}
 
 lbBreakTrigger:

@@ -16,6 +16,7 @@ struct	FILE_LIGHT_HEADER
 	CLightFlag		m_lightFlag;
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_LIGHT_HEADER) == 24, "FILE_LIGHT_HEADER is 24 bytes in a model file (#84)");
 
 class CLightObject : public CBaseObject
 {

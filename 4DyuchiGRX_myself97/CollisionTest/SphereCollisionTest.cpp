@@ -321,7 +321,7 @@ lbPassStaticTree:
 			CallBack.MeetPlane.D		=	-1.0f * ( CallBack.MeetPlane.v3Up * lastMeetOut.WhereMeet );
 			DWORD dwProcedureReturn	=	GXSCHEDULE_PROC_MSG_COLLISION_RETURN_SLIDE;		// 기본값.
 			if( pProc)
-				dwProcedureReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_COLLISION, DWORD( &CallBack), 0, pThis->GetData());
+				dwProcedureReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_COLLISION, INT_PTR( &CallBack), 0, pThis->GetData());
 			switch( dwProcedureReturn)		// 프로시저 리턴값에 따른 행동 양식.
 			{
 				case	GXSCHEDULE_PROC_MSG_COLLISION_RETURN_STOP:
@@ -390,17 +390,17 @@ lbReturn:
 			DWORD	dwTriggerProcReturn	=	0;
 			GXSchedulePROC		pTriggerProc	=	gColl.pEventBox[dwEventIndex]->GetProc();
 			if( pTriggerProc)
-				pTriggerProc( pExecutive, (GXOBJECT_HANDLE)gColl.pEventBox[dwEventIndex], GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, (DWORD)pThis, 0, gColl.pEventBox[dwEventIndex]->GetData());
+				pTriggerProc( pExecutive, (GXOBJECT_HANDLE)gColl.pEventBox[dwEventIndex], GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, (INT_PTR)pThis, 0, gColl.pEventBox[dwEventIndex]->GetData());
 
 
-//			DWORD	dwEventTriggerReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, DWORD( &TriggerArg), 0, pThis->GetData());
+//			DWORD	dwEventTriggerReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, INT_PTR( &TriggerArg), 0, pThis->GetData());
 
 			if( pProc)
 			{
 				GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER_ARG		TriggerArg;
 				TriggerArg.dwEventTriggerID		=	gColl.pEventBox[dwEventIndex]->GetID();
 //				dwTriggerProcReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, (DWORD)gColl.pEventBox[dwEventIndex], 0, pThis->GetData());
-				dwTriggerProcReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, DWORD( &TriggerArg), 0, pThis->GetData());
+				dwTriggerProcReturn	=	pProc( pExecutive, GXOBJECT_HANDLE(pThis), GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER, INT_PTR( &TriggerArg), 0, pThis->GetData());
 			}
 		}
 	}

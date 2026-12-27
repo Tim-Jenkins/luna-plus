@@ -15,6 +15,7 @@ struct FILE_PHYSIQUE_HEADER
 
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_PHYSIQUE_HEADER) == 12, "FILE_PHYSIQUE_HEADER is 12 bytes in a model file (#84)");
 
 class CPhysique
 {

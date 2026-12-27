@@ -33,14 +33,14 @@ BOOL CPhysique::Initialize(CoModel* pModel)
 
 	for (i=0; i<m_dwTotalBonesNum; i++)
 	{
-		m_pBoneList[i].pBone = (void*)pModel->SelectObject((DWORD)m_pBoneList[i].pBone);
+		m_pBoneList[i].pBone = (void*)pModel->SelectObject((DWORD)(DWORD_PTR)m_pBoneList[i].pBone);
 	}
 
 	for (i=0; i<m_dwVertexNum; i++)
 	{
 		
 
-		m_pPhyVertexList[i].pBoneList = m_pBoneList + (DWORD)m_pPhyVertexList[i].pBoneList;
+		m_pPhyVertexList[i].pBoneList = m_pBoneList + (DWORD)(DWORD_PTR)m_pPhyVertexList[i].pBoneList;
 		/*
 		matInverse = ((CBaseObject*)m_pPhyVertexList[i].pBoneList[0].pBone)->GetTM()->mat4Inverse;
 		matInverse._41 = 0.0f;
@@ -63,7 +63,7 @@ BOOL CPhysique::Initialize(CoModel* pModel)
 	
 	for (i=0; i<m_dwTotalBonesNum; i++)
 	{
-		m_pBoneList[i].pBone = (void*)((CBaseObject*)m_pBoneList[i].pBone)->GetIndex();
+		m_pBoneList[i].pBone = (void*)(DWORD_PTR)((CBaseObject*)m_pBoneList[i].pBone)->GetIndex();
 	}
 	bResult = TRUE;
 
@@ -121,6 +121,31 @@ lb_return:
 
 
 
+// Reads a model file's physique vertices, which have a 32-bit index into the bone list where
+// PHYSIQUE_VERTEX has a pointer (#84). Initialize turns the index into the pointer.
+static DWORD ReadPhysiqueVertexList(void* pFP,PHYSIQUE_VERTEX* pPhyVertexList,DWORD dwVertexNum)
+{
+	FILE_PHYSIQUE_VERTEX*	pFileVertex = new FILE_PHYSIQUE_VERTEX[dwVertexNum];
+	DWORD dwLen = g_pFileStorage->FSRead(pFP,pFileVertex,sizeof(FILE_PHYSIQUE_VERTEX)*dwVertexNum);
+	for (DWORD i=0; i<dwVertexNum; i++)
+	{
+		pPhyVertexList[i].bBonesNum = pFileVertex[i].bBonesNum;
+		pPhyVertexList[i].pBoneList = (BONE*)(DWORD_PTR)pFileVertex[i].dwBoneListIndex;
+	}
+	delete [] pFileVertex;
+	return dwLen;
+}
+
+// A bone in the file's layout, with its bone index cut to 32 bits (#84).
+static void BoneToFile(FILE_BONE* pFileBone,const BONE* pBone)
+{
+	pFileBone->dwBoneIndex = (DWORD)(DWORD_PTR)pBone->pBone;
+	pFileBone->fWeight = pBone->fWeight;
+	pFileBone->v3Offset = pBone->v3Offset;
+	pFileBone->v3NormalOffset = pBone->v3NormalOffset;
+	pFileBone->v3TangentOffset = pBone->v3TangentOffset;
+}
+
 DWORD CPhysique::WriteFile(FILE* fp,CoModel* pModel)
 {
 		
@@ -137,15 +162,21 @@ DWORD CPhysique::WriteFile(FILE* fp,CoModel* pModel)
 	FILE_PHYSIQUE_HEADER* pHeader = (FILE_PHYSIQUE_HEADER*)this;
 	fwrite(pHeader,sizeof(FILE_PHYSIQUE_HEADER),1,fp);
 
-	PHYSIQUE_VERTEX		phyVer;
+	// In the file's layouts, with 32-bit indices where the structs in memory have pointers (#84).
+	FILE_PHYSIQUE_VERTEX	phyVer;
 	for (i=0; i<m_dwVertexNum; i++)
 	{
 		phyVer.bBonesNum = m_pPhyVertexList[i].bBonesNum;
-		phyVer.pBoneList = (BONE*)( m_pPhyVertexList[i].pBoneList - m_pBoneList );
+		phyVer.dwBoneListIndex = (DWORD)( m_pPhyVertexList[i].pBoneList - m_pBoneList );
 
-		fwrite(&phyVer,sizeof(PHYSIQUE_VERTEX),1,fp);
+		fwrite(&phyVer,sizeof(FILE_PHYSIQUE_VERTEX),1,fp);
 	}
-	fwrite(m_pBoneList,sizeof(BONE),m_dwTotalBonesNum,fp);
+	FILE_BONE	bone;
+	for (i=0; i<m_dwTotalBonesNum; i++)
+	{
+		BoneToFile(&bone,m_pBoneList+i);
+		fwrite(&bone,sizeof(FILE_BONE),1,fp);
+	}
 
 	return (ftell(fp)-oldPos);
 }
@@ -164,8 +195,20 @@ DWORD CPhysique::ReadFile(void* pFP)
 	if (header.dwVertexNum)
 	{
 		CreatePhysiqueVertex(header.dwVertexNum,header.dwTotalBonesNum);
-		dwLen += g_pFileStorage->FSRead(pFP,m_pPhyVertexList,sizeof(PHYSIQUE_VERTEX)*header.dwVertexNum);
-		dwLen += g_pFileStorage->FSRead(pFP,m_pBoneList,sizeof(BONE)*header.dwTotalBonesNum);
+		dwLen += ReadPhysiqueVertexList(pFP,m_pPhyVertexList,header.dwVertexNum);
+
+		// Through the file's layout, with a 32-bit bone index where BONE has a pointer (#84).
+		FILE_BONE*	pFileBone = new FILE_BONE[header.dwTotalBonesNum];
+		dwLen += g_pFileStorage->FSRead(pFP,pFileBone,sizeof(FILE_BONE)*header.dwTotalBonesNum);
+		for (DWORD i=0; i<header.dwTotalBonesNum; i++)
+		{
+			m_pBoneList[i].pBone = (void*)(DWORD_PTR)pFileBone[i].dwBoneIndex;
+			m_pBoneList[i].fWeight = pFileBone[i].fWeight;
+			m_pBoneList[i].v3Offset = pFileBone[i].v3Offset;
+			m_pBoneList[i].v3NormalOffset = pFileBone[i].v3NormalOffset;
+			m_pBoneList[i].v3TangentOffset = pFileBone[i].v3TangentOffset;
+		}
+		delete [] pFileBone;
 	}
 
 	return dwLen;
@@ -186,15 +229,19 @@ DWORD CPhysique::ReadFileOld(void* pFP)
 	dwLen += g_pFileStorage->FSRead(pFP,&header,sizeof(FILE_PHYSIQUE_HEADER));
 	if (header.dwVertexNum)
 	{
-		BONE_OLD*	pBoneOld = new BONE_OLD[header.dwTotalBonesNum];
+		FILE_BONE_OLD*	pBoneOld = new FILE_BONE_OLD[header.dwTotalBonesNum];
 		
 		CreatePhysiqueVertex(header.dwVertexNum,header.dwTotalBonesNum);
-		dwLen += g_pFileStorage->FSRead(pFP,m_pPhyVertexList,sizeof(PHYSIQUE_VERTEX)*header.dwVertexNum);
-		dwLen += g_pFileStorage->FSRead(pFP,pBoneOld,sizeof(BONE_OLD)*header.dwTotalBonesNum);
+		dwLen += ReadPhysiqueVertexList(pFP,m_pPhyVertexList,header.dwVertexNum);
+		dwLen += g_pFileStorage->FSRead(pFP,pBoneOld,sizeof(FILE_BONE_OLD)*header.dwTotalBonesNum);
 
+		// Through the file's layout, as in ReadFile (#84). v3TangentOffset stays 0.
 		for (DWORD i=0; i<header.dwTotalBonesNum; i++)
 		{
-			*(BONE_OLD*)(m_pBoneList+i) = pBoneOld[i];
+			m_pBoneList[i].pBone = (void*)(DWORD_PTR)pBoneOld[i].dwBoneIndex;
+			m_pBoneList[i].fWeight = pBoneOld[i].fWeight;
+			m_pBoneList[i].v3Offset = pBoneOld[i].v3Offset;
+			m_pBoneList[i].v3NormalOffset = pBoneOld[i].v3NormalOffset;
 		}
 		delete [] pBoneOld;
 	}

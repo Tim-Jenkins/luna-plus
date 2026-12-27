@@ -8,7 +8,7 @@
 
 CMotion::CMotion()
 {
-	memset((char*)this+4,0,sizeof(CMotion)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CMotion)-sizeof(void*));	// all but the vtable pointer (#84)
 
 }
 
@@ -68,7 +68,7 @@ BOOL CMotion::ReadFile(char* szFileName)
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 
 		goto lb_return;
@@ -117,7 +117,7 @@ BOOL CMotion::ReadFile(char* szFileName)
 	void*	pHashHandle;
 	while(pMotObj)
 	{
-		pHashHandle = VBHInsert(m_pHashObjName,(DWORD)pMotObj,pMotObj->GetObjectName(),pMotObj->GetNameLen());
+		pHashHandle = VBHInsert(m_pHashObjName,(DWORD_PTR)pMotObj,pMotObj->GetObjectName(),pMotObj->GetNameLen());
 #ifdef _DEBUG
 		if (!pHashHandle)
 		{
@@ -126,7 +126,7 @@ BOOL CMotion::ReadFile(char* szFileName)
 			wsprintf(txt,"CMotion::ReadFile(), if (!pHashHandle), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif
 
@@ -143,7 +143,7 @@ CMotionObject* CMotion::GetMotionObject(char* szObjName,DWORD dwSize)
 	DWORD	dwResult = 0;
 	CMotionObject*	pMotObj = NULL;
 	
- 	dwResult = VBHSelect(m_pHashObjName,(DWORD*)&pMotObj,1,szObjName,dwSize);
+ 	dwResult = VBHSelect(m_pHashObjName,(DWORD_PTR*)&pMotObj,1,szObjName,dwSize);
 
 	return pMotObj;
 

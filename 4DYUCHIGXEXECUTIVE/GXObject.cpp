@@ -508,7 +508,7 @@ lb_attach:
 			wsprintf(txt,"Already Attached GXObjectHandle  : %x\n",pFromObj);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 #endif
@@ -1146,7 +1146,7 @@ lb_attach:
 			wsprintf(txt,"Already Attached GXLightHandle  : %x\n",pLight);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 	}
 #endif
@@ -1237,7 +1237,7 @@ void CoGXObject::InitializeCollisionMesh()
 			wsprintf(txt,"CoGXObject::InitializeCollisionMesh(), if (!bColModel), File:%s , Line:%d \n",__FILE__,__LINE__);
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 		}
 #endif 
 		pColMeshObjDesc = &colModelDesc.colMeshModel;
@@ -1481,7 +1481,7 @@ void CoGXObject::SetBoundingVolume( BOUNDING_VOLUME* pBV)
 		wsprintf(txt,"Fail to CoGXObject::SetBoundingVolume()\n");
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		break;
 	}

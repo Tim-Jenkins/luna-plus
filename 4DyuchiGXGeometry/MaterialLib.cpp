@@ -12,7 +12,7 @@
 
 CMaterialLib::CMaterialLib()
 {
-	memset((char*)this+4,0,sizeof(CMaterialLib)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CMaterialLib)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 
 STDMETHODIMP_(ULONG) CMaterialLib::AddRef(void)

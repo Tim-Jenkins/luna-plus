@@ -5,7 +5,7 @@
 
 	2002/05/30	Ã³À½ ¸¸µê.
 
-	typedef DWORD (*GXSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+	typedef DWORD (*GXSchedulePROC)(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData);
 */
 #pragma once
 

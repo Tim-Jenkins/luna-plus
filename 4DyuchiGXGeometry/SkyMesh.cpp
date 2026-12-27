@@ -3,7 +3,7 @@
 
 CoSkyMesh::CoSkyMesh()
 {
-	memset((char*)this+4,0,sizeof(CoSkyMesh)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoSkyMesh)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 
 

@@ -11,6 +11,7 @@ struct FILE_CAMERA_HEADER
 	DWORD				dwTargetIndex;
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_CAMERA_HEADER) == 4, "FILE_CAMERA_HEADER is 4 bytes in a model file (#84)");
 
 
 class CCameraObject : public CBaseObject

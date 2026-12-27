@@ -20,6 +20,7 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. They work with the 32-bit client. |
 | `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
 | `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
+| `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
 | The rest of the engine and the client | No | In progress (#84). |
 
 ## Network messages
@@ -103,6 +104,52 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
   only the 32-bit `mss32.dll`, so a 64-bit `SoundLib.dll` is built from `SoundLibNoMiles.cpp`
   alone: its `CreateSoundLib` fails, and the client runs without sound (`CMHAudioManager::Initialize`
   already handles that). #86 replaces Miles with miniaudio. 32-bit builds still use Miles.
+
+- **`4DyuchiGXGeometry`, `4DYUCHIGXEXECUTIVE`:**
+  - Offsets between pointers are taken as `char*` differences, not `DWORD` differences: the
+    collision mesh offsets in `CMeshObject` and `CoModel`, the height field object from its tile
+    object (`CHFieldObject`, `CTileObject`, where the offset can be negative), and the part of
+    `SET_FRAME_ARGS` that `CoModel` compares.
+  - Constructors that cleared everything but the vtable pointer with
+    `memset((char*)this+4,0,sizeof(X)-4)` skip `sizeof(void*)` bytes, so a 64-bit build doesn't
+    clear half the vtable pointer.
+  - `CMotion`'s object name hash takes `DWORD_PTR` items (missed in #130).
+  - `GXSchedulePROC`'s `arg1` is `INT_PTR`: the collision code passes pointers in it
+    (`GXSCHEDULE_PROC_MSG_COLLISION`, `GXSCHEDULE_PROC_MSG_MEET_EVENT_TRIGGER`). So is the light,
+    map object and decal procs' `arg1`, since the engine assigns the procs to each other. `INT_PTR` is
+    `int` in 32-bit builds, so the client's procs, written with `int arg1`, still match there;
+    a 64-bit client's must take `INT_PTR`.
+  - The engine's error callback takes the code address as a `void*`; `GetEIP` still gives it as a
+    `DWORD` (cut to 32 bits in 64-bit builds), now widened explicitly.
+
+## Data files
+
+The engine reads its data files (models `.mod`, motions `.anm`, static models `.stm`, height
+fields `.ttb`, materials `.mtl`, collision files, alpha maps, effect palettes, pack files) by
+reading structs straight from them. The files were written by the 32-bit tools, so every struct
+read from or written to a file must have the size and layout it has in a 32-bit build (#84):
+
+- **Fixed-size structs** (only `DWORD`, `float`, `char` and the like) are read as before, with a
+  `static_assert` on their 32-bit size next to each, checked in both builds.
+- **Structs with pointers** have a file layout struct with a 32-bit `DWORD` where the pointer is,
+  also with a `static_assert`, and are read and written through it:
+  - `HFIELD_DESC` (height fields): `FILE_HFIELD_DESC`, 108 bytes, with `HFieldDescFromFile` and
+    `HFieldDescToFile`. Its three list pointers come from the file as whatever they were when it
+    was written; they're now left `NULL` until the lists are allocated.
+  - `BONE`, `BONE_OLD`, `PHYSIQUE_VERTEX` (skinned models): `FILE_BONE` (44 bytes),
+    `FILE_BONE_OLD` (32) and `FILE_PHYSIQUE_VERTEX` (5), with the bone index and the index of the
+    vertex's first bone, which `CPhysique::Initialize` turns into pointers as before.
+  - `TEXTURE_PLANE` (light textures): `FILE_TEXTURE_PLANE`, 100 bytes. The engine always set
+    `pPatch` to `NULL` after reading.
+  - `ANIMATED_MESH_KEY` (motions): `FILE_ANIMATED_MESH_KEY`, 24 bytes. The exporter wrote its two
+    list pointers as `NULL` for empty lists, and the engine now sets them `NULL` itself before
+    reading the lists.
+  - `FILE_MOTION_HEADER` had a `CMotionObject*` the engine never read; it's now a `DWORD`.
+- **Headers read into an object's members:** some `ReadFile`s read a header straight into a run of
+  members (`CBaseObject`, `CFaceGroup`, `CLightObject`, `CCameraObject`, `CCollisionMeshObject`,
+  `CLightTexture`, `CPhysique`). Those runs hold only `DWORD`s, floats and names, so they keep their
+  layout. `CMeshObject`'s ran on into a `SORT_LINK` of pointers, so it now reads a
+  `FILE_MESH_HEADER` and copies its fields, and no longer fills the sort link from the file.
 
 ## 4DyuchiGXGFunc
 

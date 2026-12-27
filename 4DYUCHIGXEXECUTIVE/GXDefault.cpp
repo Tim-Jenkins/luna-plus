@@ -1,7 +1,7 @@
 #include "GXDefault.h"
 #include "executive.h"
 
-DWORD __stdcall GXDefaultSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData)
+DWORD __stdcall GXDefaultSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXOBJECT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData)
 {
 	
 	DWORD	dwMotionIndex = pExecutive->GXOGetCurrentMotionIndex(gxh);
@@ -30,7 +30,7 @@ DWORD __stdcall GXDefaultSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXOBJECT_H
 
 	if (bHasMotion)
 	{
-		pExecutive->GXOSetCurrentFrame(gxh,dwFrame+arg1);
+		pExecutive->GXOSetCurrentFrame(gxh,dwFrame+(DWORD)arg1);
 	
 		if (motionDesc.dwLastFrame <= dwFrame)
 			pExecutive->GXOSetCurrentFrame(gxh,0);
@@ -39,7 +39,7 @@ DWORD __stdcall GXDefaultSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXOBJECT_H
 	return 0;
 }
 
-DWORD __stdcall GXDefaultLightSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData)
+DWORD __stdcall GXDefaultLightSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXLIGHT_HANDLE gxh,DWORD msg,INT_PTR arg1,int arg2,void* pData)
 {
 //	VECTOR3		v3mov;
 //	v3mov.x = 0.0f;
@@ -53,7 +53,7 @@ DWORD __stdcall GXDefaultLightSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXLIG
 	return 0;
 }
 
-DWORD __stdcall GXDefaultDecalSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxd,DWORD msg,int arg1,int arg2,void* pData)
+DWORD __stdcall GXDefaultDecalSchedulePROC(I4DyuchiGXExecutive* pExecutive,GXDECAL_HANDLE gxd,DWORD msg,INT_PTR arg1,int arg2,void* pData)
 {
 	DWORD	dwAlpha = pExecutive->GetAlphaFlag(gxd);
 	if (dwAlpha >= 255)

@@ -21,6 +21,7 @@ struct STM_MATERIAL
 	DWORD			dwFlag;
 };
 #pragma pack(pop)
+static_assert(sizeof(STM_MATERIAL) == 168, "STM_MATERIAL is 168 bytes in a static model file (#84)");
 
 #pragma pack(push,4)
 
@@ -39,6 +40,7 @@ struct FILE_MATERIAL_HEADER
 	DWORD			dwFlag;
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_MATERIAL_HEADER) == 1444, "FILE_MATERIAL_HEADER is 1444 bytes in a model or material file (#84)");
 
 
 

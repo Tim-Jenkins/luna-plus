@@ -14,6 +14,7 @@ struct FILE_COLLISION_MESH_OBJECT_HEADER
 	DWORD				dwProperty[4];
 };
 #pragma pack(pop)
+static_assert(sizeof(FILE_COLLISION_MESH_OBJECT_HEADER) == 20, "FILE_COLLISION_MESH_OBJECT_HEADER is 20 bytes in a collision file (#84)");
 
 
 class CCollisionMeshObject : public CBaseObject

@@ -12,7 +12,7 @@
 
 CoStaticModel::CoStaticModel()
 {
-	memset((char*)this+4,0,sizeof(CoStaticModel)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CoStaticModel)-sizeof(void*));	// all but the vtable pointer (#84)
 }
 
 STDMETHODIMP CoStaticModel::QueryInterface(REFIID refiid, PPVOID ppv)
@@ -1100,7 +1100,7 @@ BOOL __stdcall CoStaticModel::ReadFile(char* szFileName,LOAD_CALLBACK_DESC* pCal
 		// FILE_NOT_FOUND /////////////////////////////////////////////////////////
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)dwAddr,szFileName);
+		g_pErrorHandleFunc(ERROR_TYPE_FILE_NOT_FOUND,1,(void*)(DWORD_PTR)dwAddr,szFileName);
 		///////////////////////////////////////////////////////////////////////////
 		goto lb_return;
 	}
@@ -1117,7 +1117,7 @@ BOOL __stdcall CoStaticModel::ReadFile(char* szFileName,LOAD_CALLBACK_DESC* pCal
 		wsprintf(txt,"CoModel::ReadFile(), if (!dwVersion || dwVersion > 0x00000010), File:%s , Line:%d \n",__FILE__,__LINE__);
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
 #endif
 	if (pCallbackDesc)

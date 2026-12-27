@@ -64,6 +64,8 @@ add_subdirectory("[Lib]DBThread")
 add_subdirectory("[Lib]BaseNetwork")
 add_subdirectory("4DyuchiFileStorage")
 add_subdirectory("SoundLib")
+add_subdirectory("4DyuchiGXGeometry")
+add_subdirectory("4DYUCHIGXEXECUTIVE")
 add_subdirectory("tools/asm-compare")
 
 # Servers. MapServer compiles [CC]Header/WireSizes.cpp, so a 64-bit build also checks the size of
@@ -77,8 +79,6 @@ if(LUNA_64BIT)
 endif()
 
 add_subdirectory("4DYUCHIGX_RENDER")
-add_subdirectory("4DyuchiGXGeometry")
-add_subdirectory("4DYUCHIGXEXECUTIVE")
 
 add_subdirectory("[Monitoring]Server")
 

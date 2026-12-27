@@ -13,6 +13,7 @@ struct FILE_BASE_OBJECT_HEADER
 	DWORD				dwParentObjectIndex;
 	char				szObjName[MAX_NAME_LEN];	
 };
+static_assert(sizeof(FILE_BASE_OBJECT_HEADER) == 324, "FILE_BASE_OBJECT_HEADER is 324 bytes in a model file (#84)");
 
 class CoModel;
 class CoGeometry;

@@ -130,7 +130,7 @@ jobs:
           cmake --build --preset win64-release --target $targets -- -m
           mkdir asm-compare
           for t in $ASM_COMPARE_TESTS; do
-            "build/win64/bin/Release/${t}_c.exe" > "asm-compare/$t-x64.txt"
+            "build/win64/bin/Release/${t}_c.exe" > "asm-compare/$t-x64.txt" || { tail -5 "asm-compare/$t-x64.txt"; echo "$t crashed"; exit 1; }
           done
 
       - name: Upload their output

@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "ClientWindow.h"
 #include "conductmanager.h"
 #include "MHFile.h"
 #include "ConductInfo.h"
@@ -174,7 +175,7 @@ cConductBase* cConductManager::NewConductIcon( BYTE bIndex )
 	if( !pDlg )																					// 다이얼로그 체크.
 	{
 		#ifdef _DEBUG
-		MessageBox( NULL, "Failed to receive skill tree dialog.", "NewConductIcon", MB_OK ) ;
+		ClientWindow::ShowMessage( "Failed to receive skill tree dialog.", "NewConductIcon" ) ;
 		#endif
 		return NULL ;															
 	}
@@ -185,7 +186,7 @@ cConductBase* cConductManager::NewConductIcon( BYTE bIndex )
 	if( !pIdxGenerator )																		// 인덱스 생성기 체크.
 	{
 		#ifdef _DEBUG
-		MessageBox( NULL, "Failed to receive index generator.", "NewConductIcon", MB_OK ) ;
+		ClientWindow::ShowMessage( "Failed to receive index generator.", "NewConductIcon" ) ;
 		#endif
 		return NULL ;																
 	}
@@ -197,7 +198,7 @@ cConductBase* cConductManager::NewConductIcon( BYTE bIndex )
 	if( dwIndex < IG_CONDUCT_STARTINDEX || dwIndex >= dwMaxIndex )								// 인덱스를 체크.
 	{
 		#ifdef _DEBUG
-		MessageBox( NULL, "Invalid icon index", "NewConductIcon", MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid icon index", "NewConductIcon" ) ;
 		#endif
 		return NULL ;
 	}
@@ -208,7 +209,7 @@ cConductBase* cConductManager::NewConductIcon( BYTE bIndex )
 	if( !pConductInfo )																			// 아이콘 정보 체크.
 	{
 		#ifdef _DEBUG
-		MessageBox( NULL, "Failed to receive conduct info.", "NewConductIcon", MB_OK ) ;
+		ClientWindow::ShowMessage( "Failed to receive conduct info.", "NewConductIcon" ) ;
 		#endif
 		return NULL ;
 	}

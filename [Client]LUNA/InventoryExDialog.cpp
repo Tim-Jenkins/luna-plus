@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "InventoryExDialog.h"
 #include "WindowIDEnum.h"
 #include "Interface/cWindowManager.h"
@@ -885,7 +886,7 @@ void CInventoryExDialog::UseItem(CItem* pItem)
 
 						if( !pGetItemInfo )
 						{
-							MessageBox(NULL, "Failed to receive iinfo", "Use item", MB_OK) ;
+							ClientWindow::ShowMessage( "Failed to receive iinfo", "Use item" ) ;
 							return ;
 						}
 
@@ -976,7 +977,7 @@ void CInventoryExDialog::UseItem(CItem* pItem)
 
 						if( !pGetItemInfo )
 						{
-							MessageBox(NULL, "Failed to receive iinfo", "Use item", MB_OK) ;
+							ClientWindow::ShowMessage( "Failed to receive iinfo", "Use item" ) ;
 							return ;
 						}
 

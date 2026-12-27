@@ -1,4 +1,5 @@
 #include "StdAfx.h"
+#include "../ClientWindow.h"
 #include "cWindowManager.h"
 #include "cScriptManager.h"
 #include "GameResourceManager.h"
@@ -1895,23 +1896,6 @@ void cWindowManager::SetFocusedEdit( cWindow* pEdit, BOOL bFocus )
 	{
 		if( m_pFocusedEdit == pEdit ) return;
 
-
-#ifdef TAIWAN_LOCAL
-		HIMC hIMC = ImmGetContext( _g_hWnd );
-		ImmSetOpenStatus( hIMC, TRUE );
-		ImmReleaseContext( _g_hWnd, hIMC );
-
-		HWND hWndIme = ImmGetDefaultIMEWnd( _g_hWnd );
-		SendMessage( hWndIme, WM_IME_CONTROL, IMC_OPENSTATUSWINDOW, 0 );
-#elif defined _TW_LOCAL_
-		HIMC hIMC = ImmGetContext( _g_hWnd );
-		ImmSetOpenStatus( hIMC, TRUE );
-		ImmReleaseContext( _g_hWnd, hIMC );
-
-		HWND hWndIme = ImmGetDefaultIMEWnd( _g_hWnd );
-		SendMessage( hWndIme, WM_IME_CONTROL, IMC_OPENSTATUSWINDOW, 0 );
-#endif
-
 		m_pFocusedEdit = pEdit;
 	}
 	else
@@ -1919,29 +1903,6 @@ void cWindowManager::SetFocusedEdit( cWindow* pEdit, BOOL bFocus )
 		if( m_pFocusedEdit == pEdit )
 		{
 			m_pFocusedEdit = NULL;
-
-#ifdef TAIWAN_LOCAL
-			HIMC hIMC = ImmGetContext( _g_hWnd );
-			ImmSetOpenStatus( hIMC, FALSE );
-			ImmNotifyIME( hIMC, NI_COMPOSITIONSTR, CPS_CANCEL, 0 );
-			ImmNotifyIME( hIMC, NI_CLOSECANDIDATE, 0, 0 );
-
-			ImmReleaseContext( _g_hWnd, hIMC );
-
-			HWND hWndIme = ImmGetDefaultIMEWnd( _g_hWnd );
-			SendMessage( hWndIme, WM_IME_CONTROL, IMC_CLOSESTATUSWINDOW, 0 );
-#endif
-#ifdef _TW_LOCAL_
-			HIMC hIMC = ImmGetContext( _g_hWnd );
-			ImmSetOpenStatus( hIMC, FALSE );
-			ImmNotifyIME( hIMC, NI_COMPOSITIONSTR, CPS_CANCEL, 0 );
-			ImmNotifyIME( hIMC, NI_CLOSECANDIDATE, 0, 0 );
-
-			ImmReleaseContext( _g_hWnd, hIMC );
-
-			HWND hWndIme = ImmGetDefaultIMEWnd( _g_hWnd );
-			SendMessage( hWndIme, WM_IME_CONTROL, IMC_CLOSESTATUSWINDOW, 0 );
-#endif
 		}
 	}
 }
@@ -2402,7 +2363,7 @@ void cWindowManager::CreateChangeNameDlg()
 
 	if( !pDlg )
 	{
-		MessageBox( NULL, "Failed to receive dialog to change name", "create dialog to change name", MB_OK ) ;
+		ClientWindow::ShowMessage( "Failed to receive dialog to change name", "create dialog to change name" ) ;
 		ASSERT(pDlg) ;
 		return ;
 	}
@@ -2449,7 +2410,7 @@ void cWindowManager::CreateShoutDlg()
 
 	if( !pDlg )
 	{
-		MessageBox( NULL, "Failed to receive dialog to Shout", "create dialog to change name", MB_OK ) ;
+		ClientWindow::ShowMessage( "Failed to receive dialog to Shout", "create dialog to change name" ) ;
 		ASSERT(pDlg) ;
 		return ;
 	}
@@ -2482,7 +2443,7 @@ void cWindowManager::CreateChatRoomMainDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCRMD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCRMD" ) ;
 		return ;
 	}
 
@@ -2497,7 +2458,7 @@ void cWindowManager::CreateChatRoomMainDlg()
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCRMD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCRMD" ) ;
 		return ;
 	}
 
@@ -2513,7 +2474,7 @@ void cWindowManager::CreateChatRoomCreateDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCRCD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCRCD" ) ;
 		return ;
 	}
 
@@ -2528,7 +2489,7 @@ void cWindowManager::CreateChatRoomCreateDlg()
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCRCD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCRCD" ) ;
 		return ;
 	}
 
@@ -2544,7 +2505,7 @@ void cWindowManager::CreateChatRoomDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCRD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCRD" ) ;
 		return ;
 	}
 
@@ -2559,7 +2520,7 @@ void cWindowManager::CreateChatRoomDlg()
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCRD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCRD" ) ;
 		return ;
 	}
 
@@ -2575,7 +2536,7 @@ void cWindowManager::CreateChatRoomGuestListDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCRGLD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCRGLD" ) ;
 		return ;
 	}
 
@@ -2590,7 +2551,7 @@ void cWindowManager::CreateChatRoomGuestListDlg()
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCRGLD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCRGLD" ) ;
 		return ;
 	}
 
@@ -2606,7 +2567,7 @@ void cWindowManager::CreateChatRoomOptionDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCROD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCROD" ) ;
 		return ;
 	}
 
@@ -2621,7 +2582,7 @@ void cWindowManager::CreateChatRoomOptionDlg()
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCROD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCROD" ) ;
 		return ;
 	}
 
@@ -2637,7 +2598,7 @@ void cWindowManager::CreateChatRoomJoinDlg()
 
 	if(!pWindow)
 	{
-		MessageBox(	NULL, "FRDFF", "CCRJD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFF", "CCRJD" ) ;
 		return ;
 	}
 AddWindow(pWindow) ;
@@ -2651,7 +2612,7 @@ AddWindow(pWindow) ;
 
 	if(!pDlg)
 	{
-		MessageBox(	NULL, "FRDFG", "CCRJD", MB_OK) ;
+		ClientWindow::ShowMessage( "FRDFG", "CCRJD" ) ;
 		return ;
 	}
 

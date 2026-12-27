@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "EffectDesc.h"
 #include "GameResourceManager.h"
 
@@ -135,7 +136,7 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 			{
 				if( 2 > strlen( token ) )
 				{
-					MessageBox(NULL,"f다음에 숫자를 붙여써주세요!!!!",NULL,NULL);//pjslocal
+					ClientWindow::ShowMessage( "f다음에 숫자를 붙여써주세요!!!!", NULL );//pjslocal
 					return FALSE;
 				}
 
@@ -162,7 +163,7 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 
 			if(m_MaxEffectUnitDesc <= unitnum)
 			{
-				MessageBox(NULL,"Check EffectUnit Num and MaxUnitNum!!!",0,0);
+				ClientWindow::ShowMessage( "Check EffectUnit Num and MaxUnitNum!!!", NULL );
 				return FALSE;
 			}
 
@@ -171,7 +172,7 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 			if( desc )
 			{
 				std::string message = std::string( m_FileName ) + ": " + std::string( token ) + ": unitnum이 중복되었습니다. 중복된 효과는 무시됩니다";
-				MessageBox( 0, message.c_str(), 0, 0 );
+				ClientWindow::ShowMessage( message.c_str(), NULL );
 				continue;
 			}
 
@@ -256,7 +257,7 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 
 			if(m_MaxEffectTriggerDesc <= TriggerNum)
 			{
-				MessageBox(NULL,"Check TriggerNum and MaxTriggerNum!!!",0,0);
+				ClientWindow::ShowMessage( "Check TriggerNum and MaxTriggerNum!!!", NULL );
 				return FALSE;
 			}
 
@@ -265,7 +266,7 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 			if( desc )
 			{
 				std::string message = std::string( m_FileName ) + ": " + std::string( token ) + ": TriggerNum이 중복되었습니다. 중복된 효과는 무시됩니다";
-				MessageBox( 0, message.c_str(), 0, 0 );
+				ClientWindow::ShowMessage( message.c_str(), NULL );
 				return FALSE;
 			}
 
@@ -369,14 +370,14 @@ BOOL CEffectDesc::LoadEffectDesc( eEffectDescKind EffectKind,CMHFile* pFile )
 
 	if(m_MaxEffectTriggerDesc != TriggerNum)
 	{
-		MessageBox(NULL,"MaxTriggerNum is too BIG!!!",0,0);
+		ClientWindow::ShowMessage( "MaxTriggerNum is too BIG!!!", NULL );
 		return FALSE;
 	}
 
 	if(bDamageUnit && (0.99 > Percent || Percent > 1.01))
 	{
 #ifdef _TESTCLIENT_
-		MessageBox(NULL,"데미지 Percent의 합이 100이 아닙니다!!!",0,0);
+		ClientWindow::ShowMessage( "데미지 Percent의 합이 100이 아닙니다!!!", NULL );
 		return FALSE;
 #endif
 	}

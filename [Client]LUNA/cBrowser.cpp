@@ -1,4 +1,7 @@
 //---BROWSER
+// Win32 only: the web pages (item shop, housing) are Internet Explorer's ActiveX control in a child
+// window of the game window's HWND (ClientWindow::GetNativeHandle). SDL has nothing to replace it
+// with, so it stays Win32 (#85).
 #include "stdafx.h"
 #include ".\cbrowser.h"
 #include "../[CC]Header/GameResourceManager.h"

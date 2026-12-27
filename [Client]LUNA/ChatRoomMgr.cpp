@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "../WindowIDEnum.h"
 
 #include "./Interface/cWindowManager.h"																	// Include header file of window manager.
@@ -2952,7 +2953,7 @@ void CChatRoomMgr::Throw_Error(BYTE errType, char* szCaption)
 	if(!szCaption || strlen(szCaption) <= 1)
 	{
 #ifdef _MB_CRMGR_
-		MessageBox( NULL, "Invalid err message!!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid err message!!", __FUNCTION__ ) ;
 #endif //_MB_CRMGR_	
 		return ;
 	}
@@ -2981,7 +2982,7 @@ void CChatRoomMgr::Throw_Error(BYTE errType, char* szCaption)
 
 	// 에러 출력.
 #ifdef _MB_CRMGR_
-	MessageBox( NULL, tempErr, szCaption, MB_OK) ;
+	ClientWindow::ShowMessage( tempErr, szCaption ) ;
 #endif //_MB_CRMGR_	
 }
 
@@ -3002,7 +3003,7 @@ void CChatRoomMgr::Throw_Error(char* szErr, char* szCaption)
 	if(!szErr || strlen(szErr) <= 1)
 	{
 #ifdef _MB_CRMGR_
-		MessageBox( NULL, "Invalid err message!!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid err message!!", __FUNCTION__ ) ;
 #endif //_MB_CRMGR_	
 		return ;
 	}
@@ -3010,13 +3011,13 @@ void CChatRoomMgr::Throw_Error(char* szErr, char* szCaption)
 	if(!szCaption || strlen(szCaption) <= 1)
 	{
 #ifdef _MB_CRMGR_
-		MessageBox( NULL, "Invalid caption!!", __FUNCTION__, MB_OK) ;
+		ClientWindow::ShowMessage( "Invalid caption!!", __FUNCTION__ ) ;
 #endif //_MB_CRMGR_	
 	}
 
 	// 에러 출력.
 #ifdef _MB_CRMGR_
-	MessageBox( NULL, szErr, szCaption, MB_OK) ;
+	ClientWindow::ShowMessage( szErr, szCaption ) ;
 #endif //_MB_CRMGR_	
 }
 
@@ -3043,7 +3044,7 @@ void CChatRoomMgr::SaveChat()
 	if(!pListDlg)
 	{
 #ifdef _MB_CRMGR_
-		MessageBox( NULL, "ERR-FRLD", "CRMGR-SC", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-FRLD", "CRMGR-SC" ) ;
 #endif //_MB_CRMGR_
 		return ;
 	}
@@ -3057,7 +3058,7 @@ void CChatRoomMgr::SaveChat()
 	if(!pList)
 	{
 #ifdef _MB_CRMGR_
-		MessageBox( NULL, "ERR-FRPL", "CRMGR-SC", MB_OK) ;
+		ClientWindow::ShowMessage( "ERR-FRPL", "CRMGR-SC" ) ;
 #endif //_MB_CRMGR_
 		return ;
 	}

@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "ChannelComboBox.h"
 #include "cWindowManager.h"
 #include "cPushupButton.h"
@@ -151,7 +152,7 @@ void cChannelComboBox::LoadChannelInfo()
 
 	if( !bResult )
 	{
-		MessageBox( NULL, "Loading failed!! Data/Interface/Windows/ChannelInfo.bin", 0, 0);
+		ClientWindow::ShowMessage( "Loading failed!! Data/Interface/Windows/ChannelInfo.bin", NULL );
 	}
 
 	if( file.IsEOF() )

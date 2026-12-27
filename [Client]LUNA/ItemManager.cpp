@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "ItemManager.h"
 #include "ItemShow.h"
 #include "cQuickItem.h"
@@ -3075,7 +3076,7 @@ void CItemManager::LoadItemList()
 				sprintf(szText, "이미 존재하는 아이템ID: %d", pInfo->ItemIdx);
 				char	szCaption[512];														// 아래 두줄 살짝 추가. -_-; 2007.05.28 이진영.
 				sprintf( szCaption, "%s, %s() %d", __FILE__, __FUNCTION__, __LINE__); 
-				MessageBox(NULL, szText, szCaption, NULL);
+				ClientWindow::ShowMessage( szText, szCaption );
 			}
 #endif
 			// E ASSERT수정 추가 added by hseos 2007.05.22
@@ -3113,7 +3114,7 @@ void CItemManager::LoadItemList()
 				sprintf(szText, "판매금액이 구매금액보다 높은 아이템ID: %d", pInfo->ItemIdx);
 				char	szCaption[512];														// 아래 두줄 살짝 추가. -_-; 2007.05.28 이진영.
 				sprintf( szCaption, "%s, %s() %d", __FILE__, __FUNCTION__, __LINE__); 
-				MessageBox(NULL, szText, szCaption, NULL);
+				ClientWindow::ShowMessage( szText, szCaption );
 			}
 #endif
 			pInfo->EquipType = eEquipType(file.GetWord());
@@ -4908,7 +4909,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 			if( !pInvenDlg )
 			{
 				#ifdef _GMTOOL_
-				MessageBox( NULL, "Invalid inventory dialog!!", __FUNCTION__, MB_OK ) ;
+				ClientWindow::ShowMessage( "Invalid inventory dialog!!", __FUNCTION__ ) ;
 				#endif //_GMTOOL_
 				return ;
 			}
@@ -4927,7 +4928,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 			if( !pStorageDlg )
 			{
 				#ifdef _GMTOOL_
-				MessageBox( NULL, "Invalid storage dialog!!", __FUNCTION__, MB_OK ) ;
+				ClientWindow::ShowMessage( "Invalid storage dialog!!", __FUNCTION__ ) ;
 				#endif //_GMTOOL_
 				return ;
 			}
@@ -4945,7 +4946,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 	if( !pItem )
 	{
 		#ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid item position!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid item position!!", __FUNCTION__ ) ;
 		#endif //_GMTOOL_
 		return ;
 	}
@@ -4957,7 +4958,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 	if( !pSellItemInfo )
 	{
 		#ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid item info!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid item info!!", __FUNCTION__ ) ;
 		#endif //_GMTOOL_
 		return ;
 	}
@@ -5006,7 +5007,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 	if( !pDealDlg )
 	{
 		#ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid deal dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid deal dialog!!", __FUNCTION__ ) ;
 		#endif //_GMTOOL_
 		return ;
 	}
@@ -5020,7 +5021,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 	if( !pInvenDlg )
 	{
 		#ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid inventory dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid inventory dialog!!", __FUNCTION__ ) ;
 		#endif //_GMTOOL_
 		return ;
 	}
@@ -5034,7 +5035,7 @@ void CItemManager::Item_Sell_Ack( void* pMsg )
 	if( !pStorageDlg )
 	{
 		#ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid storage dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid storage dialog!!", __FUNCTION__ ) ;
 		#endif //_GMTOOL_
 		return ;
 	}
@@ -5092,7 +5093,7 @@ void CItemManager::Item_Sell_Nack( void* pMsg )
 	if( !pInven )
 	{
 #ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid inventory dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid inventory dialog!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 	}
 	else
@@ -5105,7 +5106,7 @@ void CItemManager::Item_Sell_Nack( void* pMsg )
 	if( !pDealDlg )
 	{
 #ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid deal dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid deal dialog!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 	}
 	else
@@ -5118,7 +5119,7 @@ void CItemManager::Item_Sell_Nack( void* pMsg )
 	if( !pStorageDlg )
 	{
 #ifdef _GMTOOL_
-		MessageBox( NULL, "Invalid storage dialog!!", __FUNCTION__, MB_OK ) ;
+		ClientWindow::ShowMessage( "Invalid storage dialog!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
 	}
 	else
@@ -9081,7 +9082,7 @@ void CItemManager::UseItem_WarterSeed(CItem* pItem)
 	if(!pItem)
 	{
 #ifdef _GMTOOL_
-   		MessageBox( NULL, "Invalid item!!", __FUNCTION__, MB_OK ) ;
+   		ClientWindow::ShowMessage( "Invalid item!!", __FUNCTION__ ) ;
 #endif //_GMTOOL_
    		return ;
 	}

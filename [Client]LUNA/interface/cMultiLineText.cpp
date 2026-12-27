@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "cMultiLineText.h"
 #include "GameResourceManager.h"
 #include "cFont.h"
@@ -332,7 +333,7 @@ void cMultiLineText::AddPatialLine(const char* text, DWORD dwColor, BOOL bNewLin
 #ifdef _GMTOOL_
 		char buf[128] = {0,};
 		sprintf( buf, "cMultiLineText::AddPatialLine Warning!! Not Have TopLine");
-		MessageBox(NULL,buf,0,0);
+		ClientWindow::ShowMessage( buf, NULL );
 #endif
 	}
 

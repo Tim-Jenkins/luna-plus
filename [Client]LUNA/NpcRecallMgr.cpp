@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "MHFile.h"
 #include "NpcRecallMgr.h"
 #include "ChatManager.h"
@@ -1777,7 +1778,7 @@ BYTE CNpcRecallMgr::Check_RecallNpc(DWORD dwRecallIdx)
 void CNpcRecallMgr::PrintError(char* szErr, char* szCaption)
 {
 #ifdef _USE_NPCRECALL_ERRBOX_ 
-	MessageBox(NULL, szErr, szCaption, MB_OK) ;
+	ClientWindow::ShowMessage( szErr, szCaption ) ;
 #endif //_USE_NPCRECALL_ERRBOX_
 }
 

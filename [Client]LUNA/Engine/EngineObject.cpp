@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "UserData.h"
 #include "EngineObject.h"
 #include "GraphicEngine.h"
@@ -726,7 +727,7 @@ DWORD CEngineObject::GetAnimationTime(DWORD MotionNum)
 
 	if(startFrame > lastFrame)
 	{
-		MessageBox(NULL,"StartFrame is bigger than LastFrame. Check chi File",0,0);
+		ClientWindow::ShowMessage( "StartFrame is bigger than LastFrame. Check chi File", NULL );
 		return 0;
 	}
 	DWORD frame = lastFrame - startFrame;

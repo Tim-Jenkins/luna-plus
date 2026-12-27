@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "CharacterCalcManager.h"
 #include "GameIn.h"
 #include "ObjectManager.h"
@@ -857,7 +858,7 @@ BOOL CCharacterCalcManager::LoadJobSkillList()
 
 	if( !fp.Init( "./System/Resource/AddJobSkillList.bin", "rb" ) )
 	{
-		MessageBox(NULL, "Loading failed!! ./System/Resource/AddJobSkillList.bin", 0, 0);
+		ClientWindow::ShowMessage( "Loading failed!! ./System/Resource/AddJobSkillList.bin", NULL );
 		return FALSE;
 	}
 

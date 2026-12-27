@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "../ClientWindow.h"
 #include "SoundEngine.h"
 
 //////////////////////////////////////////////////////////////////////
@@ -40,7 +41,7 @@ BOOL CSoundEngine::CreateAudio(HWND hWnd,int MaxAudioObject)
 
 	if (hr != S_OK)
 	{
-		MessageBox(NULL,"Fail to init audio","Error",MB_OK);
+		ClientWindow::ShowMessage( "Fail to init audio", "Error" );
 		return FALSE;
 	}
 

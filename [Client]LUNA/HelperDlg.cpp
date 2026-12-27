@@ -15,6 +15,7 @@
 //		INCLUDE HEADER FILES
 //=========================================================================
 #include "stdafx.h"															// Ç¥ÁØ Çì´õÆÄÀÏÀ» Æ÷ÇÔÇÑ´Ù.
+#include "ClientWindow.h"
 #include ".\helperdlg.h"													// µµ¿ò¸» ´ÙÀÌ¾ó·Î±× Çì´õ¸¦ Æ÷ÇÔÇÑ´Ù.
 
 #include "../WindowIDEnum.h"												// À©µµ¿ì ¾ÆÀÌµð Á¤ÀÇ Çì´õ¸¦ Æ÷ÇÔÇÑ´Ù.
@@ -125,7 +126,7 @@ void cHelperDlg::OnActionEvent(LONG lId, void* p, DWORD we) 				// ÁöÁ¤ µÈ ÄÁÆ®·
 				#ifdef _GMTOOL_												// GMÅø ¸ðµå¶ó¸é,
 				char tempBuf[128] = {0, } ;									// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 				sprintf(tempBuf, HD_EMSG2, m_nSelectedLinkNum) ;			// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-				MessageBox(NULL, tempBuf, OAE_CAPTION, MB_OK);				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+				ClientWindow::ShowMessage( tempBuf, OAE_CAPTION );				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 				#endif
 
 				return ;													// return Ã³¸®ÇÑ´Ù.
@@ -139,7 +140,7 @@ void cHelperDlg::OnActionEvent(LONG lId, void* p, DWORD we) 				// ÁöÁ¤ µÈ ÄÁÆ®·
 				#ifdef _GMTOOL_												// GMÅø ¸ðµå¶ó¸é,
 				char tempBuf[128] = {0, } ;									// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 				sprintf(tempBuf, HD_EMSG7, m_nSelectedLinkNum) ;			// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-				MessageBox(NULL, tempBuf, OAE_CAPTION, MB_OK);				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+				ClientWindow::ShowMessage( tempBuf, OAE_CAPTION );				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 				#endif
 
 				return ;													// return Ã³¸®ÇÑ´Ù.
@@ -157,7 +158,7 @@ void cHelperDlg::OnActionEvent(LONG lId, void* p, DWORD we) 				// ÁöÁ¤ µÈ ÄÁÆ®·
 			if( !pDlg )														// Æ©Åä¸®¾ó ´ÙÀÌ¾ó·Î±× Á¤º¸°¡ À¯È¿ÇÏÁö ¾ÊÀ¸¸é,
 			{
 				#ifdef _GMTOOL_												// GMÅø ¸ðµå¶ó¸é,
-				MessageBox(NULL, HD_EMSG8, OAE_CAPTION, MB_OK);				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+				ClientWindow::ShowMessage( HD_EMSG8, OAE_CAPTION );				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 				#endif
 
 				return ;													// return Ã³¸®ÇÑ´Ù.
@@ -198,7 +199,7 @@ DWORD cHelperDlg::ActionEvent(CMouse* mouseInfo) 							// ¸¶¿ì½º ÀÌº¥Æ® Ã³¸®¸¦ 
 			#ifdef _GMTOOL_													// GMÅø ¸ðµå¶ó¸é,
 			char tempBuf[128] = {0, } ;										// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 			sprintf(tempBuf, HD_EMSG2, m_nSelectedLinkNum) ;				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-			MessageBox(NULL, tempBuf, AE_CAPTION, MB_OK);					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+			ClientWindow::ShowMessage( tempBuf, AE_CAPTION );					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 			#endif
 
 			return we ;														// we¸¦ return Ã³¸®ÇÑ´Ù.
@@ -212,7 +213,7 @@ DWORD cHelperDlg::ActionEvent(CMouse* mouseInfo) 							// ¸¶¿ì½º ÀÌº¥Æ® Ã³¸®¸¦ 
 			#ifdef _GMTOOL_													// GMÅø ¸ðµå¶ó¸é,
 			char tempBuf[128] = {0, } ;										// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 			sprintf(tempBuf, HD_EMSG3, m_nSelectedLinkNum) ;				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-			MessageBox(NULL, tempBuf, AE_CAPTION, MB_OK);					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+			ClientWindow::ShowMessage( tempBuf, AE_CAPTION );					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 			#endif
 
 			return we ;														// we¸¦ return Ã³¸®ÇÑ´Ù.
@@ -232,7 +233,7 @@ DWORD cHelperDlg::ActionEvent(CMouse* mouseInfo) 							// ¸¶¿ì½º ÀÌº¥Æ® Ã³¸®¸¦ 
 				#ifdef _GMTOOL_												// GMÅø ¸ðµå¶ó¸é,
 				char tempBuf[128] = {0, } ;									// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 				sprintf(tempBuf, HD_EMSG4, m_nSelectedLinkNum) ;			// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-				MessageBox(NULL, tempBuf, AE_CAPTION, MB_OK);				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+				ClientWindow::ShowMessage( tempBuf, AE_CAPTION );				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 				#endif
 
 				continue ;													// continue Ã³¸®¸¦ ÇÑ´Ù.
@@ -253,7 +254,7 @@ DWORD cHelperDlg::ActionEvent(CMouse* mouseInfo) 							// ¸¶¿ì½º ÀÌº¥Æ® Ã³¸®¸¦ 
 			#ifdef _GMTOOL_													// GMÅø ¸ðµå¶ó¸é,
 			char tempBuf[128] = {0, } ;										// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 			sprintf(tempBuf, HD_EMSG7, m_nSelectedLinkNum) ;				// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-			MessageBox(NULL, tempBuf, AE_CAPTION, MB_OK);					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+			ClientWindow::ShowMessage( tempBuf, AE_CAPTION );					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 			#endif
 
 			return we ;														// we¸¦ return Ã³¸®ÇÑ´Ù.
@@ -297,7 +298,7 @@ cTutorial* cHelperDlg::Get_Linked_Tutorial()			 					// ¸µÅ© µÈ Æ©Åä¸®¾ó Á¤º¸¸¦ 
 		#ifdef _GMTOOL_														// GMÅø ¸ðµå¶ó¸é,
 		char tempBuf[128] = {0, } ;											// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 		sprintf(tempBuf, HD_EMSG3, m_nSelectedLinkNum) ;					// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-		MessageBox(NULL, tempBuf, GLT_CAPTION, MB_OK);						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+		ClientWindow::ShowMessage( tempBuf, GLT_CAPTION );						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 		#endif
 
 		return NULL ;														// null return Ã³¸®ÇÑ´Ù.
@@ -311,7 +312,7 @@ cTutorial* cHelperDlg::Get_Linked_Tutorial()			 					// ¸µÅ© µÈ Æ©Åä¸®¾ó Á¤º¸¸¦ 
 		#ifdef _GMTOOL_														// GMÅø ¸ðµå¶ó¸é,
 		char tempBuf[128] = {0, } ;											// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 		sprintf(tempBuf, HD_EMSG5, pItem->line) ;							// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-		MessageBox(NULL, tempBuf, GLT_CAPTION, MB_OK);						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+		ClientWindow::ShowMessage( tempBuf, GLT_CAPTION );						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 		#endif
 
 		return NULL ;														// null return Ã³¸®ÇÑ´Ù.
@@ -325,7 +326,7 @@ cTutorial* cHelperDlg::Get_Linked_Tutorial()			 					// ¸µÅ© µÈ Æ©Åä¸®¾ó Á¤º¸¸¦ 
 		#ifdef _GMTOOL_														// GMÅø ¸ðµå¶ó¸é,
 		char tempBuf[128] = {0, } ;											// ¿¡·¯ Ãâ·Â¿ë ÀÓ½Ã ¹öÆÛ¸¦ ¼±¾ðÇÑ´Ù.
 		sprintf(tempBuf, HD_EMSG6, pItem->line) ;							// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¿Ï¼ºÇÑ´Ù.
-		MessageBox(NULL, tempBuf, GLT_CAPTION, MB_OK);						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
+		ClientWindow::ShowMessage( tempBuf, GLT_CAPTION );						// ¿¡·¯ ¸Þ½ÃÁö¸¦ ¸Þ½ÃÁö ¹Ú½º·Î ¶ç¿î´Ù.
 		#endif
 
 		return NULL ;														// null return Ã³¸®ÇÑ´Ù.

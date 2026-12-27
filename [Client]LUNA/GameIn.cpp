@@ -672,7 +672,7 @@ void CGameIn::OnDisconnect()
 	}
 	else
 	{
-		MessageBox( NULL, "Disconnected To Server.\nThe Game is Closing.", 0, 0 );
+		ClientWindow::ShowMessage( "Disconnected To Server.\nThe Game is Closing.", NULL );
 		//MAINGAME->SetGameState(eGAMESTATE_END);
 		ClientWindow::RequestQuit();
 	}

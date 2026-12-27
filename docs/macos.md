@@ -35,7 +35,7 @@ The tests from `tools/asm-compare` that build on macOS are not built by default;
 | The DLL entry points of the engine libraries (`dllmain.cpp`) | The same. | [#89](https://github.com/Tim-Jenkins/luna-plus/issues/89) |
 | `4DYUCHIGX_RENDER` | DirectX 9. Replaced by a renderer on SDL3's GPU API. | [#88](https://github.com/Tim-Jenkins/luna-plus/issues/88) |
 | `SoundLib` | Miles. Replaced by miniaudio. | [#86](https://github.com/Tim-Jenkins/luna-plus/issues/86) |
-| `[Client]LUNA` | The Win32 window, input and text input (#85), sound (#86), networking (#87) and the renderer (#88). | [#89](https://github.com/Tim-Jenkins/luna-plus/issues/89) builds the whole client |
+| `[Client]LUNA` | Sound (#86), networking (#87), the renderer (#88) and the Win32 code left around the SDL3 window (#85): the GDI text, the web pages (`cBrowser`, Internet Explorer's ActiveX control) and the files, threads and time calls the platform layer will take. | [#89](https://github.com/Tim-Jenkins/luna-plus/issues/89) builds the whole client |
 | `[Lib]DBThread` and the servers | Server code, not needed by the client; they build on Linux. | Not planned |
 
 ## Differences from Linux

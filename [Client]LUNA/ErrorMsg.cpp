@@ -3,6 +3,7 @@
 //////////////////////////////////////////////////////////////////////
 
 #include "stdafx.h"
+#include "ClientWindow.h"
 #include "UserData.h"
 #include "ErrorMsg.h"
 #include "Object.h"
@@ -57,7 +58,7 @@ void CErrorMsg::PrintErrorEx(char * buffer, PRINTTYPE PrintType)
 	switch(PrintType)
 	{
 	case PT_MESSAGEBOX:
-		MessageBox(NULL,buffer,NULL,NULL);
+		ClientWindow::ShowMessage( buffer, NULL );
 		break;
 	case PT_FILE:
 		OutputErrorFile("debug.txt", buffer, APPEND);

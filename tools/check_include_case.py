@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the servers' #include lines match the case of the files they name.
+"""Check that the servers' (and the client network's) #include lines match the case of their files.
 
 Windows ignores case in file names, so the code was written with includes such as "stdafx.h"
 for StdAfx.h and "../4DyuchiNET_Common/typedef.h" for 4DYUCHINET_COMMON/typedef.h. A Linux build
@@ -25,6 +25,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 TARGETS = {
     "[Lib]YHLibrary": [],
     "4DyuchiNET_Latest": [],
+    "[Lib]BaseNetwork": [],
     "[Lib]DBThread": [],
     "4DyuchiGXGFunc": [],
     "[Server]Distribute": ["[Lib]YHLibrary", "4DyuchiGXGFunc"],

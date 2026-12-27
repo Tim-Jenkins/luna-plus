@@ -4,8 +4,7 @@
 # the 32-bit build was removed. Not built by default.
 #
 # Linux (#12) builds only the tests that need nothing from Windows. macOS (#84) builds every test
-# but BaseNetworkCompare (docs/macos.md); NetCompare since the platform layer has sockets there
-# (#87).
+# (docs/macos.md); the network ones since the platform layer has sockets there (#87).
 function(luna_asm_compare name)
   cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;DEFINES;LIBS" ${ARGN})
   set(target ${name}_c)
@@ -103,13 +102,11 @@ luna_asm_compare(PackFileCompare
   LIBS 4DyuchiGXGFunc
 )
 
-if(WIN32)
-  set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
-  luna_asm_compare(BaseNetworkCompare
-    SOURCES
-      "${BASENETWORK}/create_index.cpp"
-      "${BASENETWORK}/basenetwork_asm.cpp"
-    INCLUDES "${BASENETWORK}"
-    LIBS ws2_32
-  )
-endif()
+set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
+luna_asm_compare(BaseNetworkCompare
+  SOURCES
+    "${BASENETWORK}/create_index.cpp"
+    "${BASENETWORK}/basenetwork_asm.cpp"
+  INCLUDES "${BASENETWORK}"
+  LIBS ${NET_LIBS}
+)

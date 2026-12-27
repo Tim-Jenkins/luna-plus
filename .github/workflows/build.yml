@@ -31,6 +31,7 @@ env:
     RenderCompare
     ExecutiveCompare
     StorageCompare
+    BaseNetworkCompare
     PackFileCompare
 
 jobs:
@@ -177,6 +178,8 @@ jobs:
         run: build/linux/bin/platform_test
       - name: Check 4DyuchiNET (an echo server and TCP clients)
         run: timeout 120 build/linux/bin/network_test
+      - name: Check BaseNetwork, the client's network (#87)
+        run: timeout 120 build/linux/bin/basenetwork_test
       - name: Check DBThread (queries through ODBC to SQL Server)
         run: |
           printf '[LUNA_TEST]\nDriver = ODBC Driver 18 for SQL Server\nServer = 127.0.0.1,1433\nDatabase = master\nEncrypt = no\n' > "$RUNNER_TEMP/odbc.ini"
@@ -223,6 +226,9 @@ jobs:
       - name: Check the completion ports on kqueue through 4DyuchiNET (an echo server and TCP clients, #87)
         timeout-minutes: 3
         run: build/macos/bin/network_test
+      - name: Check BaseNetwork, the client's network (#87)
+        timeout-minutes: 3
+        run: build/macos/bin/basenetwork_test
       - name: Run the C versions of the assembly that build on macOS
         run: |
           targets=

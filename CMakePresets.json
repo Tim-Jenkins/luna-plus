@@ -28,7 +28,9 @@
       "displayName": "macOS arm64 (Apple clang, Ninja): the code portable so far (#84, docs/macos.md)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/macos",
+      "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
       "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "arm64-osx",
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "clang",
         "CMAKE_CXX_COMPILER": "clang++",

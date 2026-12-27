@@ -543,6 +543,10 @@ namespace
 		if( scene.view != eView_Game )
 			return;
 
+		// The game's own windows (the hero's gauge, chat, quick slots, minimap): the hero's gauge
+		// was sometimes missing after entering the game, in one run of three on the test VM.
+		WINDOWMGR->ShowBaseWindow();
+
 		ApplyShadows( scene.shadows );
 
 		if( scene.hasFace )

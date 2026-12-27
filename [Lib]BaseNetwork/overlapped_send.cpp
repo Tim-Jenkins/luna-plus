@@ -6,9 +6,8 @@ COverlappedSend::COverlappedSend()
 {
 	memset(this,0,sizeof(COverlappedSend));
 }
-void COverlappedSend::Initialize(DWORD dwIndex,SOCKET s,HANDLE hEvent,DWORD dwSize)
+void COverlappedSend::Initialize(DWORD dwIndex,SOCKET s,DWORD dwSize)
 {
-	m_ovl.hEvent = hEvent;
 	m_socket = s;
 	m_dwMaxBufferSize = dwSize;
 	m_pBuffer = new char[dwSize];

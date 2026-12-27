@@ -1,6 +1,6 @@
 #pragma once
 
-#include "basenetworkinterface.h"
+#include "BaseNetworkInterface.h"
 
 struct DESC_BASENETWORK;
 
@@ -16,7 +16,7 @@ public:
 	DWORD	__stdcall					ConnectToServer(char* szIP,WORD port);
 	BOOL	__stdcall					StartServer(char* ip,WORD port);
 	void	__stdcall					CompulsiveDisconnect(DWORD dwIndex);
-	DWORD	__stdcall					InitNetwork(HWND hwnd, DWORD dwMaxConnect,DESC_BASENETWORK* pDesc );
+	DWORD	__stdcall					InitNetwork(DWORD dwMaxConnect,DESC_BASENETWORK* pDesc );
 	void  __stdcall						SocketEventProc();
 
 	CSC_BaseNetwork();

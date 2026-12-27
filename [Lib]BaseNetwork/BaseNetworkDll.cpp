@@ -3,7 +3,7 @@
 
 #include "stdafx.h"
 #include "basenetwork.h"
-#include "basenetworkfactory.h"
+#include "BaseNetworkFactory.h"
 
 HINSTANCE g_hDllInst = NULL;
 

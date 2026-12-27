@@ -11,7 +11,7 @@ public:
 	BOOL			Push(char* pMsg,DWORD dwLen);
 	BOOL			SendBuffer();
 	void			OnSend(DWORD dwTransferredBytes);
-	void			Initialize(DWORD dwIndex,SOCKET s,HANDLE hEvent,DWORD dwSize);
+	void			Initialize(DWORD dwIndex,SOCKET s,DWORD dwSize);
 	COverlappedSend();
 	~COverlappedSend();
 };

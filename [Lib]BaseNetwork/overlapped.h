@@ -1,8 +1,7 @@
 #pragma once
 
-#include <WinSock2.h>
-
-enum IO_TYPE;
+#include <winsock2.h>
+#include "define.h"	// IO_TYPE: a forward-declared enum is an MSVC extension
 
 class COverlapped
 {

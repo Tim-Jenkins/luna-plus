@@ -1,8 +1,9 @@
 
-LIBRARY     BASENETWORK
+LIBRARY     Network
 
 EXPORTS
   DllGetClassObject PRIVATE
   DllCanUnloadNow PRIVATE
   DllRegisterServer PRIVATE
   DllUnregisterServer PRIVATE
+  CreateBaseNetwork

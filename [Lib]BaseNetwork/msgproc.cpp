@@ -2,19 +2,37 @@
 #include "network.h"
 #include "define.h"
 #include "main_msg_que.h"
-#include "switch_que.h"
+#include "basenetwork_asm.h"
 
+// The caller's events: called from the caller's thread, once a frame by the client (#87). The
+// I/O thread fills one of the two queues; this takes the full one and gives it the other, which
+// is empty, then calls the caller's functions for what is in it.
 void SocketEventProc1()
 {
 	DWORD			dwConnectionIndex;
 	CConnection*	pCon;
 
-	OutputDebugString( "Socket Event On Processing\n" );
+	// A function called below that came back here would take the queue being read.
+	static BOOL		bInProgress = FALSE;
+	if (bInProgress)
+		return;
+
+	SwitchQueEnter();
+	CMsgQue* const pQue = g_pMsgQue;
+	if (!pQue->GetMsgNum())
+	{
+		SwitchQueLeave();
+		return;
+	}
+	g_pMsgQue = pQue->m_pNext;
+	SwitchQueLeave();
+
+	bInProgress = TRUE;
 
 	MSG_CONTAINER*	pMsg;
-	for (DWORD i=0; i<g_pMsgQue->m_pNext->GetMsgNum(); i++)
+	for (DWORD i=0; i<pQue->GetMsgNum(); i++)
 	{
-		pMsg = g_pMsgQue->m_pNext->DispatchMsg();
+		pMsg = pQue->DispatchMsg();
 
 		// 080924 LUJ, 유효하지 않은 주소가 전달되었음
 		if( ! pMsg )
@@ -56,6 +74,6 @@ void SocketEventProc1()
 			continue;
 		}
 	}
-	g_pMsgQue->m_pNext->ClearBuffer();
-	MainThreadComplete();
+	pQue->ClearBuffer();
+	bInProgress = FALSE;
 }

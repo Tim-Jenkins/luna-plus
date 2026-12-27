@@ -90,3 +90,17 @@ STDMETHODIMP CSC_BaseNetworkFactory::LockServer(BOOL)
 {
 	return 0;
 }
+
+
+// Creates the network, as DllGetClassObject does, for the client, which links the library
+// (BaseNetworkInterface.h).
+#ifndef _WIN32
+__attribute__((visibility("default")))	// the shared library's only export elsewhere
+#endif
+extern "C" HRESULT CreateBaseNetwork(REFIID riid, void** ppv)
+{
+	CSC_BaseNetworkFactory factory;
+	factory.AddRef();	// on the stack: keep Release from deleting it
+
+	return factory.CreateInstance(NULL, riid, ppv);
+}

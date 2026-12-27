@@ -6,9 +6,8 @@ COverlappedRecv::COverlappedRecv()
 {
 	memset(this,0,sizeof(COverlappedRecv));
 }
-void COverlappedRecv::Initialize(DWORD dwIndex,SOCKET s,HANDLE hEvent,DWORD dwSize)
+void COverlappedRecv::Initialize(DWORD dwIndex,SOCKET s,DWORD dwSize)
 {
-	m_ovl.hEvent = hEvent;
 	m_socket = s;
 	m_dwIoType = IO_TYPE_READ;
 	m_pBuffer = new char[dwSize];
@@ -31,9 +30,13 @@ BOOL COverlappedRecv::PrepareRead()
 	wsabuf.buf = m_pBuffer + m_dwEntryPosition + m_dwExistPacketSize;
 	wsabuf.len = m_dwMaxBufferSize - m_dwExistPacketSize - m_dwEntryPosition;
 
-	WSARecv(m_socket,&wsabuf,1,&m_dwTransferredBytes,&dwFlag,&m_ovl,NULL);
+	// It finishes on the I/O thread's completion port (worker.cpp), even when it finishes at once.
+	// A failure found at once queues nothing, so the caller must hear of it here.
+	if (WSARecv(m_socket,&wsabuf,1,&m_dwTransferredBytes,&dwFlag,&m_ovl,NULL) == SOCKET_ERROR
+		&& WSAGetLastError() != WSA_IO_PENDING)
+		bResult = FALSE;
 
-	return TRUE;
+	return bResult;
 }
 DWORD COverlappedRecv::OnRead(WSABUF* pBuf,DWORD dwMaxBufNum,DWORD dwBytesTransferred,DWORD* pdwSize)
 {

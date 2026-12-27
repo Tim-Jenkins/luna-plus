@@ -158,7 +158,7 @@ BOOL CTiff::LoadTIFF(char *filename)
 		char txt[_MAX_PATH];
 		wsprintf(txt,"TIF file is not 32Bit, %s",filename);
 		MessageBox(NULL,txt,"ERROR",MB_OK);
-		__asm int 3
+		__debugbreak();
 
 		ChannelNum = 3;
 		bHasAlpha = 3;

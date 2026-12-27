@@ -12,7 +12,7 @@
 
 CVLSMeshObject::CVLSMeshObject()
 {
-	memset((char*)this+4,0,sizeof(CVLSMeshObject)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CVLSMeshObject)-sizeof(void*));	// all but the vtable pointer (#84)
 	m_bCanUpdate = TRUE;
 
 

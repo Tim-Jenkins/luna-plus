@@ -21,7 +21,8 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
 | `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
 | `4DyuchiGXGeometry` (`Geometry.dll`), `4DYUCHIGXEXECUTIVE` (`Executive.dll`) | Yes | See "Engine libraries" and "Data files" (#84). |
-| The rest of the engine and the client | No | In progress (#84). |
+| `4DYUCHIGX_RENDER` (`Renderer.dll`) | Yes | Links the x64 libraries of the bundled DirectX SDK. See "Engine libraries" (#84). |
+| The client | No | Next step of #84. |
 
 ## Network messages
 
@@ -121,6 +122,19 @@ pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4
     a 64-bit client's must take `INT_PTR`.
   - The engine's error callback takes the code address as a `void*`; `GetEIP` still gives it as a
     `DWORD` (cut to 32 bits in 64-bit builds), now widened explicitly.
+- **`4DYUCHIGX_RENDER`:**
+  - `CTexture` and `CRenderTexture` picked a texture by masking pointers as `DWORD`s; they branch
+    now.
+  - The vertex and index buffer heap (`CD3DResourceBufferHeap`) works out offsets as `char*`
+    differences.
+  - The vertex buffer cache hashes and compares its keys (`VBCACHE_KEY`: a frame number and two
+    pointers) as `DWORD`s, so the 4 bytes of padding a 64-bit build puts before the pointers are
+    named (`dwReserved`) and every key is cleared before it's filled in. `CHashSearch` rounds its
+    containers up to a multiple of the pointer size, so their pointers stay aligned.
+  - The `.dds` loader read the file header into a `DDSURFACEDESC2`, which has a pointer; it now
+    reads a 124-byte `DDS_FILE_HEADER`. The TIF headers get `static_assert`s.
+  - The constructors that skipped the vtable pointer with `+4` skip `sizeof(void*)`, as in
+    Geometry, and the one `__asm int 3` left (TIF) is `__debugbreak()`.
 
 ## Data files
 

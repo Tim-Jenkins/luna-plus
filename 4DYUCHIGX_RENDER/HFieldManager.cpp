@@ -30,7 +30,7 @@ STDMETHODIMP_(ULONG) CHFieldManager::Release(void)
 
 CHFieldManager::CHFieldManager(CoD3DDevice* pDevice)
 {
-//	memset((char*)this+4,0,sizeof(CHFieldManager)-4);
+//	memset((char*)this+sizeof(void*),0,sizeof(CHFieldManager)-sizeof(void*));	// all but the vtable pointer (#84)
 
 	
 	memset(&m_DetailLevelIndicesDesc,0,sizeof(m_DetailLevelIndicesDesc));

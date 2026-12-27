@@ -190,7 +190,7 @@ BOOL CFontCache::GetResource(LPDIRECT3DTEXTURE9* ppTex,CVertexBuffer** ppVB,CInd
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)dwAddr,"string length is zero");
+		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,"string length is zero");
 	}
 #endif
 

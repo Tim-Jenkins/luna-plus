@@ -65,7 +65,7 @@ BOOL CPLMeshObject::InitializePixelShader()
 
 CPLMeshObject::CPLMeshObject()
 {
-	memset((char*)this+4,0,sizeof(CPLMeshObject)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CPLMeshObject)-sizeof(void*));	// all but the vtable pointer (#84)
 	m_bCanUpdate = TRUE;
 	m_fRenderPriorityFactor = RENDER_PRIORITY_FACTOR_VLOBJECT;
 }
@@ -191,6 +191,7 @@ BOOL __stdcall CPLMeshObject::Render(
 	else
 	{
 		VBCACHE_KEY		key;
+		memset(&key,0,sizeof(key));	// the cache hashes and compares every byte of it (#84)
 		MOTION_STATUS	motStatus;
 		m_pMeshController->ApplyMotionStatus(&motStatus,dwRefIndex,0);
 		key.dwFrame = (WORD)motStatus.dwFrame;
@@ -588,6 +589,7 @@ BOOL __stdcall CPLMeshObject::RenderProjection(
 	else
 	{
 		VBCACHE_KEY		key;
+		memset(&key,0,sizeof(key));	// the cache hashes and compares every byte of it (#84)
 		MOTION_STATUS	motStatus;
 		m_pMeshController->ApplyMotionStatus(&motStatus,dwRefIndex,0);
 		key.dwFrame = (WORD)motStatus.dwFrame;

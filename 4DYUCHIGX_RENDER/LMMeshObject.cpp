@@ -10,7 +10,7 @@
 
 CLMMeshObject::CLMMeshObject()
 {
-	memset((char*)this+4,0,sizeof(CLMMeshObject)-4);
+	memset((char*)this+sizeof(void*),0,sizeof(CLMMeshObject)-sizeof(void*));	// all but the vtable pointer (#84)
 
 	m_bCanUpdate = TRUE;
 	m_fRenderPriorityFactor = RENDER_PRIORITY_FACTOR_LMOBJECT;

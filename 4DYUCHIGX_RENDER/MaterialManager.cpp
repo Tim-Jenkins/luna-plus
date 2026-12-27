@@ -95,7 +95,7 @@ MTL_HANDLE* CMaterialManager::Add(DWORD* pdwIndexResult,MATERIAL* pMtl,DWORD dwF
 		memset(txt,0,512);
 		wsprintf(txt,"CMaterialManager::Add(), Fail to LALAlloc(), File:%s , Line:%d \n",__FILE__,__LINE__);
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}
@@ -116,7 +116,7 @@ MTL_HANDLE* CMaterialManager::Add(DWORD* pdwIndexResult,MATERIAL* pMtl,DWORD dwF
 		memset(txt,0,512);
 		GetEIP(&dwAddr);
 		wsprintf(txt,"CMaterialManager::Add(), Fail to VBHInsert(),File : %s , Line : %d \n",__FILE__,__LINE__);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,txt);
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,txt);
 #endif
 		goto lb_return;
 	}

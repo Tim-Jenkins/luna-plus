@@ -377,6 +377,25 @@ BOOL DecodePixelFormat(D3DFORMAT* pD3DFormat, DDPIXELFORMAT* pddpf )
 	return bResult;
 }
 
+// The header of a .dds file: DDSURFACEDESC2 as a 32-bit build lays it out. DDSURFACEDESC2 itself has
+// a pointer (lpSurface), so it's bigger in a 64-bit build and can't be read from the file (#84).
+struct DDS_FILE_HEADER
+{
+	DWORD			dwSize;
+	DWORD			dwFlags;
+	DWORD			dwHeight;
+	DWORD			dwWidth;
+	DWORD			dwPitchOrLinearSize;
+	DWORD			dwDepth;
+	DWORD			dwMipMapCount;
+	DWORD			dwReserved1[11];
+	DDPIXELFORMAT	ddpfPixelFormat;
+	DWORD			dwCaps[4];
+	DWORD			dwReserved2;
+};
+static_assert(sizeof(DDPIXELFORMAT) == 32, "DDPIXELFORMAT is part of the .dds file header");
+static_assert(sizeof(DDS_FILE_HEADER) == 124, "DDS_FILE_HEADER is the .dds file header");
+
 BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,char* szFileName)
 {
 	// only understands .dds files for now
@@ -395,7 +414,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 	if (!pFP)
 		goto lb_return;
 
-	DDSURFACEDESC2      ddsd;
+	DDS_FILE_HEADER     ddsd;
     DWORD				dwMagic;
 
 
@@ -412,7 +431,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 	
     // Read the surface description
    // fread( &ddsd, sizeof(DDSURFACEDESC2), 1, file );
-	g_pFileStorage->FSRead(pFP,&ddsd,sizeof(DDSURFACEDESC2));
+	g_pFileStorage->FSRead(pFP,&ddsd,sizeof(DDS_FILE_HEADER));
 
 
 	BOOL	bMipTexture;
@@ -621,7 +640,7 @@ HRESULT	CD3DResourceManager::Release(IUnknown* pResource)
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::Release() m_dwItemNum=0");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::Release() m_dwItemNum=0");
 		
 	}
 #endif
@@ -630,7 +649,7 @@ HRESULT	CD3DResourceManager::Release(IUnknown* pResource)
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::Release() Specify Resource not exist");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::Release() Specify Resource not exist");
 	}
 
 
@@ -671,7 +690,7 @@ HRESULT CD3DResourceManager::CreateVertexBuffer(
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateVertexBuffer() Fail to QBHInsert");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateVertexBuffer() Fail to QBHInsert");
 		
 	}
 
@@ -712,7 +731,7 @@ HRESULT CD3DResourceManager::CreateIndexBuffer(
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateIndexBuffer() Fail to QBHInsert");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateIndexBuffer() Fail to QBHInsert");
 	}
 
 	m_dwItemNum++;
@@ -753,7 +772,7 @@ HRESULT CD3DResourceManager::CreateTexture(
 
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateTexture() Fail to LALAlloc");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateTexture() Fail to LALAlloc");
 #endif
 
 		goto lb_return;
@@ -769,7 +788,7 @@ HRESULT CD3DResourceManager::CreateTexture(
 #ifdef _DEBUG
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateTexture() Fail to QBHInsert");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateTexture() Fail to QBHInsert");
 #endif
 	}
 
@@ -803,7 +822,7 @@ HRESULT CD3DResourceManager::CreateFont( CONST D3DXFONT_DESC* pFontDesc, LPD3DXF
 #ifdef _DEBUG
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateD3DXFont() Fail to QBHInsert");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateD3DXFont() Fail to QBHInsert");
 #endif
 	}
 
@@ -823,7 +842,7 @@ void CD3DResourceManager::OnLostFont()
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::OnLostFont() m_dwItemNum != dwNum");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::OnLostFont() m_dwItemNum != dwNum");
 	}
 #endif
 
@@ -855,7 +874,7 @@ void CD3DResourceManager::OnResetFont()
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::OnResetFont() m_dwItemNum!=dwItem");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::OnResetFont() m_dwItemNum!=dwItem");
 	}
 #endif
 
@@ -883,7 +902,7 @@ void CD3DResourceManager::Check()
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::Check() m_dwItemNum != dwItemNum");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::Check() m_dwItemNum != dwItemNum");
 	}
 
 
@@ -893,7 +912,7 @@ void CD3DResourceManager::Check()
 		{		
 			DWORD	dwAddr;
 			GetEIP(&dwAddr);
-			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::Check() pool==D3DPOOL_DEFAULT");
+			g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::Check() pool==D3DPOOL_DEFAULT");
 	//		ppRestoreItem[i]->pResource->Restore();
 		}
 	}
@@ -1252,7 +1271,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 		
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateTextureWithDDS() Fail to LALAlloc()");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateTextureWithDDS() Fail to LALAlloc()");
 		goto lb_return;
 	}
 	
@@ -1266,7 +1285,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)dwAddr,"CD3DResourceManager::CreateTextureWithDDS() Fail to QBHInsert");
+		g_pErrorHandleFunc(ERROR_TYPE_ENGINE_CODE,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CreateTextureWithDDS() Fail to QBHInsert");
 
 	}
 
@@ -1535,7 +1554,7 @@ BOOL CD3DResourceManager::ConvertCompressedTexture(char* szFileName,DWORD dwFlag
 
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_D3D_ERROR,2,(void*)dwAddr,"Fail to D3DXSaveTextureToFile()");
+		g_pErrorHandleFunc(ERROR_TYPE_D3D_ERROR,2,(void*)(DWORD_PTR)dwAddr,"Fail to D3DXSaveTextureToFile()");
 		goto lb_return;
 	}
 
@@ -1658,7 +1677,7 @@ CD3DResourceManager::~CD3DResourceManager()
 		}
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
-		g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)dwAddr,"CD3DResourceManager::CD3DResourceManager() ResourceLeak!!!");
+		g_pErrorHandleFunc(ERROR_TYPE_RESOURCE_LEAK,0,(void*)(DWORD_PTR)dwAddr,"CD3DResourceManager::CD3DResourceManager() ResourceLeak!!!");
 	}
 #endif
 	if (m_pHashResource)

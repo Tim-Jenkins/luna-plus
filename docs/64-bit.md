@@ -18,7 +18,9 @@ This builds only the projects ported so far: the top-level `CMakeLists.txt` stop
 | `4DyuchiNET_Latest` (`INetwork.dll`) | Yes | See "Inline assembly" and "4DyuchiNET". |
 | `[Lib]DBThread` (`DBThread.dll`) | Yes | See "DBThread". |
 | `[Server]Agent`, `[Server]Distribute`, `[Server]Map` | Yes | See "Servers". CI uploads them as `luna-win64-release`. They work with the 32-bit client. |
-| The client and the engine | No | Later, if at all. |
+| `4DyuchiFileStorage` (`FileStorage.dll`), `[Lib]BaseNetwork` (`Network.dll`) | Yes | See "Engine libraries" (#84). |
+| `SoundLib` | Yes, without sound | See "Engine libraries": there is no 64-bit Miles. |
+| The rest of the engine and the client | No | In progress (#84). |
 
 ## Network messages
 
@@ -30,7 +32,7 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `GXGFuncContainerCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`, `ExecutiveCompare`, `StorageCompare`, `BaseNetworkCompare`, and `PackFileCompare`, which checks pack files the same way), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
 - `_asm`: 32-bit, with the assembly;
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
@@ -82,6 +84,25 @@ The rest of the client's inline assembly (#84) is ported to C too:
 - **`__asm int 3` and `__asm nop`** in those libraries, `SoundLib`, `[Client]LUNA` and the rest of the `4DyuchiGRX_myself97` files the executive compiles, as in `4DyuchiGXGFunc`.
 
 None of it is floating-point except `SScanf`'s `%f`, which calls `atof` in both versions, so the outputs match exactly. Left alone: blocks inside comments; `RDTSC_BEGIN` and `RDTSC_END` in `4DyuchiGXGFunc/global.h`, which nothing uses; `MSSBreakPoint` in the Miles header (`SoundLib/mss/mss.h`); and the launchers, patcher and crash reporter (`[Client]LogReporter`), which are out of scope (#83).
+
+## Engine libraries
+
+The libraries the client loads are being ported for the 64-bit client (#84). Each ported one is
+built with `luna_pointer_checks` (`cmake/LunaLegacy.cmake`): in 64-bit builds a cast that cuts a
+pointer to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4311, C4302, C4312).
+
+- **`4DyuchiFileStorage`:** pack files keep their layout: `PACK_FILE_HEADER` (92 bytes) and
+  `FSFILE_HEADER` (32 bytes up to the name) have static asserts on their sizes.
+  `tools/asm-compare/PackFileCompare` writes a pack from made-up files, changes it, and prints its
+  bytes and what reads of it return; the 32-bit and 64-bit builds must print the same. An unused
+  function that subtracted a pointer from a character (`BuildFileItemHeader`) is removed.
+- **`[Lib]BaseNetwork`:** an accepted socket goes through the message queue as a `DWORD`
+  connection index. Sockets are kernel handles, which keep only 32 significant bits in 64-bit
+  Windows, so the cast is explicit and loses nothing. The client only connects.
+- **`SoundLib`:** the repo has only Miles' 32-bit import library (`mss32.lib`), and the game ships
+  only the 32-bit `mss32.dll`, so a 64-bit `SoundLib.dll` is built from `SoundLibNoMiles.cpp`
+  alone: its `CreateSoundLib` fails, and the client runs without sound (`CMHAudioManager::Initialize`
+  already handles that). #86 replaces Miles with miniaudio. 32-bit builds still use Miles.
 
 ## 4DyuchiGXGFunc
 

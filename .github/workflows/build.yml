@@ -19,6 +19,7 @@ env:
     ExecutiveCompare
     StorageCompare
     BaseNetworkCompare
+    PackFileCompare
   LINUX_COMPARE_TESTS: |
     GXGFuncContainerCompare
 

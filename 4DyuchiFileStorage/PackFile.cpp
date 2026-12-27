@@ -33,23 +33,6 @@ DWORD GetMulConst(DWORD dwSize,DWORD dwConst)
 	return dwNewSize;
 }
 
-DWORD BuildFileItemHeader(FSFILE_HEADER** ppfsHeader,DWORD dwFileSize,char* szSearchFileName)
-{
-	FSFILE_HEADER*	pHeader;
-	DWORD	dwNameLen = lstrlen(szSearchFileName);
-	DWORD	dwTotalSize = sizeof(FSFILE_HEADER) - (sizeof(char)*4) + dwNameLen + dwFileSize;
-
-	pHeader = (FSFILE_HEADER*)new char[dwTotalSize];
-
-	pHeader->dwFileNameLen = dwNameLen;
-	pHeader->dwRealFileSize = dwFileSize;
-	pHeader->dwTotalSize = dwTotalSize;
-	pHeader->dwFileDataOffset = (DWORD)pHeader->szFileName[dwNameLen] - (DWORD)pHeader ;
-
-	*ppfsHeader = pHeader;
-	
-	return dwTotalSize;
-}
 
 
 CPackFile::CPackFile()

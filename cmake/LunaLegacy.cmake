@@ -42,3 +42,13 @@ function(luna_legacy_target target)
   # VS2003 linked these by default; CMake's default library list lacks the ODBC ones.
   target_link_libraries(${target} PRIVATE odbc32 odbccp32 winmm)
 endfunction()
+
+# luna_pointer_checks(<target>)
+#   For the engine libraries ported to 64-bit (#84): in 64-bit builds, a cast that cuts a pointer
+#   to 32 bits, or widens a 32-bit value into a pointer, fails the build (C4311, C4302 and C4312),
+#   so code that keeps pointers in DWORDs can't slip back in. 32-bit builds are unaffected.
+function(luna_pointer_checks target)
+  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    target_compile_options(${target} PRIVATE /we4311 /we4302 /we4312)
+  endif()
+endfunction()

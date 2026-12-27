@@ -34,6 +34,7 @@ void SocketEventProc1()
 		}
 		if (pMsg->m_dwType == MSG_TYPE_ACCEPT)
 		{
+			// The accepted socket, cut to 32 bits by IEPostConnectEvent (worker.cpp).
 			dwConnectionIndex = g_pNetwork->AddConnection((SOCKET)pMsg->m_dwConnectionIndex);
 
 			if (dwConnectionIndex)

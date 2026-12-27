@@ -541,20 +541,20 @@ static void Images()
 // --- resource pool -----------------------------------------------------------------------------
 
 static DWORD	g_dwAllocs;
-static void* AllocResource(void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
+static void* TestAllocResource(void* pArg1,void* pArg2,void* pArg3,DWORD dwSize)
 {
 	printf(" alloc(%x%s,%x%s,%x%s,%u)",Lo((DWORD_PTR)pArg1),Cut((DWORD_PTR)pArg1),Lo((DWORD_PTR)pArg2),
 		Cut((DWORD_PTR)pArg2),Lo((DWORD_PTR)pArg3),Cut((DWORD_PTR)pArg3),(unsigned)dwSize);
 	return (void*)Big(0x500 + g_dwAllocs++);
 }
-static void FreeResource(void* pResource)
+static void TestFreeResource(void* pResource)
 {
 	printf(" free(%x%s)",Lo((DWORD_PTR)pResource),Cut((DWORD_PTR)pResource));
 }
 static void ResourcePool()
 {
 	STRCPOOL_HANDLE	h = CreateResourcePool();
-	RCPInitialize(h,3,AllocResource,FreeResource);
+	RCPInitialize(h,3,TestAllocResource,TestFreeResource);
 
 	BOOL		bEnable[4];
 	DWORD_PTR	dwHandle[4];

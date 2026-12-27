@@ -55,3 +55,21 @@ BOOL ConvertScreenshotToJpeg(const char* tgaFileName, const char* jpgFileName)
 	stbi_image_free(pixels);
 	return 0 != written;
 }
+
+BOOL ConvertScreenshotToPng(const char* tgaFileName, const char* pngFileName)
+{
+	int width = 0;
+	int height = 0;
+	int channels = 0;
+	// Three channels: the frame's fourth byte (X8R8G8B8) isn't alpha.
+	stbi_uc* const pixels = stbi_load(tgaFileName, &width, &height, &channels, 3);
+
+	if(0 == pixels)
+	{
+		return FALSE;
+	}
+
+	const int written = stbi_write_png(pngFileName, width, height, 3, pixels, width * 3);
+	stbi_image_free(pixels);
+	return 0 != written;
+}

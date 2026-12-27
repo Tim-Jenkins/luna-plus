@@ -28,6 +28,7 @@
 #include "MainTitle.h"
 #include "ClientWindow.h"
 #include "MHNetwork.h"
+#include "CaptureMode.h"
 #include <SDL3/SDL_main.h>
 
 #ifdef _TESTCLIENT_
@@ -239,6 +240,14 @@ int main( int argc, char* argv[] )
 
 	GAMERESRCMNGR->LoadGameDesc();
 
+	// --capture <scenes file>: capture mode (#88), after the token. After the game's settings,
+	// which the scenes file can change.
+	if( ! CaptureMode::Configure( argc, argv ) )
+	{
+		LeaveClientApplication();
+		return 0;
+	}
+
 
 #ifdef _KOR_
 #ifdef _TESTCLIENT_
@@ -359,6 +368,10 @@ BOOL InitClient()
 	// for the title music, which plays only in the active game (CMHAudioManager::PlayBGM, #86).
 	g_bActiveApp = ( SDL_GetWindowFlags( ClientWindow::Get() ) & SDL_WINDOW_INPUT_FOCUS ) ? TRUE : FALSE;
 
+	// Capture mode runs the same with or without the focus (the inactive game sleeps each frame).
+	if( CaptureMode::IsActive() )
+		g_bActiveApp = TRUE;
+
 #if defined(_GMTOOL_) || defined(_TESTCLIENT_)
 	INITCOMMONCONTROLSEX icex;
 	icex.dwSize = sizeof( icex );
@@ -428,6 +441,24 @@ static int GetMouseKeys()
 // The window's events, which were Win32 messages to WndProc until #85.
 static void HandleEvent( const SDL_Event& event )
 {
+	// Capture mode drives the game itself: the mouse, the keyboard and the focus are ignored, so
+	// nothing a person does at the machine changes the scenes (#88).
+	if( CaptureMode::IsActive() )
+	{
+		switch( event.type )
+		{
+		case SDL_EVENT_WINDOW_FOCUS_LOST:
+		case SDL_EVENT_MOUSE_MOTION:
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		case SDL_EVENT_MOUSE_BUTTON_UP:
+		case SDL_EVENT_MOUSE_WHEEL:
+		case SDL_EVENT_KEY_DOWN:
+		case SDL_EVENT_KEY_UP:
+		case SDL_EVENT_TEXT_INPUT:
+			return;
+		}
+	}
+
 	switch( event.type )
 	{
 	// The game asked to end (ClientWindow::RequestQuit, was WM_CLOSE), or the system did.

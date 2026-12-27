@@ -7,6 +7,7 @@
 #include "WindowIDEnum.h"
 #include "QuickSlotDlg.h"
 #include "MHAudioManager.h"
+#include "CaptureMode.h"
 
 GLOBALTON(cUiSettingManager)
 
@@ -104,6 +105,10 @@ void cUiSettingManager::ResetUiSettingInfo()
 
 void cUiSettingManager::ApplySettingInfo()
 {
+	// Capture mode uses the windows' default places, not the player's (#88).
+	if( CaptureMode::IsActive() )
+		return;
+
 	// UI세팅정보에 변화가 있다면 세팅정보를 갱신한다.
 	if(m_UiSetting.size() != m_UiSettingMap.size())
 	{
@@ -301,14 +306,16 @@ void cUiSettingManager::LoadSettingInfo()
 			if( token )
 			{
 				posRate.x = (float)atof( token );
-				if( posRate.x < 0.05f )	
+				// Not "< 0.05": a rate saved as -nan(ind) (a window that had no place) must not put
+				// the window at a NaN position, which draws it nowhere (#88).
+				if( !( posRate.x >= 0.05f ) )	
 					posRate.x = 0.0f;
 
 				token = strtok( 0, delimit );
 				if( token )
 				{
 					posRate.y = (float)atof( token );
-					if( posRate.y < 0.05f )	
+					if( !( posRate.y >= 0.05f ) )	
 						posRate.y = 0.0f;
 
 					byLoadCount++;
@@ -389,6 +396,10 @@ void cUiSettingManager::LoadSettingInfo()
 // 게임화면을 4분면으로 나누어 각각의 모서리를 기준으로 다이얼로그를 위치시키도록 수정.
 void cUiSettingManager::SaveSettingInfo()
 {
+	// Nor does it save them: the player's stay as they were.
+	if( CaptureMode::IsActive() )
+		return;
+
 	// 게임 종료시 UI세팅정보를 저장한다.
 	char path[MAX_PATH] = {0};
 	UserData::GetWritePath( path, sizeof( path ), "system\\UiSetting.txt" );

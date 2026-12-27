@@ -366,6 +366,7 @@ add_executable(LUNAClient WIN32
   "MHNetwork.cpp"
   "Crypt.cpp"
   "ImageFile.cpp"
+  "CaptureMode.cpp"
   "../[CC]Header/AESFile.cpp"
   "../[CC]Header/CommonCalcFunc.cpp"
   "../[CC]Header/CommonGameFunc.cpp"

@@ -188,7 +188,9 @@ static int Run()
 	unsigned char all[256];
 	for (int i = 0; i < 256; i++)
 		all[i] = (unsigned char)i;
-	const char script[] = "alpha 1\r\nbeta -22\r\n\tgamma 333\r\nlast";
+	// It ends right after a number: once a scan starts at the end of the text, the assembly moves
+	// on by an argument's address, and the C version doesn't (see VSScanf in storage_asm.cpp).
+	const char script[] = "alpha 1\r\nbeta -22\r\n\tgamma 333\r\nlast 4444";
 	WriteSource("Model.MOD", all, 256);
 	WriteSource("tiny.anm", "xyz", 3);
 	WriteSource("empty.mtl", "", 0);

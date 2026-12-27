@@ -4,11 +4,18 @@
   "dependencies": [
     {
       "name": "curl",
-      "default-features": false
+      "default-features": false,
+      "platform": "windows"
     },
     "miniaudio",
-    "sdl3",
-    "stb"
+    {
+      "name": "sdl3",
+      "platform": "windows"
+    },
+    {
+      "name": "stb",
+      "platform": "windows"
+    }
   ],
   "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489"
 }

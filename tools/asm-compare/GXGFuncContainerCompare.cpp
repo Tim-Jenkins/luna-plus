@@ -460,9 +460,9 @@ static void Qbh()
 	printf("\n");
 
 	// The handle QBHSelect gives is the last match: deleting it leaves the other.
-	DWORD_PTR	item;
+	DWORD_PTR	item[8];
 	void*		pHandle = NULL;
-	QBHSelect(h,&pHandle,&item,8,3);
+	QBHSelect(h,&pHandle,item,8,3);
 	QBHDelete(h,pHandle);
 	QBHDelete(h,pHandles[1]);
 	printf("qbh deleted:");
@@ -481,8 +481,8 @@ static void Qbh()
 	QBHInsert(h,Big(2),Big(7));
 	QBHInsert(h,Big(3),Big(7) + ((DWORD_PTR)1 << 40));
 	void*	pH;
-	BOOL	bDistinct = QBHSelect(h,&pH,&item,8,Big(7)) == 1 && item == Big(2);
-	bDistinct &= QBHSelect(h,&pH,&item,8,7) == 1 && item == Big(1);
+	BOOL	bDistinct = QBHSelect(h,&pH,item,8,Big(7)) == 1 && item[0] == Big(2);
+	bDistinct &= QBHSelect(h,&pH,item,8,7) == 1 && item[0] == Big(1);
 	printf("qbh keys above 4 GB: %s\n",bDistinct ? "distinct" : "MIXED UP");
 	QBHRelease(h);
 #else

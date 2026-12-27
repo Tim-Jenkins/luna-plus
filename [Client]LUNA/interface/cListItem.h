@@ -7,8 +7,8 @@
 
 #if _MSC_VER > 1000
 #pragma once
-#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #endif // _MSC_VER > 1000
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 
 #include "cWindowDef.h"

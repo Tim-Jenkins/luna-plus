@@ -20,6 +20,7 @@ add_library(4DyuchiGXExecutive SHARED
   "../4DyuchiGRX_myself97/CollisionTest/SphereCollisionTest.cpp"
   "../4DyuchiGRX_myself97/MStaticObjectTree.cpp"
   "executive.cpp"
+  "executive_asm.cpp"
   "GXDecal.cpp"
   "GXEventTriggerObject.cpp"
   "GXHFieldMapObject.cpp"

@@ -8,6 +8,7 @@
 #if _MSC_VER > 1000
 #pragma once
 #endif // _MSC_VER > 1000
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 
 #include "cWindowDef.h"
@@ -54,12 +55,12 @@ public:
 	}
 	virtual void AddItem(ITEM* pItem, LONG idx)		// 인덱스로 지정할 경우, 인덱스가 맥스라인만큼 사용 되고 있는것을 전제로 하므로 웬만하면 쓰지 말자.
 	{
-		_asm int 3;
+		__debugbreak();
 		if(m_wMaxLine < 1) return;
 		// 위와 비슷한 위험요소 있음. 그리고 index 지정해서 넣을 경우라도 꽉 차면 해당 인덱스를 교체하는게 아니라 헤드를 날려버리므로 수정요. - 이진영.
 		if(m_wMaxLine <= GetItemCount())
 		{
-			_asm int 3;
+			__debugbreak();
 			ITEM* item = (ITEM*)m_ListItem.GetHead();
 			SAFE_DELETE(item);
 			m_ListItem.RemoveHead();

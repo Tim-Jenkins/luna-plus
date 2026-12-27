@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // GXDecal.cpp: implementation of the CGXDecal class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -24,7 +25,7 @@ DWORD CGXDecal::ClipOneTri( VECTOR3* pTri)
 	if( m_dwTriCount == DECAL_TRI_MAX)
 	{ 
 #ifdef	_DEBUG
-//		_asm int 3;			// 최대치를 넘는 경우.
+//		__debugbreak();			// 최대치를 넘는 경우.
 #endif
 		return	0;
 		
@@ -43,12 +44,12 @@ DWORD CGXDecal::ClipOneTri( VECTOR3* pTri)
 			return 0;
 		if( dwDest <= 2)
 		{
-			_asm nop;
+			__nop();
 			return	0;
 		}
 		if( dwDest >= DECAL_TRI_MAX)			// 최대치를 넘으면... 그냥 버린다.
 		{
-			_asm int 3;
+			__debugbreak();
 			return	0;
 		}
 
@@ -64,7 +65,7 @@ DWORD CGXDecal::ClipOneTri( VECTOR3* pTri)
 
 	if( dwSrc <= 2)
 	{
-		_asm int 3;		// 결과가 직선으로 나온 경우 삼각형이 성립 안되므로 띵~
+		__debugbreak();		// 결과가 직선으로 나온 경우 삼각형이 성립 안되므로 띵~
 		return	0;
 	}
 	
@@ -88,7 +89,7 @@ DWORD CGXDecal::ClipOneTri( VECTOR3* pTri)
 			break;
 	}
 
-	_asm nop;
+	__nop();
 }
 
 // pOutPoly, 결과물 버퍼.
@@ -103,7 +104,7 @@ DWORD CGXDecal::ClipPolygonWithPlane( VECTOR3* pOutPoly, VECTOR3* pInPoly, DWORD
 #ifdef	_DEBUG
 	if( dwInPolyCount < 3)
 	{
-		_asm int 3;				// 최소한의 삼각형도 안된다. 평면에 잘릴 자격도 없지 않은가.?
+		__debugbreak();				// 최소한의 삼각형도 안된다. 평면에 잘릴 자격도 없지 않은가.?
 		return	0;
 	}
 #endif
@@ -173,7 +174,7 @@ DWORD CGXDecal::ClipPolygonWithPlane( VECTOR3* pOutPoly, VECTOR3* pInPoly, DWORD
 			pOutPoly[dwOutPolyCount]	=	pInPoly[dwCurrent];
 			dwOutPolyCount++;
 			if( dwOutPolyCount >= DECAL_TRI_MAX)
-				_asm int 3;
+				__debugbreak();
 
 			if( piDet[dwNext] == -1)	// 다음점 '-' 인 경우
 			{
@@ -186,7 +187,7 @@ DWORD CGXDecal::ClipPolygonWithPlane( VECTOR3* pOutPoly, VECTOR3* pInPoly, DWORD
 				VECTOR3_ADDEQU_VECTOR3( &(pOutPoly[dwOutPolyCount]), &(pInPoly[dwCurrent]));
 				dwOutPolyCount++;
 				if( dwOutPolyCount >= DECAL_TRI_MAX)
-					_asm int 3;
+					__debugbreak();
 			}
 		}
 		else // piDet[dwCurrent] == -1	// '-'
@@ -203,13 +204,13 @@ DWORD CGXDecal::ClipPolygonWithPlane( VECTOR3* pOutPoly, VECTOR3* pInPoly, DWORD
 				dwOutPolyCount++;
 				if( dwOutPolyCount >= DECAL_TRI_MAX)
 				{
-					_asm int 3;
+					__debugbreak();
 					break;
 				}
 			}
 			else		// 그외엔 아무것도 없다.
 			{
-				_asm nop;
+				__nop();
 			}
 		}
 	}
@@ -260,7 +261,7 @@ void CGXDecal::CreateBoundingVolume()
 #ifdef	_DEBUG
 	if( m_dwTriCount == 0)			// 삼각형이 하나도 없는데 호출됬다.
 	{
-		_asm int 3;
+		__debugbreak();
 		return	;
 	}
 #endif
@@ -311,7 +312,7 @@ BOOL CGXDecal::Initialize( CoExecutive* pExecutive, DECAL_DESC* pDesc,GXDecalSch
 #ifdef	_DEBUG
 	if( pExecutive == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -454,7 +455,7 @@ void CGXDecal::CreateMaterial( char* szFileName)
 {
 	if( m_MaterialHandle)
 	{
-		_asm int 3;
+		__debugbreak();
 		DeleteMaterial();
 	}
 	// 메터리얼.
@@ -476,7 +477,7 @@ void CGXDecal::CreateMaterial( char* szFileName)
 
 	void* MaterialHandle	=	m_pExecutive->GetRenderer()->CreateMaterial( &Material,NULL,NULL, 0);
 	if( MaterialHandle == 0)
-		_asm int 3;
+		__debugbreak();
 	m_MaterialHandle	=	MaterialHandle;
 }
 

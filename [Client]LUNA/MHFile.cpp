@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "MHFile.h"
 #include "Engine/GraphicEngine.h"
@@ -360,7 +361,7 @@ char* CMHFile::GetStringInQuotation()
 				}
 				if( buf[n] == 10 )				// ฟฃลอ
 				{
-					__asm int 3;
+					__debugbreak();
 					buf[n] = 0;
 					break;
 				}

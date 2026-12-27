@@ -3,52 +3,17 @@
 #include "main_msg_que.h"
 #include "define.h"
 #include "network.h"
+#include "basenetwork_asm.h"
 
 HWND	g_hMainThreadWnd = NULL;
 // Modified by chan78 at 2002/09/26
 //HANDLE	g_hCompleteEvent = NULL;
 HANDLE	g_hSwitchEvent[3];
 HANDLE	g_hSwitchQueThread = NULL;
-DWORD	g_dwSpinFlag = 0xffffffff;
 
 unsigned int WINAPI SwitchQueThread( void *pVoid );
 
-__declspec(naked) void	SwitchQueEnter()
-{
-	__asm
-	{	
-		push		eax
-		push		ebx
-		push		edx
-		push		esi
-		push		edi
-		
-
-		xor			eax,eax
-		xor			edx,edx
-			
-lb_enter:
-		dec			eax
-		lock		cmpxchg		dword ptr[g_dwSpinFlag],edx
-		jnz			lb_enter
-
-		pop			edi
-		pop			esi
-		pop			edx
-		pop			ebx
-		pop			eax
-
-		ret
-	}
-}
-__declspec(naked) void SwitchQueLeave()
-{
-	__asm
-	{
-		lock		dec			dword ptr[g_dwSpinFlag]
-		ret
-	}
-}
+// SwitchQueEnter and SwitchQueLeave are in basenetwork_asm.cpp, with C versions (#84).
 
 
 BOOL StartSwitchQueThread(HWND hWnd)

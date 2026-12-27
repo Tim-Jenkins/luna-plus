@@ -18,6 +18,9 @@ class CIndexCreator
 	DWORD				m_dwMaxIndexNum;
 
 public:
+	friend DWORD	ICAllocIndex(CIndexCreator* pIC);	// were assembly, which used the members' offsets
+	friend void		ICFreeIndex(CIndexCreator* pIC,DWORD dwIndex);
+
 	BOOL				Initialize(DWORD dwMaxNum);
 	DWORD				GetIndexNum()	{return m_dwIndexNum;}
 

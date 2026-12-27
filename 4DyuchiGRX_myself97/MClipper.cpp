@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // MClipper.cpp: implementation of the MClipper class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -59,7 +60,7 @@ DWORD MClipper::Init( CoExecutive* pExecutive, DWORD dwMaxDynamicObjectCount )
 	bResult	=	InitializeStaticMemoryPool( mDObjCandidatePool, sizeof(MClipperObjLink)  , 100, md.dwMaxCount + 2);		// +2는 더미 링크.
 	if( bResult	== FALSE)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 
 	// static한 임시 버퍼들 만들기.
@@ -88,7 +89,7 @@ DWORD MClipper::AddStaticObject(CGXMapObject *pObject)
 
 	if( ms.dwCount <= mdwTempStaticObjectCount)	// 정해진 수치보다 오브젝트가 더 많이들어오는 것때문에 iTemp거시기를 쓴다.
 	{
-		_asm int 3
+		__debugbreak();
 		return 0xffffffff;
 	}
 	// 버퍼를 채운다.
@@ -115,7 +116,7 @@ DWORD MClipper::BuildTree(DWORD dwMode, MAABB WorldBox, DWORD dwMaxLevel)
 	{
 		// 트리가 지워지지 않고 두번째 만들어지고 있다.
 		PrintfDebugString("MClipper::BuildTree() Line = %d 트리가 지워지지 않고 두번째 만들어지고 있다.", __LINE__);
-		_asm int 3;
+		__debugbreak();
 		DeleteAll();
 	}
 #endif
@@ -196,7 +197,7 @@ DWORD MClipper::BuildTree(DWORD dwMode, MAABB WorldBox, DWORD dwMaxLevel)
 	bResult	=	TestWorldBox( TempBox);
 	if( bResult == FALSE)
 	{
-//		_asm int 3;
+//		__debugbreak();
 	}
 
 	if( mWorldBox.Max.x == mWorldBox.Min.x)
@@ -219,7 +220,7 @@ DWORD MClipper::BuildTree(DWORD dwMode, MAABB WorldBox, DWORD dwMaxLevel)
 	bResult	=	InitializeStaticMemoryPool( mDynamicNodePool, sizeof(MClipperObjLink)  , 1000, mdwMaxDynamicNodePool);
 	if( bResult	== FALSE)
 	{
-//		_asm int 3;
+//		__debugbreak();
 	}
 
 	// 인자 트리를 만들면 되겠지.
@@ -259,7 +260,7 @@ DWORD MClipper::AddDynamicObject(CGXMapObject *pObject)
 		if( md.ppObj[dwTemp] == pObject)
 		{
 			PrintfDebugString("%s, %d 현재 들어온 오브젝느는 이미 클리퍼에 소속 되어 있다.", __FILE__, __LINE__);
-			_asm int 3;
+			__debugbreak();
 		}
 	}
 #endif
@@ -268,7 +269,7 @@ DWORD MClipper::AddDynamicObject(CGXMapObject *pObject)
 	DWORD	dwIndex	=	ICAllocIndex( md.ICHandle) - 1;
 	if( dwIndex == 0xffffffff)
 	{
-		_asm int 3;			// 다이나믹 오브젝트의 갯수 초과.
+		__debugbreak();			// 다이나믹 오브젝트의 갯수 초과.
 		return	0xffffffff;
 	}
 
@@ -343,14 +344,14 @@ BOOL MClipper::UpdateDynamicObject(DWORD dwIndex)
 	if( md.ppObj[dwIndex] == 0)	// 사용되고 있지 않으면.
 	{
 		OutputDebugString( "MClipper::UpdateDynamicObject()에 유효하지 않은 인덱스가 들어왔다.");
-		_asm int 3;
+		__debugbreak();
 		return FALSE;
 
 	}
 	if( dwIndex > md.dwMaxCount)
 	{
 		OutputDebugString( "MClipper::UpdateDynamicObject()최대값을 넘어선 인덱스가 들어왔다.");
-		_asm int 3;
+		__debugbreak();
 		return	FALSE;
 	}
 #endif
@@ -425,7 +426,7 @@ BOOL MClipper::DeleteDynamicObject(DWORD dwIndex)
 	// 실제로 그 인덱스가 사용되는가.?
 	if( md.ppObj[dwIndex] == NULL)		// 사용되고 있지 않으면.
 	{
-		_asm int 3;
+		__debugbreak();
 #ifdef	_DEBUG
 	PrintfDebugString("MClipper::DeleteDynamicObject(dwIndex = %d) Line = %d  그 인덱스는 사용되고 있지 않다. 외 _asm int 3을 주석처리 했는가.?\n", dwIndex, __LINE__);
 #endif
@@ -454,7 +455,7 @@ BOOL MClipper::DeleteDynamicObject(DWORD dwIndex)
 #ifdef	_DEBUG
 	if( md.dwCount == 0xffffffff)
 	{
-		_asm int 3;		// 부호가 - 아래로 내려간게 되는가.?
+		__debugbreak();		// 부호가 - 아래로 내려간게 되는가.?
 	}
 #endif
 /*
@@ -593,7 +594,7 @@ void MClipper::DeleteAll()
 	if( dwHandleType == GX_MAP_OBJECT_TYPE_INVALID)
 	{
 		PrintfDebugString("%d인덱스가 가리키는 핸들은 유효한 핸들이 아니다. 혹시 UpdateToGXMap이 두번 들어가지 않았나.?\n", i);
-		_asm int 3;
+		__debugbreak();
 		goto	lbHere;
 	}
 
@@ -702,7 +703,7 @@ DWORD MClipper::CreateNodeReculsive(DWORD dwParent, DWORD dwChildNum)
 		pNode	=	&(mpNode[mdwNodeUsedCount]);
 		dwNode	=	mdwNodeUsedCount;
 		if( mdwNodeUsedCount == mdwNodeCount)
-			_asm int 3;
+			__debugbreak();
 		// 일단 자기 노드 채우고,
 		pNode->dwParent = dwParent;
 		pNode->dwLevel	=	mpNode[dwParent].dwLevel	+	1;
@@ -793,7 +794,7 @@ MAABB MClipper::GetChildAABB(DWORD dwParent, DWORD dwChildNum)
 			Box.Min.z	=	PBox.Min.z;
 			break;
 		default:	// 뭐지.?
-			_asm int 3;
+			__debugbreak();
 			break;
 	}
 	return Box;
@@ -897,7 +898,7 @@ Return:
 			goto Child3Reculse;
 			break;
 		default:
-			_asm int 3;		// 뭔가 잘못됬다.
+			__debugbreak();		// 뭔가 잘못됬다.
 	}
 
 	return;
@@ -922,7 +923,7 @@ void MClipper::DeleteNodes()
 // 디버깅할땐 푸는게 좋을텐데...
 			// dynamic object
 //			if( mpNode[i].pDLink->pNext->iIndex != INT_MAX)
-//				_asm int 3;
+//				__debugbreak();
 			DeleteLink( mDynamicNodePool, mpNode[i].pDLink);
 			
 		}
@@ -1074,7 +1075,7 @@ Return:
 			goto Child3Reculse;
 			break;
 		default:
-			_asm int 3; //여기까지 오면 안되지.. -_-;
+			__debugbreak(); //여기까지 오면 안되지.. -_-;
 	}
 
 }
@@ -1218,7 +1219,7 @@ Return:
 			goto Child3Reculse;
 			break;
 		default:
-			_asm int 3; //여기까지 오면 안되지.. -_-;
+			__debugbreak(); //여기까지 오면 안되지.. -_-;
 	}
 
 }
@@ -1244,7 +1245,7 @@ void MClipper::AddIndexToLink(STMPOOL_HANDLE pool, MClipperObjLink *pLink, int i
 	if( iIndex <= -1 || iIndex >= INT_MAX)
 	{
 		PrintfDebugString( "%s, %d", __FILE__, __LINE__);
-		_asm int 3;		// 한계 이상의 인덱스가 들어왔다.
+		__debugbreak();		// 한계 이상의 인덱스가 들어왔다.
 	}
 #endif
 
@@ -1285,7 +1286,7 @@ BOOL MClipper::DeleteIndexFromLink(STMPOOL_HANDLE pool, MClipperObjLink* pLink, 
 	if( iIndex <= -1 || iIndex >= INT_MAX)
 	{
 		PrintfDebugString( "%s, %d", __FILE__, __LINE__);
-		_asm int 3;		// 한계 이상의 인덱스가 들어왔다.
+		__debugbreak();		// 한계 이상의 인덱스가 들어왔다.
 		return	FALSE;
 	}
 #endif
@@ -1399,12 +1400,12 @@ lbReturn:
 			goto Child3Reculse;
 			break;
 		default:
-			_asm int 3;		// 뭔가 잘못됬다.
+			__debugbreak();		// 뭔가 잘못됬다.
 	}
 
 
 
-	_asm int 3;
+	__debugbreak();
 }
 
 /****************************************************************************
@@ -1470,10 +1471,10 @@ lbReturn:
 			goto Child3Reculse;
 			break;
 		default:
-			_asm int 3;		// 뭔가 잘못됬다.
+			__debugbreak();		// 뭔가 잘못됬다.
 	}
 
-	_asm int 3;
+	__debugbreak();
 
 }
 
@@ -1594,7 +1595,7 @@ DWORD MClipper::GetMeshObjects(CGXMapObject** ppBuffer,DWORD dwMaxNum)
 
 		if( dwComponentCount + dwResultNum > dwMaxNum)
 		{
-			_asm int 3;				// 버퍼 크기보다 결과물이 많다.
+			__debugbreak();				// 버퍼 크기보다 결과물이 많다.
 			dwComponentCount	=	dwMaxNum	-	dwResultNum;
 		}
 		memcpy( ppBuffer, ppBuff, sizeof(CGXMapObject*)*dwComponentCount);
@@ -1639,7 +1640,7 @@ void MClipper::Rebuild(float fTop,float fBottom)
 	}
 	else
 	{
-		_asm int 3;	// 트리가 빌드되지 안았는데 리빌드가 호출됬다.
+		__debugbreak();	// 트리가 빌드되지 안았는데 리빌드가 호출됬다.
 	}
 
 }
@@ -1706,7 +1707,7 @@ DWORD MClipper::AddDecal( CGXDecal* pDecal)
 	// 빈 인덱스가 없으면 에러, 리턴.
 	if( dwIndex == 0xffffffff)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	0xffffffff;
 	}
 
@@ -1734,14 +1735,14 @@ DWORD MClipper::AddDecal( CGXDecal* pDecal)
 
 BOOL MClipper::UpdateDecal( DWORD dwIndex)
 {
-	_asm int 3;			// 어차피 고정될건데 의미가 없지 않은가.?
+	__debugbreak();			// 어차피 고정될건데 의미가 없지 않은가.?
 
 	DWORD	dwDeleteClock;
 	DWORD	dwAddClock;
 	// 그 인덱스가 사용되는가.?
 	if( md.ppObj[dwIndex] == 0)	// 사용되고 있지 않으면.
 	{
-		_asm int 3;
+		__debugbreak();
 		return FALSE;
 	}
 	
@@ -1776,7 +1777,7 @@ BOOL MClipper::DeleteDecal( DWORD dwIndex)
 	// 실제로 그 인덱스가 사용되는가.?
 	if( md.ppObj[dwIndex] == 0)		// 사용되고 있지 않으면.
 	{
-//		_asm int 3;
+//		__debugbreak();
 		return FALSE;
 	}
 	// 트리에서 그 오브젝트를 지우고,

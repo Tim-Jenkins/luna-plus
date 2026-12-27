@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "gxobject.h"
 #include "../4DyuchiGXGFunc/global.h"
 #include "GXDefault.h"
@@ -839,7 +840,7 @@ DWORD CoGXObject::OnFrame(I4DyuchiGXExecutive* pExecutive,DWORD msg,int arg1,int
 		char szBuff[0xff];
 		wsprintf(szBuff, "%d\n", dwElapsedTick);
 		OutputDebugString(szBuff);
-		__asm nop
+		__nop();
 	}
 */
 	if (m_pProc)

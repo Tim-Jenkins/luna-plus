@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 
 #include	"../../4DyuchiGXExecutive/GXObject.h"
@@ -106,7 +107,7 @@ void AAEllipsoidCollisionTest( CoExecutive* pExecutive, CoGXObject* pThis, COLLI
 	pCollTestResult->LastVelocity	=	LastVelocity;
 	float	fLastVelocity	=	VECTOR3Length( &LastVelocity);
 	if( fLastVelocity == 0.0f)
-		_asm nop;
+		__nop();
 	/*
 	 *	여기서는 CollisionCallBack에서 ....
 	 */
@@ -150,7 +151,7 @@ void AAEllipsoidCollisionTest( CoExecutive* pExecutive, CoGXObject* pThis, COLLI
 			}
 
 lbBreakTrigger:
-				_asm nop;
+				__nop();
 
 		}
 	}
@@ -166,6 +167,6 @@ lbBreakTrigger:
 
 DWORD	__stdcall CollisionCallBack(COLLISION_RESULT* pResult)
 {
-	_asm nop;
+	__nop();
 	return	GXSCHEDULE_PROC_MSG_COLLISION_RETURN_SLIDE;		// 일단. 원래는 GXOBJECT의 프로시저 호출해서 물어본다.
 }

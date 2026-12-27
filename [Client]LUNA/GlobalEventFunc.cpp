@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "GlobalEventFunc.h"
 #include "MainGame.h"
@@ -5008,7 +5009,7 @@ void JO_DlgFunc(LONG lId, void* p, DWORD we)
 void DMD_DateMatchingDlgFunc(LONG lId, void* p, DWORD we)
 {
 	GAMEIN->GetDateMatchingDlg()->OnActionEvent(lId, p, we);
-	_asm nop;
+	__nop();
 }
 
 // 070607 LYW --- GlovalEventFunc : Add function to call callback function of partner idalog.
@@ -5021,14 +5022,14 @@ void DMD_PartnerDlgFunc( LONG lId, void* p, DWORD we )
 void DMD_IDT_Func(LONG lId, void* p, DWORD we)
 {
 	GAMEIN->GetIdentificationDlg()->OnActionEvent(lId, p, we) ;
-	_asm nop ;
+	__nop();
 }
 
 // 070607 LYW --- GlovalEventFunc : Add function to call callback function of favor icon dialog.
 void DMD_FID_Func(LONG lId, void* p, DWORD we)
 {
 	GAMEIN->GetFavorIconDlg()->OnActionEvent(lId, p, we) ;
-	_asm nop ;
+	__nop();
 }
 
 // 070607 LYW --- GlovalEventFunc : Add function to call callback function of my info dialog.

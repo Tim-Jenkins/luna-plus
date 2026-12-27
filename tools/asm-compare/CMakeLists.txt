@@ -56,3 +56,24 @@ luna_asm_compare(RenderCompare
   SOURCES "${RENDER}/render_asm.cpp"
   INCLUDES "${RENDER}"
 )
+
+set(EXECUTIVE "${LUNA_ROOT}/4DYUCHIGXEXECUTIVE")
+luna_asm_compare(ExecutiveCompare
+  SOURCES "${EXECUTIVE}/executive_asm.cpp"
+  INCLUDES "${EXECUTIVE}"
+)
+
+set(STORAGE "${LUNA_ROOT}/4DyuchiFileStorage")
+luna_asm_compare(StorageCompare
+  SOURCES "${STORAGE}/storage_asm.cpp"
+  INCLUDES "${STORAGE}"
+)
+
+set(BASENETWORK "${LUNA_ROOT}/[Lib]BaseNetwork")
+luna_asm_compare(BaseNetworkCompare
+  SOURCES
+    "${BASENETWORK}/create_index.cpp"
+    "${BASENETWORK}/basenetwork_asm.cpp"
+  INCLUDES "${BASENETWORK}"
+  LIBS ws2_32
+)

@@ -8,6 +8,7 @@ add_library(BaseNetwork SHARED
   "BaseNetworkDll.cpp"
   "BaseNetworkdll.def"
   "BaseNetworkFactory.cpp"
+  "basenetwork_asm.cpp"
   "connection.cpp"
   "create_index.cpp"
   "main_msg_que.cpp"

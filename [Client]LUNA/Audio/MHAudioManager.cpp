@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // MHAudioManager.cpp: implementation of the CMHAudioManager class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -48,7 +49,7 @@ BOOL CMHAudioManager::Initialize( HWND hWnd )
 	BOOL	bCreated	=	CreateSoundLib( &g_pSoundLib);
 	if( bCreated == FALSE)
 	{
-//		_asm nop;
+//		__nop();
 		return FALSE;
 	}
 	
@@ -71,7 +72,7 @@ BOOL CMHAudioManager::Initialize( HWND hWnd )
 //
 	if( sResult != SOUND_ERROR_NOERROR )
 	{
-//		_asm nop;
+//		__nop();
 		Terminate();
 		return FALSE;
 	}

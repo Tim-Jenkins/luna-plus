@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "worker.h"
 #include "define.h"
@@ -221,7 +222,7 @@ lb_disconnect:
 			if (dwCount)
 			{
 //				printf("\n Dll 디버그 정보 2 :  Received Packet Nums = %d\n", dwCount);
-//				_asm int 3
+//				__debugbreak();
 
 				SwitchQueEnter();			
 

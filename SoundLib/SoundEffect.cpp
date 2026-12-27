@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // SoundEffect.cpp: implementation of the CSoundEffect class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -29,11 +30,11 @@ BOOL CSoundEffect::Create( CSoundEffectFile* pFile, HPROVIDER h3DDriver, CMilesS
 #ifdef	_DEBUG
 	if( pFile == 0 || h3DDriver == 0 || pSoundLib == 0 )
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 	if( pFile->GetWaveBuffer() == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -61,7 +62,7 @@ void CSoundEffect::Delete()
 #ifdef		_DEBUG
 	if( m_dwRefCount != 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -75,7 +76,7 @@ void CSoundEffect::Delete()
 	DWORD	dwRef	=	m_pFile->Release();
 #ifdef			_DEBUG
 	if( dwRef == 0)
-		_asm nop			// 여기서 걸린다는 것은 이놈이 갖고 있는 사운드 파일 핸들이 먼저 지워지고 이놈이 나중에 지워짐을 뜻한다.
+		__nop();			// 여기서 걸린다는 것은 이놈이 갖고 있는 사운드 파일 핸들이 먼저 지워지고 이놈이 나중에 지워짐을 뜻한다.
 #endif
 	m_pFile		=	0;
 	m_dwRefCount	=	0;
@@ -101,16 +102,16 @@ BOOL CSoundEffect::IsAlive(void)
 		case	SMP_PLAYING:
 			return	TRUE;
 		case	SMP_STOPPED:
-			_asm nop;
+			__nop();
 			break;
 		case	SMP_FREE:
-			_asm nop;
+			__nop();
 			break;
 		case	SMP_PLAYINGBUTRELEASED:
-			_asm nop;
+			__nop();
 			break;
 		default:
-			_asm int 3;
+			__debugbreak();
 	}
 
 
@@ -143,12 +144,12 @@ void _stdcall CSoundEffect::Play( BOOL bLoop)
 		bAllocSample	=	AllocSample();
 		if( bAllocSample == FALSE)
 			goto	lbFailed;
- 		_asm nop;
+ 		__nop();
 	}
 	else
 	{
 		// 만약 할당을 받아놓고 계속 play, stop, play stop 할 요랑이라면 이럴 수 있다.
-		_asm nop;
+		__nop();
 	}
 
 	AIL_set_3D_position( m_hSoundSample, m_vPosition.x, m_vPosition.y, m_vPosition.z);
@@ -182,7 +183,7 @@ void _stdcall CSoundEffect::Stop(void)
 /*
 	else
 	{
-		_asm int 3;			// Stop이 호출되었다는 것은 정상적으로 샘플을 할당받고 플레이가 되었다는것을 뜻한다.
+		__debugbreak();			// Stop이 호출되었다는 것은 정상적으로 샘플을 할당받고 플레이가 되었다는것을 뜻한다.
 							// 무한 루프가 아닌 한엔 호출될 일이 있을까?
 	}
 */
@@ -193,7 +194,7 @@ void _stdcall CSoundEffect::SetMaxMinDistance( float fMaxDist, float fMinDist)
 #ifdef			_DEBUG
 	if( fMinDist < 0.0f || fMinDist > fMaxDist)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 	
@@ -212,7 +213,7 @@ void _stdcall CSoundEffect::SetPosition( VECTOR3* pPosition)
 #ifdef			_DEBUG
 	if( pPosition == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -244,7 +245,7 @@ void _stdcall CSoundEffect::SetRelativePosition( VECTOR3* pPosition)
 {
 #ifdef	_DEBUG
 	if( pPosition == 0)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	m_vPosition		=	*pPosition;
@@ -260,12 +261,12 @@ void _stdcall CSoundEffect::SetVolume( float fVolume)
 #ifdef			_DEBUG
 	if( fVolume < 0.0f)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 
 	if( fVolume > 1.0f)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -306,7 +307,7 @@ BOOL CSoundEffect::AllocSample()
 
 	if( m_hSoundSample)
 	{
-		_asm int 3;			// 이미 할당 받아놨는데?
+		__debugbreak();			// 이미 할당 받아놨는데?
 		return	FALSE;
 	}
 
@@ -327,12 +328,12 @@ BOOL CSoundEffect::AllocSample()
 		// 샘플 생성이 안되는 경우.		이런 일이 생기면 곤란한데... 왜그라노.. 
 		// 보고 이런일 없으면 빼자.
 		char*	szLastError	=	AIL_last_error();
-		_asm nop;
+		__nop();
 		// 그냥 릴리즈 하고 
 		BOOL	bRelease	=	m_pSoundLib->ReleaseSampleFromSoundEffect( dwIndex);
 		if( bRelease == FALSE)
 		{
-			_asm int 3;
+			__debugbreak();
 		}
 		return	FALSE;
  	}
@@ -355,7 +356,7 @@ void CSoundEffect::ReleaseSample()
 		m_dwSampleIndex	=	0xffffffff;
 	}
 	else
-		_asm nop;
+		__nop();
 }
 
 // 프로시저. soundlib상의 run에 붙어 실행된다.

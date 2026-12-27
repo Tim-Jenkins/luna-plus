@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 #include	"TriangleLib.h"
 #include	"../4DyuchiGXGFunc/global.h"
@@ -52,14 +53,14 @@ DWORD	ClipTriangle( VECTOR3* pOut, PLANE p, VECTOR3* pV0, VECTOR3* pV1, VECTOR3*
 		tUnder	=	DotProduct( &V, &p.v3Up);
 		if( tUnder <= 0.00001f && tUnder >= -0.00001f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지가 평면과 만난다고 판정되었지만 평면이랑 엣지랑 평행할때. 말도 안되는 경우다.
 			goto lbHere1;
 		}
 		t		=	-1.0f * (DotProduct( pV0, &p.v3Up) + p.D) / tUnder;
 		if( t > 1.0f || t < 0.0f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지와 평면이 만난다고 판정되었지만, 엄한데서 만났다 판정이 날때. 말도 안되는 경우다.
 			goto lbHere1;
 		}
@@ -83,14 +84,14 @@ lbHere1:
 		tUnder	=	DotProduct( &V, &p.v3Up);
 		if( tUnder <= 0.00001f && tUnder >= -0.00001f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지가 평면과 만난다고 판정되었지만 평면이랑 엣지랑 평행할때. 말도 안되는 경우다.
 			goto	lbHere2;
 		}
 		t		=	-1.0f * (DotProduct( pV1, &p.v3Up) + p.D) / tUnder;
 		if( t > 1.0f || t < 0.0f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지와 평면이 만난다고 판정되었지만, 엄한데서 만났다 판정이 날때. 말도 안되는 경우다.
 			goto	lbHere2;
 		}
@@ -114,14 +115,14 @@ lbHere2:
 		tUnder	=	DotProduct( &V, &p.v3Up);
 		if( tUnder <= 0.00001f && tUnder >= -0.00001f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지가 평면과 만난다고 판정되었지만 평면이랑 엣지랑 평행할때. 말도 안되는 경우다.
 			goto	lbHere3;
 		}
 		t		=	-1.0f * (DotProduct( pV2, &p.v3Up) + p.D) / tUnder;
 		if( t > 1.0f || t < 0.0f)
 		{
-			_asm int 3;
+			__debugbreak();
 			// 엣지와 평면이 만난다고 판정되었지만, 엄한데서 만났다 판정이 날때. 말도 안되는 경우다.
 			goto	lbHere3;
 		}
@@ -214,7 +215,7 @@ lbHere3:
 			else
 			{
 				// 그냥 통과하면 곤란하지.?
-				_asm int 3;
+				__debugbreak();
 			}
 
 			return	1;
@@ -307,19 +308,19 @@ lbHere3:
 			else		
 			{
 				// 그냥 통과하면 곤란하지.?
-				_asm int 3;
+				__debugbreak();
 			}
 			return	2;
 			break;
 #ifdef	_DEBUG
 		case	3:
 		default:		// 이런일은 없지. 세개 다 잘린다거나 하는.. -_-;
-			_asm int 3;
+			__debugbreak();
 #endif
 	}
 
 #ifdef	_DEBUG
-	_asm int 3;	// 이까지 별 일 없이 빠지는것도 곤란.
+	__debugbreak();	// 이까지 별 일 없이 빠지는것도 곤란.
 #endif
 	return	0;
 }

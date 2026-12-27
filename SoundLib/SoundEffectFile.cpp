@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // SoundEffectFile.cpp: implementation of the CSoundEffectFile class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -35,13 +36,13 @@ DWORD CSoundEffectFile::Release()
 	{
 //		OutputDebugString("만든 사람을 부르시오. -_-;");
 		OutputDebugString("Call me -_-;\n");
-		_asm int 3;
+		__debugbreak();
 	}
 	if( m_dwRefCount > 0x00ffffff)
 	{
 //		OutputDebugString("만든 사람을 부르시오. -_-;");
 		OutputDebugString("Call me -_-;");
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -120,7 +121,7 @@ void CSoundEffectFile::Delete()
 
 	if( m_dwRefCount != 0)
 	{
-		_asm int 3;				// 아직 릴리즈가 덜됬다.
+		__debugbreak();				// 아직 릴리즈가 덜됬다.
 		m_dwRefCount	=	0;
 	}
 

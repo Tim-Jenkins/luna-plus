@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "stdafx.h"
 #include "GameIn.h"
 //#ifdef _CHEATENABLE_
@@ -721,7 +722,7 @@ void CGameIn::UserConn_NetworkMsgParse(BYTE Protocol,void* pMsg)
 	case MP_USERCONN_NPC_ADD:					UserConn_Npc_Add( pMsg ) ;									break;
 	case MP_USERCONN_GRIDINIT:					UserConn_GridInit() ;										break;
 	case MP_USERCONN_GAMEIN_ACK:				UserConn_GameIn_Ack( pMsg ) ;								break;
-	case MP_USERCONN_GAMEIN_NACK:				__asm int 3;												break;
+	case MP_USERCONN_GAMEIN_NACK:				__debugbreak();												break;
 	case MP_USERCONN_CHARACTER_ADD:				UserConn_Character_Add( pMsg ) ;							break;
 	case MP_USERCONN_MONSTER_ADD:				UserConn_Monster_Add( pMsg ) ;								break;	
 	case MP_USERCONN_BOSSMONSTER_ADD:			UserConn_BossMonster_Add( pMsg ) ;							break;	

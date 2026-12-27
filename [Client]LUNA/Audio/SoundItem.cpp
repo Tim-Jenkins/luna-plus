@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // SoundItem.cpp: implementation of the CSoundItem class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -61,7 +62,7 @@ CSound* CSoundItem::CreateSound(DWORD objectIndex)
 		SOUND_ERROR_CODE herr = g_pSoundLib->CreateSoundEffectFile(&m_hSoundFile,m_szFileName);
 		if(herr != SOUND_ERROR_NOERROR)
 		{
-//			_asm int 3;
+//			__debugbreak();
 			return NULL;
 		}
 	}

@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "cHousingMgr.h"
 
 #include "MouseCursor.h"
@@ -3151,7 +3152,7 @@ BOOL cHousingMgr::CanInstallFunitureToField()
 				{
 					if(dwDecoColDescNum >= MAX_COLLISION_DESC_NUM)
 					{
-						__asm int 3;
+						__debugbreak();
 						break;
 					}
 
@@ -3172,7 +3173,7 @@ BOOL cHousingMgr::CanInstallFunitureToField()
 				{
 					if(dwDestColDescNum >= MAX_COLLISION_DESC_NUM)
 					{
-						__asm int 3;
+						__debugbreak();
 						break;
 					}
 

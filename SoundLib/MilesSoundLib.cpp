@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // MilesSoundLib.cpp: implementation of the CMilesSoundLib class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -138,7 +139,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::Init(DWORD dwMaxSoundFileCount, DWORD 
 	bIndexCreator	=	ICInitialize( m_hSoundFileIndexCreator, m_dwMaxSoundFileCount);
 	if( bIndexCreator == FALSE)
 	{
-		_asm int 3;			// critical
+		__debugbreak();			// critical
 	}
 	// 해쉬.
 	m_hSoundFileHash	=	VBHCreate();
@@ -148,7 +149,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::Init(DWORD dwMaxSoundFileCount, DWORD 
 	{
 //		OutputDebugString("CMilesSoundLib::Init()	이펙트 파일용 해쉬 생성 실패.\n");
 		OutputDebugString("CMilesSoundLib::Init()	Failed to create Effect file hash.\n");
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -161,7 +162,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::Init(DWORD dwMaxSoundFileCount, DWORD 
 	{
 //		OutputDebugString("CMilesSoundLib::Init()	이펙트 파일용 스테이틱 메모리 풀 생성 실패.\n");
 		OutputDebugString("CMilesSoundLib::Init()	Failed to create static memory pool for effect file.\n");
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 	
@@ -181,7 +182,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::Init(DWORD dwMaxSoundFileCount, DWORD 
 	{
 //		OutputDebugString("CMilesSoundLib::Init()	이펙트용 인덱스 크리에이터 생성 실패.\n");
 		OutputDebugString("CMilesSoundLib::Init()	Failed to create index creator for effect.\n");
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -192,7 +193,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::Init(DWORD dwMaxSoundFileCount, DWORD 
 	{
 //		OutputDebugString("CMilesSoundLib::Init()	이펙트용 스테이틱 메모리 풀 생성 실패.\n");
 		OutputDebugString("CMilesSoundLib::Init()	Failed to create static memory pool for effect.\n");
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -220,7 +221,7 @@ void _stdcall CMilesSoundLib::SetListener( VECTOR3* pPosition, VECTOR3* pAngle)
 {
 #ifdef	_DEBUG
 	if( pPosition == 0 || pAngle == 0)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	m_vListenerPos	=	*pPosition;
@@ -255,7 +256,7 @@ void _stdcall CMilesSoundLib::SetListener( VECTOR3* pPosition, VECTOR3* pAngle)
 //	SetRotationXMatrix( &m_mListenerRev, -1.0f * m_vListenerAng.y);
 	
 
-_asm nop
+__nop();
 
 
 
@@ -335,7 +336,7 @@ DWORD _stdcall CMilesSoundLib::ReleaseAllSoundEffect(void)
 	}
 
 	if( dwRemainedCount != 0)
-		_asm int 3;
+		__debugbreak();
 
 	return	dwCount;
 }
@@ -371,14 +372,14 @@ DWORD _stdcall CMilesSoundLib::ReleaseAllSoundFile(void)
 			dwRemainedCount--;
 
 			if( dwRemainedCount != m_dwSoundFileCount)
-				_asm int 3;
+				__debugbreak();
 		}
 		else
-			_asm nop;
+			__nop();
 	}
 
 	if( dwRemainedCount != 0)
-		_asm int 3;
+		__debugbreak();
 
 	return	dwCount;
 }
@@ -395,7 +396,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::SoundEffect를 다 해제하지 않았다.\n");
 			OutputDebugString( "IMilesSoundLib::SoundEffect resource did not fully released.\n");
-			_asm int 3;
+			__debugbreak();
 		}
 
 		// 사운드 이펙트 디버깅용 버퍼.
@@ -408,7 +409,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::m_hSoundEffectIndexCreator 에서 갖고 있던 인덱스들이 다 해제가 안됬다. 사람을 부르시오");
 			OutputDebugString( "IMilesSoundLib::m_hSoundEffectIndexCreator Index did not fully released. internal error. call me. -_-;.\n");
-			_asm int 3;
+			__debugbreak();
 		}
 		// 사운드 이펙트 디버깅용 인덱스크리에이터 지운다.
 		ICRelease( m_hSoundEffectIndexCreator);
@@ -429,7 +430,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::Sound Effect File을 모두 해제하지 않았다.");
 			OutputDebugString( "IMilesSoundLib::Sound Effect File did not fully released.\n");
-			_asm int 3;
+			__debugbreak();
 		}
 		// 사운드 파일 포인터 버퍼를 지운다.
 		delete	m_ppSoundFileBuffer;
@@ -438,7 +439,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::m_hSoundFileIndexCreator이 널이다. 사람을 부르시오.\n");
 			OutputDebugString( "IMilesSoundLib::m_hSoundFileIndexCreator is NULL. call me -_-;\n");
-			_asm int 3;// 어쩌라고오. =_=;
+			__debugbreak();// 어쩌라고오. =_=;
 		}
 		// 사운드 파일용 인덱스 메니져에서 파일이 다 날라갔나 검사.
 		DWORD dwRemainedSoundFileCount	=	ICGetIndexNum( m_hSoundFileIndexCreator);
@@ -446,7 +447,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::m_hSoundFileIndexCreator 에서 갖고 있던 인덱스들이 다 해제가 안됬다. 사람을 부르시오");
 			OutputDebugString( "IMilesSoundLib::m_hSoundFileIndexCreator index did not fully released. call me -_-;\n");
-			_asm int 3;
+			__debugbreak();
 		}
 		// 사운드 파일용 인덱스 메니져를 날린다.
 		ICRelease( m_hSoundFileIndexCreator);
@@ -456,7 +457,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::m_hSoundFileHash 이 널이다. 사람을 부르시오.");
 			OutputDebugString( "IMilesSoundLib::m_hSoundFileHash is NULL. call me -_-;\n");
-			_asm int 3;
+			__debugbreak();
 		}
 		// 사운드 파일용 해쉬에 남은것 검사.
 		DWORD*	pdwItemList	=	new	DWORD[m_dwMaxSoundFileCount];
@@ -465,7 +466,7 @@ void _stdcall CMilesSoundLib::Delete()
 		{
 //			OutputDebugString( "IMilesSoundLib::m_hSoundFileHash 에서 갖고 있던 아이템이 다 안날아갔다. 사람을 부르시오.");
 			OutputDebugString( "IMilesSoundLib::m_hSoundFileHash did not fully released. call me -_-;\n");
-			_asm int 3;
+			__debugbreak();
 		}
 		delete[]	pdwItemList;
 		// 사운드 파일용 해쉬를 날린다.
@@ -538,7 +539,7 @@ void CMilesSoundLib::ShutdownBGMDriver()
 {
 	if( m_BGMDriver == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 	AIL_close_digital_driver(	m_BGMDriver);
 	
@@ -606,13 +607,13 @@ void _stdcall CMilesSoundLib::SetBGMVolume( float fVolume)
 	{
 //		OutputDebugString("CMilesSoundLib::SetBGMVolume() 볼륨이 허용치 범위를 넘어섰다.");
 		OutputDebugString("CMilesSoundLib::SetBGMVolume() over hit the max volume.\n");
-		_asm int 3;
+		__debugbreak();
 	}
 
 	if( !m_BGMHandle)
 	{
 //		OutputDebugString("BGM이 플레이되고 있지 않은 상황에서 CMilesSoundLib::SetBGMVolume() 이 호출되었다.");
-//		_asm int 3;
+//		__debugbreak();
 		m_fBGMVolume	=	fVolume;
 	}
 	else
@@ -740,7 +741,7 @@ lbFinish:
 
 
 
-	_asm nop;
+	__nop();
 	return	TRUE;
 	
 }
@@ -762,7 +763,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 	// 혹시 널인가? -_-;
 	if( szFileName == 0 || pOutHandle == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	SOUND_ERROR_INVALID_ARGUMENT;
 	}
 #endif
@@ -772,7 +773,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 #ifdef		_DEBUG
 	if( iStrLen > MAX_PATH)
 	{
-		_asm int 3;
+		__debugbreak();
 		return	SOUND_ERROR_INVALID_ARGUMENT;
 	}
 #endif
@@ -787,7 +788,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 	DWORD		dwHashReturn	=	VBHSelect( m_hSoundFileHash, &dwHashIndex, 1, szFileName, iStrLen);
 #ifdef		_DEBUG
 	if( dwHashReturn >= 2)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	if ( dwHashReturn)
@@ -819,7 +820,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 		dwResult	=	pFile->Create( szFileName, hHashHandle, dwNewIndex, this);
 #ifdef			_DEBUG
 		if( dwResult == SOUND_ERROR_INVALID_ARGUMENT)
-			_asm int 3;				// 중대한 에러.
+			__debugbreak();				// 중대한 에러.
 #endif
 		if( dwResult == SOUND_ERROR_UNABLE_OPEN_FILE)
 		{
@@ -832,7 +833,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 			bResult	=	VBHDelete( m_hSoundFileHash, hHashHandle);
 			if( bResult == FALSE)
 			{
-				_asm int 3;
+				__debugbreak();
 			}
 			// 인덱스에서 릴리즈.
 			ICFreeIndex( m_hSoundFileIndexCreator, dwNewIndex+1);
@@ -874,17 +875,17 @@ void CMilesSoundLib::ReleaseSoundEffectFile(SOUND_FILE_HANDLE hFile)
 #ifdef	_DEBUG
 		if( hFile == 0 || (DWORD)hFile == 0xcccccccc || (DWORD)hFile == 0xdddddddd || (DWORD)hFile == 0xcdcdcdcd)
 		{
-			_asm int 3;
+			__debugbreak();
 			return	;
 		}
 		if( m_dwSoundFileCount == 0)
 		{
-			_asm int 3;
+			__debugbreak();
 			return	;
 		}
 		bResult		=	IsValidFileHandle( hFile);
 		if( bResult == FALSE)
-			_asm int 3;
+			__debugbreak();
 
 #endif
 
@@ -965,7 +966,7 @@ lbStartFindDriver:
 	enumDriver	=	AIL_enumerate_3D_providers( &next, &dest, &name);
 	if( enumDriver == 0)
 	{
-		_asm nop;
+		__nop();
 		// 더이상 남은 드라이버가 없다. 찾기 실패.
 		return	0;
 	}
@@ -1019,19 +1020,19 @@ void CMilesSoundLib::DeletingSoundEffect( DWORD dwEffectIndex, CSoundEffect* pEf
 #ifdef	_DEBUG
 	if( dwEffectIndex	>=	m_dwMaxSoundEffectCount)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 	if( m_dwSoundEffectCount == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 	if( pEffect == 0)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 	if( m_ppSoundEffectBuffer[dwEffectIndex] != pEffect)
 	{
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 
@@ -1081,7 +1082,7 @@ void CMilesSoundLib::SoundEffectSetPosition(VECTOR3 *pOutPos, CSoundEffect *pEff
 
 void _stdcall CMilesSoundLib::Run()
 {
-		_asm nop;			// 아직 아무것도...
+		__nop();			// 아직 아무것도...
 //	m_dwMaxVoiceCount	=	30;
 
 }
@@ -1101,7 +1102,7 @@ void CMilesSoundLib::Check(void)
 		}
 	}
 	if( dwCount != m_dwSoundEffectCount)
-		_asm int 3;
+		__debugbreak();
 
 	dwCount	=	0;
 	for( i = 0; i < m_dwMaxSoundFileCount; i++)
@@ -1110,12 +1111,12 @@ void CMilesSoundLib::Check(void)
 		{
 			dwRef	=	m_ppSoundFileBuffer[i]->GetRef();
 			if( dwRef == 0)
-				_asm nop;
+				__nop();
 			dwCount++;
 		}
 	}
 	if( dwCount != m_dwSoundFileCount)
-		_asm int 3;
+		__debugbreak();
 
 
 }
@@ -1128,12 +1129,12 @@ void CMilesSoundLib::DeleteSoundEffectFile(SOUND_FILE_HANDLE hFile)
 #ifdef	_DEBUG
 		if( hFile == 0 || (DWORD)hFile == 0xcccccccc || (DWORD)hFile == 0xdddddddd || (DWORD)hFile == 0xcdcdcdcd)
 		{
-			_asm int 3;
+			__debugbreak();
 			return	;
 		}
 		bResult		=	IsValidFileHandle( hFile);
 		if( bResult == FALSE)
-			_asm int 3;
+			__debugbreak();
 #endif
 	
 	DWORD	dwIndex;
@@ -1146,7 +1147,7 @@ void CMilesSoundLib::DeleteSoundEffectFile(SOUND_FILE_HANDLE hFile)
 	if( dwRelease != 0)
 	{
 		OutputDebugString("만든 사람을 부르시오. -_-;");
-		_asm int 3;
+		__debugbreak();
 		return	;
 	}
 #endif
@@ -1171,7 +1172,7 @@ void CMilesSoundLib::DeleteSoundEffectFile(SOUND_FILE_HANDLE hFile)
 
 
 		
-	_asm nop;
+	__nop();
 }
 
 // 샘플 풀을 얼록 하고, 관련 자료구조 만든다.
@@ -1182,7 +1183,7 @@ void CMilesSoundLib::AllocSamplePool()
 	AIL_3D_provider_attribute( m_3DDriver, "Maximum supported samples", &max_3D_samples );	
 
 	if( max_3D_samples == 0)
-		_asm int 3;
+		__debugbreak();
 
 	// 최대 갯수에서 하나 빼야하나.? 혹시 음악이 나오면 하나 빼줘야 하는거 아닌가 모르겠네. -_-;
 	max_3D_samples--;
@@ -1209,7 +1210,7 @@ void CMilesSoundLib::AllocSamplePool()
 		}
 		else
 		{
-			_asm int 3;  // 이기 뭐꼬? 주어진 샘플 갯수보다 더 생성이 안되네?
+			__debugbreak();  // 이기 뭐꼬? 주어진 샘플 갯수보다 더 생성이 안되네?
 			m_dwMaxSamplePoolCount	=	i;
 			break;
 		}
@@ -1219,7 +1220,7 @@ void CMilesSoundLib::AllocSamplePool()
 	if( i == 0)
 	{
 		// 한개도 만들지 못했을 경우.
-		_asm int 3;
+		__debugbreak();
 	}
 #endif
 	
@@ -1230,7 +1231,7 @@ void CMilesSoundLib::AllocSamplePool()
 #ifdef			_DEBUG
 	if( bIndexCreator == FALSE)
 	{
-		_asm int 3;			// critical
+		__debugbreak();			// critical
 	}
 #endif
 
@@ -1252,7 +1253,7 @@ void CMilesSoundLib::ReleaseSamplePool()
 	{
 		DWORD dwRemainedSample	=	ICGetIndexNum( m_hSamplePoolIndexCreator);
 		if( dwRemainedSample != 0)
-			_asm int 3;			// 모든 인덱스가 해제된게 아니다.
+			__debugbreak();			// 모든 인덱스가 해제된게 아니다.
 
 		ICRelease( m_hSamplePoolIndexCreator);
 		m_hSamplePoolIndexCreator	=	0;
@@ -1264,7 +1265,7 @@ void CMilesSoundLib::ReleaseSamplePool()
 		for( DWORD i = 0; i < m_dwMaxSamplePoolCount; i++)
 		{
 			if( m_pSamplePool[i] == 0)
-				_asm int 3;					// 디버그용 혹시 널이면???
+				__debugbreak();					// 디버그용 혹시 널이면???
 
 			AIL_release_3D_sample_handle( m_pSamplePool[i]);
 			m_pSamplePool[i]		=	0;
@@ -1299,7 +1300,7 @@ BOOL CMilesSoundLib::AllocSampleToSoundEffect(H3DSAMPLE *phOutSample, DWORD *pdw
 	DWORD		dwNewIndex	=	ICAllocIndex( m_hSamplePoolIndexCreator) - 1;	// 1베이스.
 #ifdef			_DEBUG
 	if( dwNewIndex == 0xffffffff)
-		_asm int 3;
+		__debugbreak();
 #endif
 
 	*pdwOutIndex	=	dwNewIndex;

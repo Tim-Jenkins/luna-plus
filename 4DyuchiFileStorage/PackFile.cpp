@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // PackedFile.cpp: implementation of the CPackFile class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -163,7 +164,7 @@ lb_create_file:
 			char	szErrTxt[128];
 			wsprintf(szErrTxt,"\n %s Courrupted\n",szPackFileName);
 			OutputDebugString(szErrTxt);
-			__asm int 3
+			__debugbreak();
 #endif
 			goto lb_return;
 		}
@@ -177,7 +178,7 @@ lb_create_file:
 			char	szErrTxt[128];
 			wsprintf(szErrTxt,"\n Fail to m_pStorage->AddFileToPackFile() \n");
 			OutputDebugString(szErrTxt);
-			__asm int 3
+			__debugbreak();
 #endif
 		}
 	
@@ -390,7 +391,7 @@ BOOL CPackFile::EndCreatePackFile(LOAD_CALLBACK_FUNC pCallBackFunc)
 #ifdef _DEBUG
 			
 			if (memcmp(pszFileName,pDesc->pszFileName,pDesc->dwFileNameLen))
-				__asm int 3
+				__debugbreak();
 #endif
 			
 
@@ -478,7 +479,7 @@ BOOL CPackFile::ExtractFile(FSFILE_DESC* pfsDesc)
 	BOOL	bResult = FALSE;
 	if (!pfsDesc->bSourceFromPackFile)
 	{
-		__asm int 3
+		__debugbreak();
 		goto lb_return;
 	}
 
@@ -548,7 +549,7 @@ void CPackFile::Cleanup()
 	{
 #ifdef _DEBUG
 		if (m_pfsHead->pOwnerPackFile != this)
-			__asm int 3
+			__debugbreak();
 #endif
 
 		m_pStorage->RemoveFileFromPackFile(m_pfsHead);

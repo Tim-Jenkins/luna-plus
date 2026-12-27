@@ -437,7 +437,7 @@ void CObject::AddObjectEffect(DWORD KeyValue,OBJECTEFFECTDESC* EffectNumArray,WO
 
 	m_StateEffectList.StartGetMultiData(KeyValue);
 	// 100111 LUJ, 기존 이펙트가 있는지 검사한다
-	while((heff = (HEFFPROC)m_StateEffectList.GetMultiData()) != NULL)
+	while((heff = (HEFFPROC)(DWORD_PTR)m_StateEffectList.GetMultiData()) != NULL)
 	{
 		EFFECTMGR->IncEffectRefCount(heff);
 		break;
@@ -462,7 +462,7 @@ void CObject::AddObjectEffect(DWORD KeyValue,OBJECTEFFECTDESC* EffectNumArray,WO
 			continue;
 
 		m_StateEffectList.Add(
-			LPVOID(heff),
+			LPVOID(DWORD_PTR(heff)),
 			KeyValue);
 	}
 }
@@ -476,19 +476,19 @@ void CObject::RemoveObjectEffect(DWORD KeyValue)
 	
 	cPtrList list;
 
-	while((heff = (HEFFPROC)m_StateEffectList.GetMultiData()) != NULL)
+	while((heff = (HEFFPROC)(DWORD_PTR)m_StateEffectList.GetMultiData()) != NULL)
 	{
 		if(EFFECTMGR->ForcedEndEffect(heff) == TRUE)
 		{
 //			m_StateEffectList.RemoveCurMultiData();
-			list.AddTail((void*)KeyValue);
+			list.AddTail((void*)(DWORD_PTR)KeyValue);
 		}
 	}
 
 	PTRLISTPOS pos = list.GetHeadPosition();
 	while( pos )
 	{
-		DWORD k = (HEFFPROC)list.GetNext(pos);
+		DWORD k = (DWORD)(DWORD_PTR)list.GetNext(pos);
 		m_StateEffectList.Remove(k);
 	}
 	list.RemoveAll();
@@ -498,7 +498,7 @@ void CObject::RemoveAllObjectEffect()
 {
 	HEFFPROC heff;
 	m_StateEffectList.SetPositionHead();
-	while((heff = (HEFFPROC)m_StateEffectList.GetData()) != NULL)
+	while((heff = (HEFFPROC)(DWORD_PTR)m_StateEffectList.GetData()) != NULL)
 	{
 		while(EFFECTMGR->ForcedEndEffect(heff) == FALSE)
 		{}
@@ -516,7 +516,7 @@ void CObject::Die(CObject* pAttacker,BOOL bFatalDamage,BOOL bCritical, BOOL bDec
 
 BOOL CObject::IsNpcMark( DWORD dwValue )
 {
-	HEFFPROC heff = (HEFFPROC)m_StateEffectList.GetData( dwValue );
+	HEFFPROC heff = (HEFFPROC)(DWORD_PTR)m_StateEffectList.GetData( dwValue );
 	if( heff )
 		return TRUE;
 	return FALSE;

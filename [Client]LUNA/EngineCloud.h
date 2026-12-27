@@ -35,7 +35,7 @@ public:
 	BOOL Init(DWORD CloudNum,float x,float z);
 	void Release();
 
-	friend DWORD __stdcall MHCloudPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData);
+	friend DWORD __stdcall MHCloudPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
 };
 
 #endif // !defined(AFX_ENGINECLOUD_H__4A9669C4_B5F4_402E_BE45_EEA5FEB9388C__INCLUDED_)

@@ -310,6 +310,7 @@ int main()
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "TESTMSGID", unsigned(sizeof(TESTMSGID)), "TESTMSGID");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "stTime64t", unsigned(sizeof(stTime64t)), "stTime64t");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "tagServerTraffic", unsigned(sizeof(tagServerTraffic)), "tagServerTraffic");
+	printf("%s\n", "#ifndef _CLIENT_ // ServerGameStruct.h: messages between the servers, which the client doesn't include");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSGEXECUTESERVER", unsigned(sizeof(MSGEXECUTESERVER)), "MSGEXECUTESERVER");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSGMC", unsigned(sizeof(MSGMC)), "MSGMC");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSGMONITORTOOLALLSTATE", unsigned(sizeof(MSGMONITORTOOLALLSTATE)), "MSGMONITORTOOLALLSTATE");
@@ -325,6 +326,7 @@ int main()
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSG_PWRUP_BOOTUP", unsigned(sizeof(MSG_PWRUP_BOOTUP)), "MSG_PWRUP_BOOTUP");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSG_PWRUP_CONNECT_ACK", unsigned(sizeof(MSG_PWRUP_CONNECT_ACK)), "MSG_PWRUP_CONNECT_ACK");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "MSG_PWRUP_CONNECT_SYN", unsigned(sizeof(MSG_PWRUP_CONNECT_SYN)), "MSG_PWRUP_CONNECT_SYN");
+	printf("%s\n", "#endif");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "CSHFamilyManager::PACKET_ADD_MEMBER", unsigned(sizeof(CSHFamilyManager::PACKET_ADD_MEMBER)), "CSHFamilyManager::PACKET_ADD_MEMBER");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "CSHFamilyManager::PACKET_FAMILY", unsigned(sizeof(CSHFamilyManager::PACKET_FAMILY)), "CSHFamilyManager::PACKET_FAMILY");
 	printf("static_assert(sizeof(%s) == %u, \"%s changed size: the wire format would break\");\n", "CSHFamilyManager::PACKET_FAMILY_EMBLEM", unsigned(sizeof(CSHFamilyManager::PACKET_FAMILY_EMBLEM)), "CSHFamilyManager::PACKET_FAMILY_EMBLEM");

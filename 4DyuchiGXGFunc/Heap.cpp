@@ -188,7 +188,7 @@ BOOL CHeap::Initialize(void* pMassMemory,DWORD dwMassMemorySize,DWORD dwMaxBlock
 		pMemDesc->pMemory = pMem;
 
 #ifdef _DEBUG
-		if ((DWORD)pMemDesc->pMemory + pMemDesc->dwSize > dwMassMemorySize + (DWORD)m_pMassMemory)
+		if (pMemDesc->pMemory + pMemDesc->dwSize > m_pMassMemory + dwMassMemorySize)
 			__debugbreak();
 #endif
 		pMemDesc->pSearchHandle = m_blockSearch.InsertItem(pMemDesc->dwSize,pMemDesc);
@@ -279,10 +279,10 @@ void* CHeap::Alloc(DWORD* pdwErrorCode,DWORD dwSize,BOOL bAlign)
 		pNewMemDesc->pMemory = pMemDesc->pMemory + dwSize;
 
 #ifdef _DEBUG
-		if ((DWORD)pMemDesc->pMemory + dwSize > m_dwMemorySize + (DWORD)m_pMassMemory)
+		if (pMemDesc->pMemory + dwSize > m_pMassMemory + m_dwMemorySize)
 			__debugbreak();
 
-		if ((DWORD)pNewMemDesc->pMemory + (DWORD)iAvlSize > m_dwMemorySize + (DWORD)m_pMassMemory)
+		if (pNewMemDesc->pMemory + (DWORD)iAvlSize > m_pMassMemory + m_dwMemorySize)
 			__debugbreak();
 
 
@@ -367,7 +367,7 @@ void CHeap::Free(void* pMem)
 		pMemDesc->pMemory = pMemDescFront->pMemory;
 
 #ifdef _DEBUG
-		if ((DWORD)pMemDesc->pMemory + pMemDesc->dwSize > m_dwMemorySize + (DWORD)m_pMassMemory)
+		if (pMemDesc->pMemory + pMemDesc->dwSize > m_pMassMemory + m_dwMemorySize)
 			__debugbreak();
 #endif
 			

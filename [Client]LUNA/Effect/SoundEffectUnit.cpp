@@ -21,7 +21,7 @@ CSoundEffectUnit::~CSoundEffectUnit()
 
 void CSoundEffectUnit::Initialize(CEffectUnitDesc* pEffectUnitDesc,EFFECTPARAM* pEffectParam)
 {
-	m_dwSoundKey = 0 ;
+	m_pSound = 0 ;
 
 	CEffectUnit::Initialize(pEffectUnitDesc,pEffectParam);
 }
@@ -34,15 +34,15 @@ void CSoundEffectUnit::DoOn(EFFECTPARAM* pParam,TARGETSET* pObject)
 {
 	CSoundEffectUnitDesc* pDesc = (CSoundEffectUnitDesc*)m_pEffectUnitDesc;
 
-	m_dwSoundKey = DWORD(AUDIOMGR->Play(
+	m_pSound = AUDIOMGR->Play(
 		pDesc->m_SoundNum,
-		pObject->pTarget->GetID()));
+		pObject->pTarget->GetID());
 }
 
 //090901 pdy 이팩트 Hide처리 추가
 void CSoundEffectUnit::SetHide( BOOL bHide )
 {
-	CSound* pSound = AUDIOMGR->GetSound( m_dwSoundKey ) ;
+	CSound* pSound = AUDIOMGR->GetSound( m_pSound ) ;
 
 	if( pSound && pSound->IsPlaying() )
 	{

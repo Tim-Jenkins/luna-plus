@@ -75,7 +75,7 @@ void CEngineEffect::Release()
 	CEngineObject::Release();
 }
 
-DWORD __stdcall MHEffectPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData)
+DWORD __stdcall MHEffectPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData)
 {
 	CEngineEffect* pObject = (CEngineEffect*)pData;
 	if(pObject == NULL)

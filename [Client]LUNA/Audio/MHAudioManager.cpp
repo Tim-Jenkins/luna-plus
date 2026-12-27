@@ -19,7 +19,6 @@ GLOBALTON(CMHAudioManager);
 CMHAudioManager::CMHAudioManager()
 {
 	g_pSoundLib	= NULL;
-	m_SoundTable.Initialize(32);
 
 	m_MasterVolume = 1;
 	m_BGMVolume = 1;
@@ -177,16 +176,7 @@ void CMHAudioManager::Terminate()
 {
 	m_bIsBGMPlaying = FALSE;
 
-	m_SoundTable.SetPositionHead();
-
-	while(CSound* sound = m_SoundTable.GetData())
-	{
-		sound->Stop();
-		SAFE_DELETE(
-			sound);
-	}
-
-	m_SoundTable.RemoveAll();
+	StopAll();
 	mSoundItemContainer.clear();
 
 	if( g_pSoundLib )
@@ -224,7 +214,7 @@ CSound*	CMHAudioManager::Play(SNDIDX idx, DWORD objectIndex)
 	pSound->Play();
 	pSound->SetVolume(GetSoundVolume(pSound->GetEachSoundVolume()));
 
-	m_SoundTable.Add(pSound,(DWORD)pSound);
+	m_SoundTable.insert(pSound);
 	return pSound;
 }
 void	CMHAudioManager::Stop( CSound* pSound )
@@ -232,12 +222,10 @@ void	CMHAudioManager::Stop( CSound* pSound )
 	if(g_pSoundLib == NULL)
 		return;
 
-	if(CSound* const sound = m_SoundTable.GetData(DWORD(pSound)))
+	if(m_SoundTable.erase(pSound))
 	{
 		pSound->Stop();
-		m_SoundTable.Remove(
-			DWORD(pSound));
-		delete sound;
+		delete pSound;
 	}
 }
 
@@ -361,38 +349,36 @@ void CMHAudioManager::Process()
 		}
 	}
 
-	m_SoundTable.SetPositionHead();
-
-	for(CSound* sound = m_SoundTable.GetData();
-		0 < sound;
-		sound = m_SoundTable.GetData())
+	for(std::set<CSound*>::iterator it = m_SoundTable.begin();
+		m_SoundTable.end() != it;)
 	{
+		CSound* sound = *it;
+
 		if(FALSE == sound->Process())
 		{
+			++it;
 			continue;
 		}
 
 		sound->Stop();
-		m_SoundTable.Remove(
-			DWORD(sound));
+		it = m_SoundTable.erase(it);
 		SAFE_DELETE(
 			sound);
 	}
 }
 void CMHAudioManager::StopAll()
 {
-	m_SoundTable.SetPositionHead();
-
-	for(CSound* sound = m_SoundTable.GetData();
-		0 < sound;
-		sound = m_SoundTable.GetData())
+	for(std::set<CSound*>::iterator it = m_SoundTable.begin();
+		m_SoundTable.end() != it;
+		++it)
 	{
+		CSound* sound = *it;
 		sound->Stop();
 		SAFE_DELETE(
 			sound);
 	}
 
-	m_SoundTable.RemoveAll();
+	m_SoundTable.clear();
 }
 void CMHAudioManager::SetListenerPosition(VECTOR3* pPos,float fAngleRad)
 {	
@@ -465,12 +451,11 @@ void CMHAudioManager::ApplyVolumeChange()
 		return;
 	}
 
-	m_SoundTable.SetPositionHead();
-
-	for(CSound* sound = m_SoundTable.GetData();
-		0 < sound;
-		sound = m_SoundTable.GetData())
+	for(std::set<CSound*>::iterator it = m_SoundTable.begin();
+		m_SoundTable.end() != it;
+		++it)
 	{
+		CSound* const sound = *it;
 		sound->SetVolume(
 			GetSoundVolume(sound->GetEachSoundVolume()));
 	}

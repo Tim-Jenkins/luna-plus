@@ -54,9 +54,9 @@ void CVehicle::Release()
 		// GetOff()를 실행하는 경우 원하는 결과를 얻을 수 없다. 직접 Detach 작업을 실행해줘야 한다
 		m_htRiderInfo.SetPositionHead();
 
-		for(DWORD dwPlayerID = DWORD(m_htRiderInfo.GetData());
+		for(DWORD dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData()));
 			0 < dwPlayerID;
-			dwPlayerID = DWORD(m_htRiderInfo.GetData()))
+			dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData())))
 		{
 			CPlayer* pPlayer = (CPlayer*)OBJECTMGR->GetObject( dwPlayerID );
 
@@ -455,7 +455,7 @@ void CVehicle::GetOn( CPlayer* pPlayer, DWORD dwSeatPos )
 			SetMotionInState( m_BaseObjectInfo.ObjectState );
 		}
 
-		m_htRiderInfo.Add( ( DWORD* )pPlayer->GetID(), dwSeatPos );			// 탑승자 추가
+		m_htRiderInfo.Add( (DWORD*)(DWORD_PTR)pPlayer->GetID(), dwSeatPos );			// 탑승자 추가
 		
 		m_EngineObject.AttachRider(
 			pPlayer->GetEngineObject(),
@@ -482,7 +482,7 @@ void CVehicle::GetOffAll()
 
 	for( DWORD seatIndex = 1; seatIndex <= script.mSeatSize; ++seatIndex )
 	{
-		CPlayer* pPlayer = (CPlayer*)OBJECTMGR->GetObject( DWORD(m_htRiderInfo.GetData( seatIndex )) );
+		CPlayer* pPlayer = (CPlayer*)OBJECTMGR->GetObject( DWORD(DWORD_PTR(m_htRiderInfo.GetData( seatIndex ))) );
 		GetOff( pPlayer, seatIndex );
 	}
 }
@@ -496,7 +496,7 @@ BOOL CVehicle::GetOff( CPlayer* pPlayer, DWORD dwSeatPos )
 		return FALSE;
 
 	// 090427 ShinJS --- Player 확인
-	DWORD dwPlayerID = (DWORD)m_htRiderInfo.GetData( dwSeatPos );
+	DWORD dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData( dwSeatPos )));
 	if( !pPlayer || 
 		pPlayer->GetObjectKind() != eObjectKind_Player || 
 		pPlayer->GetID() != dwPlayerID )
@@ -574,7 +574,7 @@ BOOL CVehicle::IsGetOn( CPlayer* pPlayer )
 	if( !pPlayer )		return FALSE;
 
 	DWORD dwSeatPos = pPlayer->GetVehicleSeatPos();
-	if( DWORD(m_htRiderInfo.GetData( dwSeatPos )) == pPlayer->GetID() )
+	if( DWORD(DWORD_PTR(m_htRiderInfo.GetData( dwSeatPos ))) == pPlayer->GetID() )
 		return TRUE;
 
 	return FALSE;
@@ -806,7 +806,7 @@ DWORD CVehicle::GetEmptySeatPos( DWORD dwPlayerID )
 			// 091214 ShinJS --- Control 좌석이 아닌 좌석 Count
 			++byPassengerCnt;
 
-			if(	DWORD(m_htRiderInfo.GetData( dwEmptyPos )) == 0 )
+			if(	DWORD(DWORD_PTR(m_htRiderInfo.GetData( dwEmptyPos ))) == 0 )
 				vEmptySeatPos.push_back( dwEmptyPos );
 		}
 	}
@@ -850,9 +850,9 @@ void CVehicle::Move_OneTarget( MOVE_ONETARGETPOS_FROMSERVER* pMsg )
 
 	m_htRiderInfo.SetPositionHead();
 
-	for(DWORD dwPlayerID = DWORD(m_htRiderInfo.GetData());
+	for(DWORD dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData()));
 		0 < dwPlayerID;
-		dwPlayerID = DWORD(m_htRiderInfo.GetData()))
+		dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData())))
 	{
 		// Master인 경우 이동처리를 직접한다
 		if( dwPlayerID == GetOwnerIndex() )
@@ -880,9 +880,9 @@ void CVehicle::StartMove( VECTOR3* pTargetPos )
 
 	m_htRiderInfo.SetPositionHead();
 
-	for(DWORD dwPlayerID = DWORD(m_htRiderInfo.GetData());
+	for(DWORD dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData()));
 		0 < dwPlayerID;
-		dwPlayerID = DWORD(m_htRiderInfo.GetData()))
+		dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData())))
 	{
 		// Master인 경우 이동처리를 직접한다
 		if( dwPlayerID == GetOwnerIndex() )
@@ -909,9 +909,9 @@ void CVehicle::MoveStop( VECTOR3* pVecPos )
 
 	m_htRiderInfo.SetPositionHead();
 
-	for(DWORD dwPlayerID = DWORD(m_htRiderInfo.GetData());
+	for(DWORD dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData()));
 		0 < dwPlayerID;
-		dwPlayerID = DWORD(m_htRiderInfo.GetData()))
+		dwPlayerID = DWORD(DWORD_PTR(m_htRiderInfo.GetData())))
 	{
 		// Master인 경우 이동처리를 직접한다
 		if( dwPlayerID == GetOwnerIndex() )

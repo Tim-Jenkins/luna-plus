@@ -1698,7 +1698,7 @@ void Friend_DlgFunc(LONG lId, void * p, DWORD we)
 
 			//친구의 이름의 주소값을 Param으로 넣자  
 			if( pBox )
-				pBox->SetParam( (DWORD)rItem->pString[0] );
+				pBox->SetParam( (DWORD_PTR)rItem->pString[0] );
 
 			OBJECTSTATEMGR->StartObjectState(HERO, eObjectState_Deal) ;
 		}
@@ -2256,7 +2256,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 			if(we == MBI_YES)
 			{
 				cMsgBox* pMsgBox = (cMsgBox*)WINDOWMGR->GetWindowForID( MBI_SELECTLOGINPOINT );				
-				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( pMsgBox->GetParam() );
+				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( DWORD(pMsgBox->GetParam()) );
 				if( pNpc )
 				{
 					g_UserInput.GetHeroMove()->SelectLoginPoint( pNpc->GetNpcUniqueIdx() );
@@ -3581,7 +3581,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 				msg.dwData1 = pVehicle->GetRequestGetOnPlayerID();
 				msg.dwData2 = pVehicle->GetID();
 				msg.dwData3 = pVehicle->GetEmptySeatPos(pVehicle->GetRequestGetOnPlayerID());
-				msg.dwData4 = messageBox->GetParam();
+				msg.dwData4 = DWORD(messageBox->GetParam());
 				NETWORK->Send(
 					&msg,
 					sizeof(msg));
@@ -3645,7 +3645,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 			msg.Protocol = MP_VEHICLE_MOUNT_ASK_SYN;
 			msg.dwObjectID = gHeroID;
 			msg.dwData1 = pVehicle->GetID();
-			msg.dwData2 = messageBox->GetParam();
+			msg.dwData2 = DWORD(messageBox->GetParam());
 			NETWORK->Send(
 				&msg,
 				sizeof(msg));
@@ -3848,7 +3848,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 			if( MBI_YES == we )
 			{
 				cMsgBox* pMsgBox = (cMsgBox*)WINDOWMGR->GetWindowForID( MBI_VISIT_LINK_PLAYER_RCLICK );				
-				CObject* pDestObj = OBJECTMGR->GetObject( pMsgBox->GetParam() );
+				CObject* pDestObj = OBJECTMGR->GetObject( DWORD(pMsgBox->GetParam()) );
 
 				if( pDestObj )
 				{
@@ -3880,7 +3880,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 			if( MBI_YES == we )
 			{
 				cMsgBox* pMsgBox = (cMsgBox*)WINDOWMGR->GetWindowForID( MBI_HOUSE_VISIT_LINK_MYHOME_AREYOUSURE );				
-				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( pMsgBox->GetParam() );
+				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( DWORD(pMsgBox->GetParam()) );
 
 				if( pNpc )
 				{
@@ -3916,7 +3916,7 @@ void MessageBox_Func( LONG lId, void * p, DWORD we )
 				}
 
 				cMsgBox* pMsgBox = (cMsgBox*)WINDOWMGR->GetWindowForID( MBI_HOUSE_VISIT_LINK_AREYOUSURE );				
-				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( pMsgBox->GetParam() );
+				CNpc* pNpc = (CNpc*)OBJECTMGR->GetObject( DWORD(pMsgBox->GetParam()) );
 				if( pNpc )
 				{
 					MSG_HOUSE_VISIT msg;

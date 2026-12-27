@@ -184,7 +184,7 @@ void CAnimalDialog::OnActionEvent(LONG id, void* p, DWORD event)
 
 int CAnimalDialog::GetImgNum( int animalKind )
 {
-	return int( imageTable.GetData( animalKind ) );
+	return int( INT_PTR( imageTable.GetData( animalKind ) ) );
 }
 
 VOID CAnimalDialog::SetAnimalImgInfo( ITEM_KIND itemKind, int imageIndex )
@@ -202,5 +202,5 @@ VOID CAnimalDialog::SetAnimalImgInfo( ITEM_KIND itemKind, int imageIndex )
 		imageTable.Remove( itemKind );
 	}
 
-	imageTable.Add( LPINT( imageIndex ), itemKind );
+	imageTable.Add( LPINT( INT_PTR( imageIndex ) ), itemKind );
 }

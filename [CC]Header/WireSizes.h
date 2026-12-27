@@ -309,6 +309,7 @@ static_assert(sizeof(TESTMSG) == 136, "TESTMSG changed size: the wire format wou
 static_assert(sizeof(TESTMSGID) == 140, "TESTMSGID changed size: the wire format would break");
 static_assert(sizeof(stTime64t) == 16, "stTime64t changed size: the wire format would break");
 static_assert(sizeof(tagServerTraffic) == 12, "tagServerTraffic changed size: the wire format would break");
+#ifndef _CLIENT_ // ServerGameStruct.h: messages between the servers, which the client doesn't include
 static_assert(sizeof(MSGEXECUTESERVER) == 30, "MSGEXECUTESERVER changed size: the wire format would break");
 static_assert(sizeof(MSGMC) == 8, "MSGMC changed size: the wire format would break");
 static_assert(sizeof(MSGMONITORTOOLALLSTATE) == 4104, "MSGMONITORTOOLALLSTATE changed size: the wire format would break");
@@ -324,6 +325,7 @@ static_assert(sizeof(MSG_PWRUP_BOOTLIST) == 9208, "MSG_PWRUP_BOOTLIST changed si
 static_assert(sizeof(MSG_PWRUP_BOOTUP) == 54, "MSG_PWRUP_BOOTUP changed size: the wire format would break");
 static_assert(sizeof(MSG_PWRUP_CONNECT_ACK) == 50, "MSG_PWRUP_CONNECT_ACK changed size: the wire format would break");
 static_assert(sizeof(MSG_PWRUP_CONNECT_SYN) == 50, "MSG_PWRUP_CONNECT_SYN changed size: the wire format would break");
+#endif
 static_assert(sizeof(CSHFamilyManager::PACKET_ADD_MEMBER) == 60, "CSHFamilyManager::PACKET_ADD_MEMBER changed size: the wire format would break");
 static_assert(sizeof(CSHFamilyManager::PACKET_FAMILY) == 72, "CSHFamilyManager::PACKET_FAMILY changed size: the wire format would break");
 static_assert(sizeof(CSHFamilyManager::PACKET_FAMILY_EMBLEM) == 536, "CSHFamilyManager::PACKET_FAMILY_EMBLEM changed size: the wire format would break");

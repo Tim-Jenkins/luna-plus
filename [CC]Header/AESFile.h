@@ -15,6 +15,8 @@ struct AESFILE_HEADER
 	DWORD	dwType;		// fileType 
 	DWORD	dwDataSize;	// data size
 };
+// The header of every AES-encrypted .bin script file (#84).
+static_assert(sizeof(AESFILE_HEADER) == 12, "AESFILE_HEADER is 12 bytes in a .bin file");
 
 
 // Bin파일 헤더버젼정보를 저장하는 배열

@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // ToolMouseStatus.cpp: implementation of the CToolMouseStatus class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -73,7 +74,7 @@ bool MToolMouseStatus::MoveMouse(DWORD dwFlag, int iMouseX, int iMouseY)
 {
 	if( mpGeometry == 0)
 	{
-		__asm int 3
+		__debugbreak();
 		// ·£´õ·¯°¡ ¾ÆÁ÷ ¼³Á¤ ¾È‰ç´Ù.
 	}
 	if( miMouseX == -1 || miMouseY == -1)

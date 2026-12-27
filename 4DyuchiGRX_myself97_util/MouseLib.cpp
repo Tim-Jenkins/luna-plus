@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 #include "stdafx.h"
 #include "../4DyuchiGRX_Common/stdafx.h"
@@ -178,6 +179,6 @@ void GetScreenXYFromXYZ( I4DyuchiGXGeometry* pGeometry, DWORD dwViewportIndex, V
 	pOutScreen->z	=	screen4.z;
 
 
-	_asm nop;
+	__nop();
 
 }

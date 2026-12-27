@@ -2265,7 +2265,7 @@ void CMacroManager::CheckToggleState( CObject* player )
 				return;
 			}
 
-			void* key = ( void* )( dialog->GetID() );
+			void* key = ( void* )( DWORD_PTR )( dialog->GetID() );
 
 			PTRLISTPOS	position = list.Find( key );
 

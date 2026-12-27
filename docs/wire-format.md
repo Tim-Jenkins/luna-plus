@@ -13,7 +13,7 @@ Because of the packing, a message changes size only if one of its fields does. T
 
 ## Size checks
 
-`[CC]Header/WireSizes.h` asserts the size of every message (340 of them) as the original 32-bit build sends it. It's compiled into the Map server through `[CC]Header/WireSizes.cpp`.
+`[CC]Header/WireSizes.h` asserts the size of every message (340 of them) as the original 32-bit build sends it. It's compiled into the Map server and the client through `[CC]Header/WireSizes.cpp`. The client doesn't include `ServerGameStruct.h`, so the asserts for its messages (between the servers) are inside `#ifndef _CLIENT_`.
 
 If a change makes a message a different size in any build, that build fails with `<name> changed size: the wire format would break`. For a 64-bit build, this means the message has a field that grew. Use a fixed-size type there instead (`DWORD`, not `size_t`).
 

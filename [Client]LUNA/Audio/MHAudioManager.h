@@ -19,7 +19,9 @@ class CSoundItem;
 
 class CMHAudioManager  
 {
-	CYHHashTable<CSound> m_SoundTable;
+	// The sounds playing. A set of pointers, not a hash table keyed by a DWORD, which can't hold
+	// a 64-bit pointer (#84).
+	std::set<CSound*> m_SoundTable;
 	void			LoadList();
 
 	float	m_MasterVolume;
@@ -77,7 +79,8 @@ public:
 	void SetBGMSoundOn( BOOL bOn )		{ m_bBGMSoundOn = bOn; }
 	void SetEffectSoundOn( BOOL bOn )	{ m_bEffectSoundOn = bOn; }
 	void PlayLastBGM();
-	CSound* GetSound( DWORD dwKey) { return m_SoundTable.GetData( dwKey ) ; } 
+	// The sound, if it's still playing, or 0.
+	CSound* GetSound( CSound* pSound ) { return m_SoundTable.end() == m_SoundTable.find( pSound ) ? 0 : pSound ; }
 	void SmoothChangeBGM(SNDIDX idx);
 };
 

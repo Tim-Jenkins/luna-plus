@@ -294,7 +294,7 @@ BOOL CAction::ExcuteAction(CHero* pOperator)
 		break;
 	case eActionKind_EquipItem:
 		{
-			CItem* pItem = ITEMMGR->GetItem((DWORD)m_pActionInfo);		
+			CItem* pItem = ITEMMGR->GetItem(DWORD(DWORD_PTR(m_pActionInfo)));		
 			if(pItem == NULL)
 				break;
 			GAMEIN->GetInventoryDialog()->UseItem(pItem);

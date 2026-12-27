@@ -131,7 +131,7 @@ void CEngineLight::SetRadius(float radius)
 	g_pExecutive->GXLSetLightDesc(m_GXLHandle,&Desc);
 }
 
-DWORD __stdcall MHLightPROC(I4DyuchiGXExecutive* pExecutive, GXLIGHT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData)
+DWORD __stdcall MHLightPROC(I4DyuchiGXExecutive* pExecutive, GXLIGHT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData)
 {
 	CEngineLight* pLight = (CEngineLight*)pData;
 	if(pLight == NULL)

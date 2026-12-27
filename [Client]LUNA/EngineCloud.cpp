@@ -117,7 +117,7 @@ void CEngineCloud::Release()
 	}
 }
 
-DWORD __stdcall MHCloudPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData)
+DWORD __stdcall MHCloudPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData)
 {
 	CEngineCloud* pObject = (CEngineCloud*)pData;
 	if(pObject == NULL)

@@ -917,7 +917,7 @@ LStartLoop:
 				++pchWordWalk;
 				++cch;
 				if ((0xE6 == *pchWordWalk) && 
-					(((unsigned long)pchWordWalk > (unsigned long)(szText+1)) && (XCharType(*(pchWordWalk-2)) & XT_THAI)))	/* MAI_YAMOK */
+					(((const char*)pchWordWalk > (const char*)(szText+1)) && (XCharType(*(pchWordWalk-2)) & XT_THAI)))	/* MAI_YAMOK */
 				{
 					++pchWordWalk;
 					++cch;
@@ -1318,7 +1318,7 @@ LCanBreakNext:
 			}
 		}
 LStoreWordLen:
-		if (((unsigned long)pchFst > (unsigned long)szText) &&		/* not a first char */
+		if (((const char*)pchFst > (const char*)szText) &&		/* not a first char */
 			fCanCat(*(pchFst-1),*pchFst,uFlags))
 		{
 			if (iBrk && rgbBrk[iBrk] == 0)
@@ -1329,7 +1329,7 @@ LStoreWordLen:
 		else
 		if (
 			(!HaveType(*pchFst,XT_ENG)) && /* not eglish */	//KES CHANGE
-		    ((unsigned long)pchFst > (unsigned long)szText) &&								/* not the first char */
+		    ((const char*)pchFst > (const char*)szText) &&								/* not the first char */
 			(XCharType(*(pchFst-1)) & XCharType(*pchFst)) &&	/* type can mearge */
 			(
 			 (

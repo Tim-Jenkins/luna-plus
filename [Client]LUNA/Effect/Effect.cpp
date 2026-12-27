@@ -190,7 +190,7 @@ CEffectUnit* CEffect::GetEffectUnit(size_t index)
 		_tprintf(
 			_T("error: %s unit(%d) isn't existed\n"),
 			m_pEffectDesc->GetFileName(),
-			index);
+			int(index));
 
 		// 100211 LUJ, 비정상 종료되지 않도록 빈 이펙트 유닛을 반환한다
 		static CEffectUnit effectUnit;

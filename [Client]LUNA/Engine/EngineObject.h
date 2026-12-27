@@ -63,8 +63,8 @@ class CObjectBase
 {
 	virtual void Process() = 0;
 
-	friend DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData);
-	friend DWORD __stdcall MHEffectPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData);
+	friend DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
+	friend DWORD __stdcall MHEffectPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
 
 public:
 	inline int GetEngineObjectType()	{	return m_EngineObjectType;	}
@@ -200,7 +200,7 @@ public:
 
 	friend class CEngineLight;
 	friend class CEngineCamera;
-	friend DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, int arg1, int arg2, void* pData);
+	friend DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
 	friend CObjectBase* GetSelectedObject(int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH , BOOL bSort = FALSE );
 	friend CObjectBase* GetSelectedObject(PICK_GXOBJECT_DESC* pDesc, int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH , BOOL bSort = FALSE  );
 	friend CObjectBase* GetSelectedObjectBoneCheck(int MouseX, int MouseY);

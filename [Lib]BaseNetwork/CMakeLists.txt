@@ -1,7 +1,7 @@
-# Converted from BaseNetwork.vcproj (Release|Win32). The client's network layer: an in-process
-# COM server that [Client]LUNA/MHNetwork.cpp loads by name with LoadLibrary("Network.dll") and
-# DllGetClassObject, so it doesn't need registering. Its .def still names it BASENETWORK, the
-# original project's output name, which only causes a harmless LNK4070 warning.
+# Converted from BaseNetwork.vcproj (Release|Win32). The client's network layer, Network.dll. The
+# client links its import library and calls CreateBaseNetwork ([Client]LUNA/MHNetwork.cpp); the
+# COM exports remain but aren't needed. Its .def still names it BASENETWORK, the original
+# project's output name, which only causes a harmless LNK4070 warning.
 add_library(BaseNetwork SHARED
   "accept.cpp"
   "BaseNetwork.cpp"
@@ -17,7 +17,6 @@ add_library(BaseNetwork SHARED
   "overlapped.cpp"
   "overlapped_recv.cpp"
   "overlapped_send.cpp"
-  "switch_que.cpp"
   "worker.cpp"
 )
 set_target_properties(BaseNetwork PROPERTIES OUTPUT_NAME "Network")

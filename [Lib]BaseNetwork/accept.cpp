@@ -9,7 +9,7 @@ unsigned int WINAPI AcceptThread(LPVOID lpVoid);
 HANDLE		g_hAcceptThread = NULL;
 BOOL		g_bEnableAccept = FALSE;
 
-BOOL StartAcceptThread(SOCKET sckListen,HWND hWnd,UINT uiMsg)
+BOOL StartAcceptThread(SOCKET sckListen)
 {
 	DWORD			dwThreadID;
 

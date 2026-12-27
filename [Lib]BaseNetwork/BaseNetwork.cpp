@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "basenetwork.h"
 #include "network.h"
-#include "struct.h"
+#include "msgproc.h"
 
 CSC_BaseNetwork::CSC_BaseNetwork() :
 m_dwRefCount( 0 )
@@ -44,10 +44,10 @@ STDMETHODIMP_(ULONG) CSC_BaseNetwork::Release(void)
 	return 0;
 }
 
-DWORD __stdcall CSC_BaseNetwork::InitNetwork(HWND hwnd, DWORD dwMaxConnect,DESC_BASENETWORK* pDesc )
+DWORD __stdcall CSC_BaseNetwork::InitNetwork(DWORD dwMaxConnect,DESC_BASENETWORK* pDesc )
 {
 	if (g_pNetwork) return 0;
-	g_pNetwork = new CNetwork( hwnd, dwMaxConnect, pDesc->wSockEventWinMsgID);
+	g_pNetwork = new CNetwork(dwMaxConnect);
 	if (!g_pNetwork) return 0;
 
 	g_pNetwork->ReceivedMsg = pDesc->ReceivedMsg;

@@ -1,6 +1,7 @@
 # Converted from "LUNA Client.vcproj" (Release|Win32), minus the web-launcher define
-# (_KOR_WEBLAUNCHER_); the anti-cheat code is gone (#5). The engine DLLs are loaded at runtime,
-# so they are build dependencies here only to keep bin/ complete.
+# (_KOR_WEBLAUNCHER_); the anti-cheat code is gone (#5). The engine DLLs but Network.dll and
+# SoundLib.dll are loaded at runtime, so they are build dependencies here only to keep bin/
+# complete.
 add_executable(LUNAClient WIN32
   "LUNAClient.cpp"
   "ClientWindow.cpp"
@@ -529,8 +530,10 @@ luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
 luna_pointer_checks(LUNAClient)
 luna_pointer_checks(LUNAClientBrowser)
 
+# The network (Network.dll): the client calls CreateBaseNetwork (MHNetwork.cpp, #87).
 target_link_libraries(LUNAClient PRIVATE
   LUNAClientBrowser
+  BaseNetwork
   comctl32 strmiids vfw32 wsock32 dxguid version
 )
 add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)

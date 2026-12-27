@@ -1,103 +1,189 @@
-#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
+// The network's I/O thread (#87).
+//
+// Each connection's socket is attached to one completion port. The thread waits on the port for
+// receives and sends to finish, and for commands from the other threads, which come as packets
+// with no OVERLAPPED. It puts what the caller must hear of (a message, a new connection, a
+// disconnection) in the message queue (main_msg_que.cpp), which the caller empties when it calls
+// SocketEventProc (msgproc.cpp).
+//
+// It used to wait on an event for each receive and send (WaitForMultipleObjects), and a second
+// thread posted a window message to the client when the queue had something in it. Completion
+// ports are what the platform layer provides on Linux and macOS (platform/src/iocp.cpp), as
+// 4DyuchiNET uses them.
 #include "stdafx.h"
 #include "worker.h"
 #include "define.h"
 #include "overlapped_recv.h"
 #include "overlapped_send.h"
 #include "main_msg_que.h"
-#include "switch_que.h"
+#include "basenetwork_asm.h"
 
-enum IE_COMMAND_TYPE
+namespace
 {
-	IE_COMMAND_BREAK = 0x00000001,
-	IE_COMMAND_COMPULSIVE_DISCONNECT = 0x00000003,
-	IE_COMMAND_ACCEPT = 0x00000002,
-	IE_COMMAND_DESTROY = 0x00000005
+	// Commands, as the byte count of a packet with no OVERLAPPED; the key carries the argument.
+	enum IE_COMMAND_TYPE
+	{
+		IE_COMMAND_COMPULSIVE_DISCONNECT = 1,	// key: the connection index
+		IE_COMMAND_ACCEPT = 2,					// key: the accepted socket
+		IE_COMMAND_DESTROY = 3
+	};
 
-};
+	// Connection indexes run from 1 to 30 (CNetwork).
+	const DWORD MAX_CONNECTION_INDEX = 30;
 
-struct		IE_COMMAND
-{
-	DWORD		m_dwIndex;
-	DWORD		m_dwType;
-};
+	// A socket's completion key: its connection index, and the connection's serial number. An
+	// index is used again as soon as it is free, so the serial tells a closed connection's late
+	// completions from a new one's.
+	ULONG_PTR MakeKey(DWORD dwIndex, DWORD dwSerial)
+	{
+		return (ULONG_PTR(dwSerial) << 8) | dwIndex;
+	}
 
-IE_COMMAND	g_IECommandAcceptThread;
-IE_COMMAND	g_IECommandMainThread;
+	// The connections the thread watches, by index. A free entry has INVALID_SOCKET. The lock is
+	// held while a completion is handled, so a connection isn't deleted while the thread uses it.
+	OVL_INFO			g_ovlInfo[MAX_CONNECTION_INDEX+1];
+	CRITICAL_SECTION	g_csOvlInfo;
 
-OVL_INFO	g_ovlInfo[32];
-HANDLE		g_hWorkerEvent[64];
-HANDLE		g_hAcceptThreadEventComplete = NULL;
-HANDLE		g_hMainThreadEventComplete = NULL;
-HANDLE		g_hWorkerThread;
+	HANDLE				g_hCompletionPort = NULL;
+	HANDLE				g_hWorkerThread = NULL;
+
+	// Stops watching a connection (with g_csOvlInfo held). FALSE if it wasn't watched.
+	BOOL Forget(DWORD dwIndex)
+	{
+		if (dwIndex > MAX_CONNECTION_INDEX || g_ovlInfo[dwIndex].m_socket == INVALID_SOCKET)
+			return FALSE;
+
+		g_ovlInfo[dwIndex].m_socket = INVALID_SOCKET;
+		g_ovlInfo[dwIndex].m_pOvlRead = NULL;
+		g_ovlInfo[dwIndex].m_pOvlWrite = NULL;
+		return TRUE;
+	}
+
+	void PushEvent(DWORD dwIndex, DWORD dwType, WSABUF* pBuf = NULL, DWORD dwNum = 0, DWORD dwSize = 0)
+	{
+		SwitchQueEnter();
+		g_pMsgQue->PushMsg(dwIndex,dwType,pBuf,dwNum,dwSize);
+		SwitchQueLeave();
+	}
+
+	// The connection is broken, or the caller asked to disconnect it (with g_csOvlInfo held). The
+	// caller hears of it once, and closes it then (msgproc.cpp).
+	void Disconnected(DWORD dwIndex)
+	{
+		if (Forget(dwIndex))
+			PushEvent(dwIndex,MSG_TYPE_DISCONNECT);
+	}
+
+	// A receive or a send has finished, or failed (with g_csOvlInfo held).
+	void OnCompletion(BOOL bResult, DWORD dwTransferredBytes, ULONG_PTR key, OVERLAPPED* pOvl, WSABUF* wsabuf, DWORD dwMaxBufNum)
+	{
+		const DWORD dwIndex = DWORD(key & 0xff);
+		const DWORD dwSerial = DWORD(key >> 8);
+		if (dwIndex > MAX_CONNECTION_INDEX)
+			return;
+
+		OVL_INFO& info = g_ovlInfo[dwIndex];
+		// A connection closed since: what was pending on it finishes when its socket closes.
+		if (info.m_socket == INVALID_SOCKET || info.m_dwSerial != dwSerial)
+			return;
+		if (pOvl != info.m_pOvlRead && pOvl != info.m_pOvlWrite)
+			return;
+
+		if (!bResult || !dwTransferredBytes)
+		{
+			Disconnected(dwIndex);
+			return;
+		}
+
+		if (pOvl == info.m_pOvlRead)
+		{
+			COverlappedRecv* const pRecv = (COverlappedRecv*)pOvl;
+			DWORD dwSize = 0;
+			const DWORD dwCount = pRecv->OnRead(wsabuf,dwMaxBufNum,dwTransferredBytes,&dwSize);
+			if (dwCount)
+				PushEvent(dwIndex,MSG_TYPE_TCP,wsabuf,dwCount,dwSize);
+
+			if (!pRecv->PrepareRead())
+				Disconnected(dwIndex);
+			return;
+		}
+
+		COverlappedSend* const pSend = (COverlappedSend*)pOvl;
+		pSend->Lock();
+		pSend->OnSend(dwTransferredBytes);
+		pSend->Unlock();
+	}
+}
 
 unsigned int WINAPI WorkerThread(LPVOID lpVoid);
 
 BOOL StartWorkerThread()
 {
-	DWORD		dwThreadID;
+	unsigned int	dwThreadID;
 
-	memset(g_hWorkerEvent,0,sizeof(HANDLE)*64);
-	memset(g_ovlInfo,0,sizeof(OVL_INFO)*32);
+	for (DWORD i=0; i<=MAX_CONNECTION_INDEX; i++)
+	{
+		memset(g_ovlInfo+i,0,sizeof(OVL_INFO));
+		g_ovlInfo[i].m_socket = INVALID_SOCKET;
+	}
+	InitializeCriticalSection(&g_csOvlInfo);
 
 	g_pMsgQue = new CMsgQue;
 	g_pMsgQue->Initialize(MAX_MAIN_MSG_QUE_SIZE);
 
-	for (DWORD i=0; i<64; i++)
-		g_hWorkerEvent[i] = CreateEvent(NULL,FALSE,FALSE,NULL);
-	
-	g_hMainThreadEventComplete = CreateEvent(NULL,FALSE,FALSE,NULL);
-	g_hAcceptThreadEventComplete = CreateEvent(NULL,FALSE,FALSE,NULL);
+	g_hCompletionPort = CreateIoCompletionPort(INVALID_HANDLE_VALUE,NULL,0,1);
+	if (!g_hCompletionPort)
+		return FALSE;
 
-	g_hWorkerThread = (HANDLE)_beginthreadex( NULL, NULL, WorkerThread, NULL, NULL, (unsigned int *)&dwThreadID );
+	g_hWorkerThread = (HANDLE)_beginthreadex( NULL, 0, WorkerThread, NULL, 0, &dwThreadID );
 
 	return TRUE;
 }
 
-BOOL IESetOvlInfo(OVL_INFO* pInfo)
+// After every connection is closed (CNetwork::~CNetwork): a socket must not outlive the port
+// it's attached to.
+void EndWorkerThread()
 {
-	BOOL	bResult = FALSE;
-	if (pInfo->m_dwIndex > 30)
-		goto lb_return;
+	if (g_hWorkerThread)
+	{
+		PostQueuedCompletionStatus(g_hCompletionPort,IE_COMMAND_DESTROY,0,NULL);
 
-	memcpy(g_ovlInfo+pInfo->m_dwIndex,pInfo,sizeof(OVL_INFO));
-	bResult = TRUE;
-lb_return:
+		OutputDebugString( "Waiting WorkerThread...\n" );
+		WaitForSingleObject( g_hWorkerThread, INFINITE );
+		OutputDebugString( "WorkerThread Ok\n" );
+
+		CloseHandle( g_hWorkerThread );
+		g_hWorkerThread = NULL;
+	}
+
+	if (g_hCompletionPort)
+	{
+		CloseHandle( g_hCompletionPort );
+		g_hCompletionPort = NULL;
+	}
+
+	DeleteCriticalSection(&g_csOvlInfo);
+}
+
+BOOL IEAddConnection(OVL_INFO* pInfo)
+{
+	if (pInfo->m_dwIndex > MAX_CONNECTION_INDEX)
+		return FALSE;
+
+	EnterCriticalSection(&g_csOvlInfo);
+	const BOOL bResult = NULL != CreateIoCompletionPort((HANDLE)pInfo->m_socket,g_hCompletionPort,MakeKey(pInfo->m_dwIndex,pInfo->m_dwSerial),0);
+	if (bResult)
+		g_ovlInfo[pInfo->m_dwIndex] = *pInfo;
+	LeaveCriticalSection(&g_csOvlInfo);
+
 	return bResult;
 }
 
-HANDLE IEGetEvnetHandle(DWORD dwIndex,DWORD dwType)
+void IERemoveConnection(DWORD dwIndex)
 {
-	HANDLE	hEvent = NULL;
-	if (dwIndex > 30)
-		goto lb_return;
-	
-	hEvent = g_hWorkerEvent[dwIndex+dwType];
-
-lb_return:
-	return hEvent;
-}
-
-void EndWorkerThread()
-{
-	g_IECommandMainThread.m_dwType = IE_COMMAND_DESTROY;
-	SetEvent(g_hWorkerEvent[0]);
-
-	//	Modified by chan78 at 2002/07/19
-	OutputDebugString( "Waiting WorkerThread...\n" );
-	WaitForSingleObject( g_hWorkerThread, INFINITE );
-	OutputDebugString( "WorkerThread Ok\n" );
-
-	CloseHandle( g_hWorkerThread );
-	g_hWorkerThread = NULL;
-
-	CloseHandle(g_hAcceptThreadEventComplete);
-	CloseHandle(g_hMainThreadEventComplete);
-
-
-	for (DWORD i=0; i<64; i++)
-		CloseHandle(g_hWorkerEvent[i]);
-
+	EnterCriticalSection(&g_csOvlInfo);
+	Forget(dwIndex);
+	LeaveCriticalSection(&g_csOvlInfo);
 }
 
 void ReleaseMsgQue()
@@ -108,169 +194,62 @@ void ReleaseMsgQue()
 		g_pMsgQue = NULL;
 	}
 }
+
 unsigned int WINAPI WorkerThread( void *pVoid )
 {
-	WSABUF			wsabuf[2000];
-	OVERLAPPED*		pOvl;
-	SOCKET			socket;
-	DWORD			dwIndex;
-	BOOL			bResult;
+	static WSABUF	wsabuf[2000];
 	DWORD			dwTransferredBytes;
-	DWORD			dwCount;
-	OVL_INFO		ovlInfo;
-	DWORD			dwSize;
-	DWORD			dwFlag;
-	int				iErr;
+	ULONG_PTR		key;
+	OVERLAPPED*		pOvl;
+	BOOL			bResult;
+
 	while(1)
 	{
+		dwTransferredBytes = 0;
+		key = 0;
+		pOvl = NULL;
+		bResult = GetQueuedCompletionStatus(g_hCompletionPort,&dwTransferredBytes,&key,&pOvl,INFINITE);
 
-		dwIndex = WaitForMultipleObjects(64,g_hWorkerEvent,FALSE,INFINITE);
-
-//		printf("\n Dll 디버그 정보  :  WaitForMultipleObjects // dwIndex = %d\n", dwIndex);
-
-		if (!dwIndex)
+		if (pOvl)
 		{
-			if (g_IECommandMainThread.m_dwType == IE_COMMAND_DESTROY)
-				goto lb_return;
-			
-			if (g_IECommandMainThread.m_dwType == IE_COMMAND_COMPULSIVE_DISCONNECT)
-			{
-				dwIndex = g_IECommandMainThread.m_dwIndex;
-				SetEvent(g_hMainThreadEventComplete);
-				goto lb_disconnect;
-			}
-			// 워커 스레드로 보내는 이벤트 
-			// 예를 들면 강제접속종료.
-			// 스레드 중지
+			EnterCriticalSection(&g_csOvlInfo);
+			OnCompletion(bResult,dwTransferredBytes,key,pOvl,wsabuf,2000);
+			LeaveCriticalSection(&g_csOvlInfo);
 			continue;
 		}
-		if (dwIndex == 63)
-		{
-			if (g_IECommandAcceptThread.m_dwType == IE_COMMAND_ACCEPT)
-			{
-				dwIndex = g_IECommandAcceptThread.m_dwIndex;
-				
-				SetEvent(g_hAcceptThreadEventComplete);
-				
-				SwitchQueEnter();
-				g_pMsgQue->PushMsg(dwIndex,MSG_TYPE_ACCEPT,NULL,0,0);
-				SwitchQueLeave();
-				
-				OutputDebugString( "Switch() by IE_COMMAND_ACCEPT\n" );
-				goto lb_set_event;
-			}
-		}
-		if (dwIndex >= 30)
-		{
-			pOvl = g_ovlInfo[dwIndex-30].m_pOvlRead;
-			dwIndex -= 30;
-		}
-		else
-			pOvl = g_ovlInfo[dwIndex].m_pOvlWrite;
-	
-		if (!pOvl)
-			continue;
-
-		socket = g_ovlInfo[dwIndex].m_socket;
-		
-		bResult = WSAGetOverlappedResult( (SOCKET) socket ,pOvl,&dwTransferredBytes,TRUE, &dwFlag);
-//		printf("\n Dll 디버그 정보 1 :  WSAGetOverlappedResult : dwTransferredBytes = %d\n", dwTransferredBytes);
 
 		if (!bResult)
+			break;	// the port is gone
+
+		switch (dwTransferredBytes)
 		{
-			iErr = GetLastError();
+		case IE_COMMAND_DESTROY:
+			goto lb_return;
 
-//			플래그가 flase 이면 설정한다.
-//			if (WSA_IO_INCOMPLETE == iErr)
-//			{
-//				continue;
-//			}
+		case IE_COMMAND_COMPULSIVE_DISCONNECT:
+			EnterCriticalSection(&g_csOvlInfo);
+			Disconnected(DWORD(key));
+			LeaveCriticalSection(&g_csOvlInfo);
+			break;
 
-
-//			if (0x00000040 == iErr)
-//			printf("GetLastError :  %d\n", iErr);
-			goto lb_disconnect;
-//			continue;
+		case IE_COMMAND_ACCEPT:
+			// The accepted socket goes through the message queue as a DWORD connection index, and
+			// msgproc.cpp turns it back into a SOCKET. A socket is a kernel handle, which keeps only
+			// 32 significant bits in 64-bit Windows, so the cast loses nothing (#84).
+			PushEvent(DWORD(key),MSG_TYPE_ACCEPT);
+			break;
 		}
-
-
-		if (!dwTransferredBytes)
-		{
-lb_disconnect:
-			ovlInfo.m_pOvlWrite = NULL;
-			ovlInfo.m_pOvlRead = NULL;
-			ovlInfo.m_socket = INVALID_SOCKET;
-			ovlInfo.m_dwFlag = NULL;
-			ovlInfo.m_dwIndex = dwIndex;
-			
-			IESetOvlInfo(&ovlInfo);
-			
-			
-			SwitchQueEnter();
-			g_pMsgQue->PushMsg(dwIndex,MSG_TYPE_DISCONNECT,NULL,0,0);
-			SwitchQueLeave();
-
-			OutputDebugString( "Switch() by DISCONNECT\n" );
-			goto lb_set_event;
-		}
-
-		if (((COverlapped*)pOvl)->GetIOType() == IO_TYPE_READ)
-		{
-			
-			dwCount = ((COverlappedRecv*)pOvl)->OnRead(wsabuf,2000,dwTransferredBytes,&dwSize);
-			
-			if (dwCount)
-			{
-//				printf("\n Dll 디버그 정보 2 :  Received Packet Nums = %d\n", dwCount);
-//				__debugbreak();
-
-				SwitchQueEnter();			
-
-				g_pMsgQue->PushMsg(dwIndex,MSG_TYPE_TCP,wsabuf,dwCount,dwSize);
-
-
-//				printf("\n Dll 디버그 정보 8 : PushMsg : Wsabuf.Len = %d\n", wsabuf[dwCount].len);
-
-				SwitchQueLeave();
-			}
-
-			((COverlappedRecv*)pOvl)->PrepareRead();
-
-//			OutputDebugString( "Switch() by READ\n" );
-			goto lb_set_event;
-		}
-		if (((COverlapped*)pOvl)->GetIOType() == IO_TYPE_WRITE)
-		{
-			((COverlappedSend*)pOvl)->Lock();
-			((COverlappedSend*)pOvl)->OnSend(dwTransferredBytes);
-			((COverlappedSend*)pOvl)->Unlock();
-			continue;
-		}
-//		OutputDebugString( "Switch() by Loop end\n" );
-lb_set_event:
-
-		SwitchQue();
 	}
 lb_return:
-	_endthreadex( NULL );
 	return 0;
 }
 
 void IEPostDisconnectEvent(DWORD dwIndex)
 {
-	g_IECommandMainThread.m_dwIndex = dwIndex;
-	g_IECommandMainThread.m_dwType = IE_COMMAND_COMPULSIVE_DISCONNECT;
-	SetEvent(g_hWorkerEvent[0]);
-	WaitForSingleObject(g_hMainThreadEventComplete,INFINITE);
+	PostQueuedCompletionStatus(g_hCompletionPort,IE_COMMAND_COMPULSIVE_DISCONNECT,dwIndex,NULL);
 }
 
 void IEPostConnectEvent(SOCKET s)
 {
-	// The accepted socket goes through the message queue as a DWORD connection index, and msgproc.cpp
-	// turns it back into a SOCKET. A socket is a kernel handle, which keeps only 32 significant bits
-	// in 64-bit Windows, so the cast loses nothing (#84).
-	g_IECommandAcceptThread.m_dwIndex = (DWORD)s;
-	g_IECommandAcceptThread.m_dwType = IE_COMMAND_ACCEPT;
-	SetEvent(g_hWorkerEvent[63]);
-	WaitForSingleObject(g_hAcceptThreadEventComplete,INFINITE);
+	PostQueuedCompletionStatus(g_hCompletionPort,IE_COMMAND_ACCEPT,(ULONG_PTR)s,NULL);
 }

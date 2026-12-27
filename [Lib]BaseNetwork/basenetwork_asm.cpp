@@ -2,7 +2,7 @@
 #include "basenetwork_asm.h"
 #include "../4DyuchiGRX_common/InlineAsm.h"
 
-// From switch_que.cpp: a spin lock, free when 0xffffffff and held when 0.
+// From switch_que.cpp (removed in #87): a spin lock, free when 0xffffffff and held when 0.
 DWORD	g_dwSpinFlag = 0xffffffff;
 
 #if LUNA_INLINE_ASM

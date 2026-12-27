@@ -5,9 +5,8 @@
 #include "create_index.h"
 #include "worker.h"
 #include "accept.h"
-#include "switch_que.h"
 #include "connection.h"
-#include <WS2tcpip.h>
+#include <ws2tcpip.h>
 
 CNetwork* g_pNetwork = NULL;
 void CNetwork::InitSocket()
@@ -28,22 +27,22 @@ void CNetwork::ReleaseSocket()
 	}
 
 }
-CNetwork::CNetwork(HWND hWnd,DWORD dwMaxConnectionNum, WORD wSockEventWinMsgID )
+CNetwork::CNetwork(DWORD dwMaxConnectionNum)
 {
 	InitSocket();
 	m_socketListen = INVALID_SOCKET;	
-	m_hProcWnd = hWnd;
 	m_dwConnectionNum = 0;
 	m_dwMaxConnectionNum = 30;
 	m_wPort = 0;
-	m_wSockEventWinMsgID = wSockEventWinMsgID;
+	m_dwNextSerial = 0;
 	memset(&m_sckadrAdress,0,sizeof(sockaddr_in));
 	m_pIndexCreator = new CIndexCreator;
 	m_pIndexCreator->Initialize(30);
 
-	m_ppConnectionTable = new CConnection*[m_dwMaxConnectionNum];
-	memset(m_ppConnectionTable,0,sizeof(CConnection*)*m_dwMaxConnectionNum);
-	StartSwitchQueThread(hWnd);
+	// Indexes run from 1 to m_dwMaxConnectionNum (CIndexCreator), so the table needs one entry
+	// more; the last index was written past its end.
+	m_ppConnectionTable = new CConnection*[m_dwMaxConnectionNum+1];
+	memset(m_ppConnectionTable,0,sizeof(CConnection*)*(m_dwMaxConnectionNum+1));
 	StartWorkerThread();
 
 	
@@ -100,12 +99,12 @@ BOOL CNetwork::StartServer(char* ip,WORD port)
 	{
 //		MessageBox(GetActiveWindow(),"Socket Listen Fail","Error",MB_OK);
 		closesocket(m_socketListen);
-		m_socketListen = NULL;
+		m_socketListen = INVALID_SOCKET;
 		
 		return FALSE;
 	}
 
-	StartAcceptThread(m_socketListen,m_hProcWnd, m_wSockEventWinMsgID);
+	StartAcceptThread(m_socketListen);
 	// start accept thread
 
 	return TRUE;
@@ -116,7 +115,7 @@ BOOL CNetwork::StartServer(char* ip,WORD port)
 void CNetwork::CloseAllConnection()
 {
 
-	for (DWORD i=0; i<m_dwMaxConnectionNum; i++)
+	for (DWORD i=0; i<=m_dwMaxConnectionNum; i++)
 	{
 		if (m_ppConnectionTable[i])
 			CloseConnection(i);
@@ -126,16 +125,14 @@ void CNetwork::CloseAllConnection()
 
 void CNetwork::CloseConnection(DWORD dwIndex)
 {
-	OVL_INFO		ovlInfo;
-	
+	if (dwIndex > m_dwMaxConnectionNum)
+		return;
+
 	if (m_ppConnectionTable[dwIndex])
 	{
-		ovlInfo.m_dwIndex = dwIndex;
-		ovlInfo.m_socket = INVALID_SOCKET;
-		ovlInfo.m_pOvlWrite = NULL;
-		ovlInfo.m_pOvlRead = NULL;
-		ovlInfo.m_dwFlag = NULL;
-		
+		// The I/O thread ignores what is still to complete on the socket from now on.
+		IERemoveConnection(dwIndex);
+
 		m_ppConnectionTable[dwIndex]->CloseSocket();
 		delete m_ppConnectionTable[dwIndex];
 		m_ppConnectionTable[dwIndex]= NULL;
@@ -153,8 +150,6 @@ DWORD CNetwork::AddConnection(SOCKET s)
 	BOOL			alive = TRUE;
 	DWORD			dwIndex = 0;
 	CConnection*	pCon = NULL;
-	HANDLE			hEventSend = NULL;
-	HANDLE			hEventRecv = NULL;
 
 	OVL_INFO		ovlInfo;
 			
@@ -167,14 +162,12 @@ DWORD CNetwork::AddConnection(SOCKET s)
 
 
 	
-	hEventSend = IEGetEvnetHandle(dwIndex,IO_TYPE_WRITE);
-	hEventRecv = IEGetEvnetHandle(dwIndex,IO_TYPE_READ);
-
 	 pCon = new CConnection;
-	 if (!pCon->Initialize(dwIndex,s,hEventSend,hEventRecv,DEFAULT_BUFFER_SIZE))
+	 if (!pCon->Initialize(dwIndex,s,DEFAULT_BUFFER_SIZE))
 	 {
 		delete pCon;
 		pCon = NULL;
+		ICFreeIndex(m_pIndexCreator,dwIndex);
 		dwIndex = 0;
 		goto lb_return;
 	 }
@@ -194,7 +187,15 @@ DWORD CNetwork::AddConnection(SOCKET s)
 	ovlInfo.m_dwIndex = pCon->GetIndex();
 	ovlInfo.m_socket = pCon->GetSocket();
 	ovlInfo.m_dwFlag = NULL;
-	IESetOvlInfo(&ovlInfo);
+	ovlInfo.m_dwSerial = ++m_dwNextSerial;
+	if (!IEAddConnection(&ovlInfo))
+	{
+		delete pCon;	// closes the socket
+		pCon = NULL;
+		ICFreeIndex(m_pIndexCreator,dwIndex);
+		dwIndex = 0;
+		goto lb_return;
+	}
 
 	m_ppConnectionTable[dwIndex] = pCon;
 	m_dwConnectionNum++;
@@ -269,8 +270,11 @@ DWORD CNetwork::ConnectToServer(char* szIP,WORD port)
 	}
 	dwIndex = AddConnection(csock);
 
-	if (dwIndex)
-		PrepareRead(dwIndex);
+	if (dwIndex && !PrepareRead(dwIndex))
+	{
+		CloseConnection(dwIndex);
+		dwIndex = 0;
+	}
 
 	return dwIndex;
 }
@@ -286,10 +290,9 @@ CNetwork::~CNetwork()
 
 	EndAcceptThread();
 	
-	EndWorkerThread();
-	EndSwitchQueThread();
-
+	// The connections first: their sockets are attached to the I/O thread's completion port.
 	CloseAllConnection();
+	EndWorkerThread();
 
 	if( !_CrtCheckMemory() )
 	{

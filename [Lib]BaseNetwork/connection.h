@@ -1,6 +1,6 @@
 #pragma once
 
-#include <WinSock2.h>
+#include <winsock2.h>
 #include "overlapped_send.h"
 #include "overlapped_recv.h"
 
@@ -18,7 +18,7 @@ public:
 	sockaddr_in*		GetAddress();
 	DWORD				GetIndex()	{return m_dwIndex;}
 	BOOL				Send(char* msg,DWORD length);
-	BOOL				Initialize(DWORD dwIndex,SOCKET s,HANDLE hEventSend,HANDLE hEventRecv,DWORD size);
+	BOOL				Initialize(DWORD dwIndex,SOCKET s,DWORD size);
 	BOOL				PrepareRead() {return m_ovlRecv.PrepareRead();}
 	CConnection();
 	~CConnection();

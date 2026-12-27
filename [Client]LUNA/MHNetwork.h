@@ -9,7 +9,7 @@
 #pragma once
 #endif // _MSC_VER > 1000
 
-#include "basenetworkinterface.h"
+#include "../[Lib]BaseNetwork/BaseNetworkInterface.h"
 #include "Crypt.h"
 class CGameState;
 
@@ -20,11 +20,6 @@ class CMHNetwork
 public:
 	BOOL m_bDisconnecting;
 private:
-	// TEMPORARY (#87): the sockets report their events as window messages (WSAAsyncSelect), so
-	// the network has a hidden message-only window of its own, apart from the SDL window. #87
-	// takes the network off window messages and removes it.
-	HWND m_hEventWnd;
-	static LRESULT CALLBACK EventWndProc( HWND, UINT, WPARAM, LPARAM );
 	CGameState* m_pCurState;
 
 	ISC_BaseNetwork* m_pBaseNetwork;
@@ -68,6 +63,9 @@ public:
 	
 	BOOL Init();
 	void Release();
+	// Handles what has arrived from the server since the last call: the main loop calls it once
+	// a frame (#87).
+	void Process();
 
 	BOOL ConnectToServer(char* ip,WORD port);
 	void Disconnect();
@@ -83,7 +81,6 @@ public:
 	void ReleaseKey()	{ m_crypt.Release(); }
 
 
-	ISC_BaseNetwork* GetBaseNetwork()							{ return m_pBaseNetwork; }
 	friend void OnCon(DWORD dwConIndex);
 	friend void OnDisCon(DWORD dwConIndex);
 	friend void OnRecv(DWORD dwConIndex,char* pMsg,DWORD msglen);

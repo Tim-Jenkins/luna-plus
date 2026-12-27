@@ -2,12 +2,12 @@
 
 #define WIN32_LEAN_AND_MEAN		// 거의 사용되지 않는 내용은 Windows 헤더에서 제외합니다.
 
-#include <InitGuid.h>
-#include <Unknwn.h>
-#include <WinSock2.h>
+#include <initguid.h>
+#include <unknwn.h>
+#include <winsock2.h>
 #include <crtdbg.h>
 #include <process.h>
-#include <MSTcpIP.h>
+#include <mstcpip.h>
 
 #if !defined(_DLLEXPORT_)
 

@@ -27,6 +27,7 @@
 #include <exdispid.h>
 #include "MainTitle.h"
 #include "ClientWindow.h"
+#include "MHNetwork.h"
 #include <SDL3/SDL_main.h>
 
 #ifdef _TESTCLIENT_
@@ -297,7 +298,7 @@ int main( int argc, char* argv[] )
 	SetUnhandledExceptionFilter( ErrorDumpHandler);
 #endif
 
-	// The main loop: the window's events, then a frame.
+	// The main loop: the window's events, what has arrived from the server, then a frame.
 	for(;;)
 	{
 		SDL_Event event;
@@ -305,6 +306,8 @@ int main( int argc, char* argv[] )
 		{
 			HandleEvent( event );
 		}
+
+		NETWORK->Process();
 
 		if(MAINGAME->Process() == -1)
 			break;

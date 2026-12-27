@@ -22,7 +22,6 @@
 BOOL bReceiving = FALSE;		// 검사용... 메세지를 받는 중에 m_pCurState의 변화가 일어나면 안된다.
 GLOBALTON(CMHNetwork)
 CMHNetwork* gNetwork = NULL;	//????????????????????
-HMODULE g_hBaseNetworkHandle = NULL;
 
 CMHNetwork::CMHNetwork()
 {
@@ -32,7 +31,8 @@ CMHNetwork::CMHNetwork()
 	gNetwork = this;
 
 	m_bDisconnecting = FALSE;
-	m_hEventWnd = NULL;
+	m_pBaseNetwork = NULL;
+	m_pCurState = NULL;
 
 
 	
@@ -56,78 +56,37 @@ void CMHNetwork::Release()
 	}
 	
 	SAFE_RELEASE(m_pBaseNetwork);
-
-	if(m_hEventWnd)
-	{
-		DestroyWindow( m_hEventWnd );
-		m_hEventWnd = NULL;
-	}
-
-	if(g_hBaseNetworkHandle)
-	{
-		FreeLibrary( g_hBaseNetworkHandle );
-		g_hBaseNetworkHandle = NULL;
-	}
 }
 
-#define WM_SOCKEVENTMSG WM_USER+155
-
-// TEMPORARY (#87): see m_hEventWnd. The main loop's SDL_PumpEvents dispatches the messages of
-// every window of the thread, this one too, and so do the modal loops of message boxes.
-LRESULT CALLBACK CMHNetwork::EventWndProc( HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam )
+// The network keeps what arrives in a queue until this takes it. It used to post a window
+// message instead, to a hidden window of the network's own, which the main loop's message pump
+// and the modal loops of message boxes dispatched (#87).
+void CMHNetwork::Process()
 {
-	if( message == WM_SOCKEVENTMSG )
-	{
-		ISC_BaseNetwork* lpNet = NETWORK->GetBaseNetwork();
-		if(lpNet)
-			lpNet->SocketEventProc();
-		return TRUE;
-	}
-
-	return DefWindowProc( hWnd, message, wParam, lParam );
+	if(m_pBaseNetwork)
+		m_pBaseNetwork->SocketEventProc();
 }
 
 BOOL CMHNetwork::Init()
 {
-	WNDCLASSEX windowClass = { 0 };
-	windowClass.cbSize = sizeof( windowClass );
-	windowClass.lpfnWndProc = EventWndProc;
-	windowClass.hInstance = GetModuleHandle( NULL );
-	windowClass.lpszClassName = "LunaNetworkEvents";
-	RegisterClassEx( &windowClass );
-
-	m_hEventWnd = CreateWindowEx( 0, windowClass.lpszClassName, "", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, windowClass.hInstance, NULL );
-	if( ! m_hEventWnd )
-	{
-		ClientWindow::ShowMessage( "Failed to create the network's message window.", "Error" );
-		return FALSE;
-	}
-	
 	HRESULT hr;
 	
 	//생성
-	g_hBaseNetworkHandle = LoadLibrary("Network.dll");
+	hr = CreateBaseNetwork(IID_SC_BASENETWORK_DLL, (void**)&m_pBaseNetwork);
 
-	DllGetClassObject_BaseNetwork	pNetFunc;
-	pNetFunc = (DllGetClassObject_BaseNetwork)GetProcAddress(g_hBaseNetworkHandle,"DllGetClassObject");
-	hr = pNetFunc(CLSID_SC_BASENETWORK_DLL, IID_SC_BASENETWORK_DLL, (void**)&m_pBaseNetwork);
-		
 	if (hr != S_OK)
 	{
-		ClientWindow::ShowMessage( "BASENETWORK.DLL is Not Exist.", "Error" );
+		ClientWindow::ShowMessage( "Failed to create the network (Network.dll).", "Error" );
 		return FALSE;
 	}
 	
 	//Network 초기화 
 	DESC_BASENETWORK Desc;	memset(&Desc,0,sizeof(Desc));
-	Desc.wSockEventWinMsgID = WM_SOCKEVENTMSG;	
 	Desc.OnConnect			= OnCon;
 	Desc.OnDisconnect		= OnDisCon;
 	Desc.ReceivedMsg		= OnRecv;
 	
-	m_pBaseNetwork->InitNetwork(m_hEventWnd,5,&Desc);
-
-	if(m_pBaseNetwork == NULL)
+	if(!m_pBaseNetwork->InitNetwork(5,&Desc))
 		return FALSE;
 	
 	return TRUE;

@@ -1,16 +1,30 @@
 #pragma once
 
-#include <initguid.h>
+// The client's network (Network.dll): one TCP connection to a server at a time, with messages
+// framed by a 2-byte length. The client includes this file from here.
+//
+// Events (connected, disconnected, a message) wait in a queue until the caller takes them with
+// SocketEventProc, which calls the functions in DESC_BASENETWORK on the caller's thread. The
+// client calls it once a frame from its main loop (#87). Before #87 the network posted a window
+// message to say the queue had something in it.
 
-struct DESC_BASENETWORK;
+#include <initguid.h>
+#include <unknwn.h>
 
 // {78771B7B-6E5E-4659-87E4-ABE9F0793AA1}
-DEFINE_GUID(CLSID_SC_BASENETWORK_DLL, 
+DEFINE_GUID(CLSID_SC_BASENETWORK_DLL,
 0x78771b7b, 0x6e5e, 0x4659, 0x87, 0xe4, 0xab, 0xe9, 0xf0, 0x79, 0x3a, 0xa1);
 
 // {DCED45F1-980B-4578-9F1D-C0586A5E3964}
-DEFINE_GUID(IID_SC_BASENETWORK_DLL, 
+DEFINE_GUID(IID_SC_BASENETWORK_DLL,
 0xdced45f1, 0x980b, 0x4578, 0x9f, 0x1d, 0xc0, 0x58, 0x6a, 0x5e, 0x39, 0x64);
+
+struct DESC_BASENETWORK
+{
+	void		(*ReceivedMsg)(DWORD dwInex,char* pMsg,DWORD dwLen);
+	void		(*OnDisconnect)(DWORD dwInex);
+	void		(*OnConnect)(DWORD dwInex);
+};
 
 interface ISC_BaseNetwork : public IUnknown
 {
@@ -20,6 +34,13 @@ interface ISC_BaseNetwork : public IUnknown
 	virtual DWORD	__stdcall					ConnectToServer(char* szIP,WORD port) = 0;
 	virtual BOOL	__stdcall					StartServer(char* ip,WORD port) =0;
 	virtual void	__stdcall					CompulsiveDisconnect(DWORD dwIndex) =0;
-	virtual DWORD	__stdcall					InitNetwork(HWND hwnd, DWORD dwMaxConnect,DESC_BASENETWORK* pDesc )=0;
+	virtual DWORD	__stdcall					InitNetwork(DWORD dwMaxConnect,DESC_BASENETWORK* pDesc )=0;
+	// Handles the events that have arrived since the last call, if any, and returns at once
+	// when there are none.
 	virtual	void	__stdcall					SocketEventProc() = 0;
 };
+
+// Creates the network, as the COM class factory (DllGetClassObject) does. The client links
+// Network.dll's import library and calls this, so the DLL needn't be loaded by name or
+// registered. Only one network can exist in a process.
+extern "C" HRESULT CreateBaseNetwork(REFIID riid, void** ppv);

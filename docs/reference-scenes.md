@@ -53,7 +53,7 @@ The capture is `I4DyuchiGXRenderer::CaptureScreen` (a TGA of the back buffer, ta
 | `frames <n>` | and at least this many frames (default 60) |
 | `perf <seconds>` | after the capture, measure frame times for this long (see "Frame times") |
 
-In the game capture mode also fixes the graphics options that change the picture, without saving them: sight distance 155, LOD 0, effects 0, automatic graphics adjustment off, chat tips off, the camera in free mode (it doesn't swing behind the hero).
+In the game capture mode also fixes the graphics options that change the picture, without saving them: sight distance 155, LOD 0, effects 0, automatic graphics adjustment off, chat tips off, no tutorial, the camera in free mode (it doesn't swing behind the hero), and the windows at their default places: the player's saved layout (`system\UiSetting.txt`) is neither applied nor saved. A saved layout could also hide a window: a position saved as `-nan(ind)` put the hero's gauge nowhere in some runs, which loading now treats as 0.
 
 ### The scenes
 
@@ -104,7 +104,25 @@ The references are rendered from the 2008 game data and client art, which can't 
 - `run1/`, `run2/`: two capture runs one after the other, each with its `capture.log`;
 - `compare/`: `compare.py run1 run2` (`index.html`, `index.md`), the baseline noise.
 
-RESULTS
+The current set is `2026-12-28`: the x64 client of this branch with DirectX 9, on the ARM test VM (Windows 11 on Arm in UTM, Direct3D 9 on its virtual GPU), against the 64-bit servers with the 2008 data, 1024x768 windowed. DirectX 9 against itself, two runs back to back:
+
+| Scene | Mean | Over 16 | Max | What moved |
+|---|---:|---:|---:|---|
+| `combat` | 3.42 | 5.07% | 222 | the Slimes, the attack and its effects |
+| `field-fog-monsters` | 1.80 | 2.24% | 217 | the Slimes, the hero's idle motion |
+| `ui-bigmap` | 0.55 | 1.48% | 255 | the hero, the portal crystal |
+| `ui-character-inventory-skills` | 0.38 | 1.15% | 255 | the same |
+| `ui-quests-options` | 0.29 | 0.46% | 255 | the same |
+| `alker-gate-day` | 0.19 | 0.42% | 211 | the hero, the crystal |
+| `charselect` | 0.03 | 0.08% | 154 | the fire |
+| `shadows-on` | 0.07 | 0.06% | 255 | the hero |
+| `shadows-off` | 0.05 | 0.04% | 220 | the hero |
+| `login` | 0.00 | 0.00% | 0 | nothing |
+| `title` | 0.00 | 0.00% | 0 | nothing |
+
+So with DirectX 9 against DirectX 9, everything above about 0.5% of pixels comes from monsters and combat; in the other scenes it is the hero's and the crystal's animation, and the static parts (the title, the login box, the windows and their text, the terrain) are the same to the pixel. A new renderer's difference beyond these numbers, outside what moves, is the renderer.
+
+**Shadows.** `shadows-on` and `shadows-off` are the same picture with DirectX 9 on the test VM: no shadow is drawn, with the default circle shadows (`sh.mod` under each object) or with `shadow detail` (the hero's from a shadow map). Screenshots from the 32-bit client on the same VM (December 2026) show none either, so it isn't the 64-bit port or capture mode. Until that is understood (the VM's Direct3D 9, or the client), the two scenes can't show the new renderer's shadows against DirectX 9's.
 
 ## Frame times
 
@@ -115,4 +133,13 @@ RESULTS
 
 The renderer must hold DirectX 9's frame rate in a crowded scene (#88). `field-fog-monsters` (the Slimes, with the field and its trees in sight) and `alker-gate-day` (the town by Rien, with its NPCs) are measured, 30 seconds each. Vertical sync is off (the client turns it off), so nothing caps the frame rate but the `Sleep(1)`.
 
-PERF
+DirectX 9 on the ARM test VM, `2026-12-28`, two runs (ms):
+
+| Scene | Run | Frames in 30 s | Frame avg (fps) | p50 | p95 | p99 | max | Work avg |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `alker-gate-day` | 1 | 491 | 61.5 (16.3) | 60.1 | 66.9 | 95.1 | 200.3 | 60.0 |
+| `alker-gate-day` | 2 | 484 | 62.3 (16.1) | 60.7 | 70.0 | 95.0 | 203.6 | 60.8 |
+| `field-fog-monsters` | 1 | 449 | 67.3 (14.9) | 64.2 | 95.7 | 99.6 | 200.7 | 65.8 |
+| `field-fog-monsters` | 2 | 446 | 67.7 (14.8) | 63.7 | 98.5 | 101.6 | 206.3 | 66.3 |
+
+The VM draws Direct3D 9 slowly, and its speed depends on the Mac: the first capture run of the day, on the same build and VM, measured `alker-gate-day` at 27.0 ms (37 fps) and `field-fog-monsters` at 32.8 ms (30.5 fps); every run after it, for two hours, at the numbers above. So compare renderers in runs one after the other on the same machine, not with numbers from another day. The frame rate on a real Windows PC and on a real Mac is still to be measured by hand (#83).

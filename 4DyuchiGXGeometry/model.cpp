@@ -1600,7 +1600,7 @@ lb_transform:
 				pivResult[5].v1 = (float)k / (float)k_max;
 
 #ifdef _DEBUG
-				if ( (DWORD)(pIllusionDesc->pIVertexList + pIllusionDesc->dwResultVerticesNum) < (DWORD)pivResult)
+				if ( pIllusionDesc->pIVertexList + pIllusionDesc->dwResultVerticesNum < pivResult)
 					__debugbreak();
 #endif
 				pivResult += 6;

@@ -2917,7 +2917,7 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXObject*	pGXO = (CoGXObject*)ITGetItemSequential(m_pIndexItemTableGXObject,i);
-				wsprintf(txt,"Handle:%x,Relative Resource : %s \n",(DWORD)pGXO,pGXO->m_pModelFileItem->szFileName);
+				wsprintf(txt,"Handle:%x,Relative Resource : %s \n",(DWORD)(DWORD_PTR)pGXO,pGXO->m_pModelFileItem->szFileName);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
@@ -2939,7 +2939,7 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXLight*	pGXL = (CoGXLight*)ITGetItemSequential(m_pIndexItemTableGXLight,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXL);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXL);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
@@ -2960,7 +2960,7 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CoGXEventTrigger*	pGXT = (CoGXEventTrigger*)ITGetItemSequential(m_pIndexItemTableGXTrigger,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXT);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXT);
 				OutputDebugString(txt);
 			}
 			memset(txt,0,512);
@@ -2981,7 +2981,7 @@ void CoExecutive::ResourceCheck()
 			for (DWORD i=0; i<dwNum; i++)
 			{
 				CGXDecal*	pGXD = (CGXDecal*)ITGetItemSequential(m_pIndexItemTableGXDecal,i);
-				wsprintf(txt,"Handle:%x\n",(DWORD)pGXD);
+				wsprintf(txt,"Handle:%x\n",(DWORD)(DWORD_PTR)pGXD);
 				OutputDebugString(txt);
 
 			}

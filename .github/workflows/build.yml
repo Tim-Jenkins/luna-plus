@@ -66,6 +66,11 @@ jobs:
       - name: Build
         run: cmake --build --preset win64-${{ matrix.config }} -- /p:CL_MPCount=4 /m
 
+      - name: Check SoundLib on miniaudio's null device (#86)
+        timeout-minutes: 5
+        shell: bash
+        run: build/win64/bin/${{ matrix.config == 'release' && 'Release' || 'Debug' }}/soundlib_test.exe
+
       - name: Run the C versions of the assembly (#10, #84)
         if: matrix.config == 'release'
         shell: bash
@@ -103,6 +108,7 @@ jobs:
             !build/win64/bin/Release/*.pdb
             !build/win64/bin/Release/*Compare_c.exe
             !build/win64/bin/Release/WireSizeDump.exe
+            !build/win64/bin/Release/soundlib_test.exe
           if-no-files-found: ignore
 
       - name: Upload debug symbols
@@ -114,6 +120,7 @@ jobs:
             build/win64/bin/Release/*.pdb
             !build/win64/bin/Release/*Compare_c.pdb
             !build/win64/bin/Release/WireSizeDump.pdb
+            !build/win64/bin/Release/soundlib_test.pdb
           if-no-files-found: ignore
 
   # The C versions must print what the 32-bit assembly printed, kept in tools/asm-compare/reference

@@ -351,6 +351,11 @@ BOOL InitClient()
 	// Win32: DirectX 9, the GDI text and the web pages use the window's handle (see ClientWindow.h).
 	_g_hWnd = ClientWindow::GetNativeHandle();
 
+	// Whether the game is active from the start. WM_ACTIVATEAPP told it while the window was
+	// created; SDL's focus event only comes once events are read, after MAINGAME->Init has asked
+	// for the title music, which plays only in the active game (CMHAudioManager::PlayBGM, #86).
+	g_bActiveApp = ( SDL_GetWindowFlags( ClientWindow::Get() ) & SDL_WINDOW_INPUT_FOCUS ) ? TRUE : FALSE;
+
 #if defined(_GMTOOL_) || defined(_TESTCLIENT_)
 	INITCOMMONCONTROLSEX icex;
 	icex.dwSize = sizeof( icex );

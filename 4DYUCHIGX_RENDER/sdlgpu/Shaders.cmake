@@ -4,8 +4,16 @@
 #   DXIL and DXBC: Direct3D 12. SPIR-V: Vulkan. MSL: Metal.
 
 function(luna_sdlgpu_shaders target source)
+  # In the host triplet's tools. VCPKG_HOST_TRIPLET is only a CMake variable when it is given on
+  # the command line (an x64 build on Windows on Arm), so look in every triplet's too.
+  set(hints)
+  if(VCPKG_HOST_TRIPLET)
+    list(APPEND hints "${VCPKG_INSTALLED_DIR}/${VCPKG_HOST_TRIPLET}/tools/sdl3-shadercross")
+  endif()
+  file(GLOB tool_dirs LIST_DIRECTORIES true "${VCPKG_INSTALLED_DIR}/*/tools/sdl3-shadercross")
+  list(APPEND hints ${tool_dirs})
   find_program(LUNA_SHADERCROSS shadercross
-    HINTS "${VCPKG_INSTALLED_DIR}/${VCPKG_HOST_TRIPLET}/tools/sdl3-shadercross"
+    HINTS ${hints}
     NO_DEFAULT_PATH)
   if(NOT LUNA_SHADERCROSS)
     message(FATAL_ERROR "shadercross not found: vcpkg installs it (sdl3-shadercross, a host dependency in vcpkg.json).")

@@ -55,7 +55,7 @@ CQuestDialog::CQuestDialog()														// 생성자 함수.
 	m_QuestItemPage		= 0;														// 퀘스트 아이템 페이지를 0으로 세팅한다.
 	m_TooltipIdx		= -1;														// 툴팁 인덱스를 -1로 세팅한다.
 	m_RequitalItemTooltipIdx = -1 ;
-	memset(m_QuestList, 0, sizeof(CQuestString*)*MAX_PROCESSQUEST);					// 퀘스트 리스트를 메모리 셋한다.
+	memset(m_QuestList, 0, sizeof(m_QuestList));					// 퀘스트 리스트를 메모리 셋한다.
 
 	m_IndexGenerator.Init( 999, IG_QUESTITEM_STARTINDEX);							// 퀘스트 아이템 시작 인덱스를 초기화 한다.
 
@@ -2032,7 +2032,7 @@ void CQuestDialog::RefreshQuestList()
 	m_pQuestListDlg->RemoveAll();														// 퀘스트 리스트 다이얼로그를 모두 비운다.
 
 	m_QListCount = 0 ;
-	memset(m_dwQuestList, 0, sizeof(CQuestString*)*MAX_PROCESSQUEST);					// 퀘스트 리스트를 메모리 셋 한다.
+	memset(m_dwQuestList, 0, sizeof(m_dwQuestList));					// 퀘스트 리스트를 메모리 셋 한다.
 	
 	DWORD Color = 0;																	// 색상 값을 담을 변수를 선언하고 0으로 세팅한다.
 

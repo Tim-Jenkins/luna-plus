@@ -34,7 +34,7 @@ int luna_access(const char* path, int mode);
 int luna_stat(const char* path, struct stat* status);
 #define stat(path, status) luna_stat(path, status)	// the function; struct stat is unchanged
 
-// char is signed, as with MSVC (cmake/LunaLinux.cmake builds with -fsigned-char)
+// char is signed, as with MSVC (cmake/LunaPosix.cmake builds with -fsigned-char)
 _Static_assert((char)-1 < 0, "char must be signed: build with -fsigned-char");
 
 // MSVC keywords and built-ins
@@ -94,6 +94,15 @@ static inline char* _ultoa(unsigned long value, char* buffer, int radix)
 }
 #define itoa _itoa
 #define _atoi64 atoll
+
+// MSVC's atoi gives INT_MAX or INT_MIN for a number out of range; glibc's and macOS's keep the
+// low 32 bits. 4DyuchiFileStorage's SScanf reads numbers with it (tools/asm-compare/StorageCompare).
+static inline int luna_atoi(const char* s)
+{
+	const long long value = strtoll(s, NULL, 10);
+	return value > INT_MAX ? INT_MAX : value < INT_MIN ? INT_MIN : (int)value;
+}
+#define atoi luna_atoi
 
 // <stdlib.h> path names. The drive is always empty here.
 #define _MAX_DRIVE 3

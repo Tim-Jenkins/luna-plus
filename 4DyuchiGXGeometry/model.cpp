@@ -2503,7 +2503,8 @@ DWORD CoModel::CreateIVertexList(IVERTEX** ppVertex,DWORD dwRefIndex,MATRIX4* pP
 	DWORD			dwTotalFacesNum = 0;
 	DWORD			dwViewAlignedFacesNum = 0;
 
-	for (DWORD i=0; i<m_dwMeshObjectNum; i++)
+	DWORD i;
+	for (i=0; i<m_dwMeshObjectNum; i++)
 	{
 		dwTotalFacesNum += m_pMeshObjectList[i].GetTotalFacesNum();
 	}

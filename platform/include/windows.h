@@ -401,6 +401,8 @@ BOOL VirtualFree(LPVOID address, SIZE_T size, DWORD type);
 #define ERROR_FILE_NOT_FOUND 2L
 #define ERROR_FILE_EXISTS 80L
 #define ERROR_ACCESS_DENIED 5L
+#define ERROR_NEGATIVE_SEEK 131L
+#define ERROR_DIR_NOT_EMPTY 145L
 BOOL CreateDirectoryA(LPCSTR path, LPSECURITY_ATTRIBUTES attributes);
 #define CreateDirectory CreateDirectoryA
 HANDLE CreateFileA(LPCSTR path, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES attributes,
@@ -411,6 +413,21 @@ BOOL WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERL
 DWORD GetFileSize(HANDLE file, LPDWORD sizeHigh);
 BOOL DeleteFileA(LPCSTR path);
 #define DeleteFile DeleteFileA
+#define FILE_BEGIN 0
+#define FILE_CURRENT 1
+#define FILE_END 2
+#define INVALID_SET_FILE_POINTER ((DWORD)-1)
+DWORD SetFilePointer(HANDLE file, LONG distance, PLONG distanceHigh, DWORD method);
+BOOL MoveFileA(LPCSTR existing, LPCSTR newName);	// fails if newName exists, as on Windows
+#define MoveFile MoveFileA
+BOOL RemoveDirectoryA(LPCSTR path);
+#define RemoveDirectory RemoveDirectoryA
+DWORD GetTempPathA(DWORD size, LPSTR buffer);	// $TMPDIR or /tmp, ending in a slash
+#define GetTempPath GetTempPathA
+DWORD GetCurrentDirectoryA(DWORD size, LPSTR buffer);
+#define GetCurrentDirectory GetCurrentDirectoryA
+BOOL SetCurrentDirectoryA(LPCSTR path);
+#define SetCurrentDirectory SetCurrentDirectoryA
 
 // Bitmap file headers, as the auto-note manager reads its pictures
 #pragma pack(push, 2)

@@ -8,7 +8,7 @@ on:
 
 # The tests in tools/asm-compare (docs/64-bit.md), one per line. The 32-bit assembly, the 32-bit C
 # versions and the 64-bit C versions of each must print the same. LINUX_COMPARE_TESTS are also
-# built on Linux, and must print the same there.
+# built on Linux, and MACOS_COMPARE_TESTS on macOS, and must print the same there.
 env:
   ASM_COMPARE_TESTS: |
     GXGFuncCompare
@@ -22,6 +22,14 @@ env:
     PackFileCompare
   LINUX_COMPARE_TESTS: |
     GXGFuncContainerCompare
+  MACOS_COMPARE_TESTS: |
+    GXGFuncCompare
+    GXGFuncContainerCompare
+    GeometryCompare
+    RenderCompare
+    ExecutiveCompare
+    StorageCompare
+    PackFileCompare
 
 jobs:
   windows-win32:
@@ -165,7 +173,7 @@ jobs:
   # The 64-bit C versions must print what the 32-bit assembly prints.
   asm-compare:
     name: 64-bit C versions match the assembly
-    needs: [windows-win32, windows-win64, linux]
+    needs: [windows-win32, windows-win64, linux, macos]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -181,6 +189,10 @@ jobs:
           for t in $LINUX_COMPARE_TESTS; do
             diff --strip-trailing-cr "$t-asm.txt" "$t-linux.txt" || exit 1 # Windows ends lines with CRLF
             echo "$t: the Linux build prints the same as the assembly"
+          done
+          for t in $MACOS_COMPARE_TESTS; do
+            diff --strip-trailing-cr "$t-asm.txt" "$t-macos.txt" || exit 1
+            echo "$t: the macOS build prints the same as the assembly"
           done
 
   linux:
@@ -229,6 +241,36 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: asm-compare-linux
+          path: asm-compare/
+
+  # The code that is portable so far, for the macOS client (#83, #84; docs/macos.md). It grows as
+  # the client's phases land.
+  macos:
+    name: macos (code portable so far)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: brew install ninja
+      - name: Configure
+        run: cmake --preset macos
+      - name: Build
+        run: cmake --build --preset macos-release
+      - name: Check the stand-ins for Win32 calls
+        run: build/macos/bin/platform_test
+      - name: Run the C versions of the assembly that build on macOS
+        run: |
+          targets=
+          for t in $MACOS_COMPARE_TESTS; do targets="$targets ${t}_c"; done
+          cmake --build --preset macos-release --target $targets
+          mkdir asm-compare
+          for t in $MACOS_COMPARE_TESTS; do
+            "build/macos/bin/${t}_c" > "asm-compare/$t-macos.txt"
+          done
+      - name: Upload their output
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-compare-macos
           path: asm-compare/
 
   docker:

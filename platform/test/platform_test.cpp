@@ -219,6 +219,31 @@ int main()
 	CHECK(stat(file, &status) == 0 && status.st_size == 3);
 	CHECK(DeleteFile(windowsPath) && access(file, 0) != 0);
 	CHECK(!DeleteFile(windowsPath) && GetLastError() == ERROR_FILE_NOT_FOUND);
+	// Seeking, moving and removing, as 4DyuchiFileStorage writes and reads its pack files
+	handle = CreateFile(windowsPath, GENERIC_READ | GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+	CHECK(handle != INVALID_HANDLE_VALUE && WriteFile(handle, "abcdef", 6, &got, NULL));
+	CHECK(SetFilePointer(handle, 1, NULL, FILE_BEGIN) == 1 && ReadFile(handle, bytes, 2, &got, NULL) && got == 2 && memcmp(bytes, "bc", 2) == 0);
+	CHECK(SetFilePointer(handle, 1, NULL, FILE_CURRENT) == 4 && SetFilePointer(handle, -1, NULL, FILE_END) == 5);
+	CHECK(SetFilePointer(handle, -10, NULL, FILE_BEGIN) == INVALID_SET_FILE_POINTER && GetLastError() == ERROR_NEGATIVE_SEEK);
+	CHECK(CloseHandle(handle));
+	char moved[128];
+	sprintf(moved, "%s\\SYSTEM\\resource\\Moved.bin", directory);
+	CHECK(MoveFile(windowsPath, moved) && _access(windowsPath, 0) != 0 && _access(moved, 0) == 0);
+	handle = CreateFile(windowsPath, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
+	CHECK(handle != INVALID_HANDLE_VALUE && CloseHandle(handle));
+	CHECK(!MoveFile(moved, windowsPath) && GetLastError() == ERROR_ALREADY_EXISTS);	// no replacing
+	CHECK(DeleteFile(moved) && DeleteFile(windowsPath));
+	sprintf(moved, "%s\\SYSTEM", directory);
+	CHECK(!RemoveDirectory(moved) && GetLastError() == ERROR_DIR_NOT_EMPTY);
+	char temp[MAX_PATH];
+	const DWORD tempLength = GetTempPath(sizeof(temp), temp);
+	CHECK(tempLength > 0 && tempLength == strlen(temp) && temp[tempLength - 1] == '/' && _access(temp, 0) == 0);
+	CHECK(GetTempPath(1, temp) == tempLength + 1);
+	char before[MAX_PATH], current[MAX_PATH];
+	CHECK(GetCurrentDirectory(sizeof(before), before) == strlen(before) && GetCurrentDirectory(1, current) == strlen(before) + 1);
+	sprintf(moved, "%s\\SYSTEM", directory);
+	CHECK(SetCurrentDirectory(moved) && GetCurrentDirectory(sizeof(current), current) && strstr(current, "/System") != NULL);
+	CHECK(SetCurrentDirectory(before) && !SetCurrentDirectory("/no/such/folder"));
 	CHECK(CreateFile("/no/such/file", GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL) == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_NOT_FOUND);
 	CHECK(CreateFile(directory, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL) == INVALID_HANDLE_VALUE);	// not a folder
 	sprintf(windowsPath, "%s/SYSTEM/resource/New.txt", directory);	// a new file keeps its name
@@ -237,7 +262,7 @@ int main()
 	rmdir(file);
 	sprintf(file, "%s/System", directory);
 	rmdir(file);
-	rmdir(directory);
+	CHECK(RemoveDirectory(directory) && _access(directory, 0) != 0);
 	char path[_MAX_PATH];
 	CHECK(_fullpath(path, "/a/./b/../c//serverset/1/serverlist.txt", sizeof(path)) && strcmp(path, "/a/c/serverset/1/serverlist.txt") == 0);
 	char drive[_MAX_DRIVE], folder[_MAX_DIR], name[_MAX_FNAME], extension[_MAX_EXT];
@@ -276,6 +301,7 @@ int main()
 	set.insert(9);
 	CHECK(map.find(5)->second == 50 && set.count(9) == 1 && set.count(8) == 0);
 
+	CHECK(atoi("-42") == -42 && atoi(" 17x") == 17 && atoi("99999999999") == INT_MAX && atoi("-99999999999") == INT_MIN);	// as MSVC's
 	CHECK(_atoi64("-9000000000") == -9000000000LL && !IsDBCSLeadByte(0xB0));
 
 	// Message boxes don't block

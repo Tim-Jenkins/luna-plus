@@ -1,12 +1,9 @@
 # Converted from 4DyuchiGXGeometry.vcproj (Release|Win32). Models, motion, height fields and
 # collision, a COM DLL loaded by Executive.dll.
-add_library(4DyuchiGXGeometry SHARED
-  "4DyuchiGXGEOMETRY.def"
-  "dllmain.cpp"
+set(GEOMETRY_SOURCES
   "factory.cpp"
   "geometry_global.cpp"
   "geometry_asm.cpp"
-  "Script1.rc"
   "bone_object.cpp"
   "camera_obj.cpp"
   "face_group.cpp"
@@ -42,6 +39,13 @@ add_library(4DyuchiGXGeometry SHARED
   "../4DyuchiGRX_myself97/CollisionTest/CollisionTestMovingSphereMeetTriangle.cpp"
   "../4DyuchiGRX_myself97/Myself97Common.cpp"
 )
+if(WIN32)
+  add_library(4DyuchiGXGeometry SHARED ${GEOMETRY_SOURCES} "4DyuchiGXGEOMETRY.def" "dllmain.cpp" "Script1.rc")
+else()
+  # macOS (#84) compiles it as a static library, without the DLL entry points and COM registration
+  # (dllmain.cpp). How the engine creates it there comes with the macOS client (#89).
+  add_library(4DyuchiGXGeometry STATIC ${GEOMETRY_SOURCES})
+endif()
 set_target_properties(4DyuchiGXGeometry PROPERTIES OUTPUT_NAME Geometry)
 target_compile_definitions(4DyuchiGXGeometry PRIVATE _WINDOWS _USRDLL MY4DYUCHIGXGEOMETRY_EXPORTS)
 target_link_libraries(4DyuchiGXGeometry PRIVATE 4DyuchiGXGFunc)

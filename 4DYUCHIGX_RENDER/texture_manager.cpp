@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "texture_manager.h"
 #include "d3d_helper.h"
 #include "image.h"
@@ -72,7 +73,7 @@ void CTextureManager::AllocDefaultDiffuseTexture(CTexture* pTexHandle)
 
 		if (hr != D3D_OK)
 		{
-			__asm int 3
+			__debugbreak();
 		}
 		WORD	wBits = 0xffff;
 		
@@ -91,7 +92,7 @@ void CTextureManager::AllocDefaultDiffuseTexture(CTexture* pTexHandle)
 
 		if (hr != D3D_OK)
 		{
-			__asm int 3
+			__debugbreak();
 		}
 		WORD	wBits[4*4];
 		memset(wBits,0xff,sizeof(WORD)*4*4);

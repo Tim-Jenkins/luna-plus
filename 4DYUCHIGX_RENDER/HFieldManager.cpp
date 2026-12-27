@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HFieldObject.h"
 #include "HFieldManager.h"
 #include "d3d_helper.h"
@@ -303,7 +304,7 @@ void __stdcall CHFieldManager::EndInitialize()
 	for (DWORD i=0; i<200; i++)
 	{
 		if ( D3D_OK != m_pRenderer->GetD3DResourceManager()->CreateTexture(256,256,1,0,D3DFMT_A4R4G4B4,D3DPOOL_MANAGED,&pTexture,NULL))
-			__asm int 3
+			__debugbreak();
 	}*/
 }
 
@@ -372,7 +373,7 @@ BOOL CHFieldManager::AllocIndexBuffer(DWORD* pdwTriNum,CHFieldObject* pHFObj,DWO
 #ifdef _DEBUG
 	if (!bResult)
 	{
-		__asm int 3
+		__debugbreak();
 	}
 #endif
 

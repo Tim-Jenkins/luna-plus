@@ -1,4 +1,5 @@
 #pragma once
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 
 #include "../4DyuchiGRX_common/typedef.h"
 #include "IBManager.h"
@@ -23,7 +24,7 @@ public:
 	void							CheckValid() 
 	{
 		if (!m_pIB) 
-		__asm int 3 
+		__debugbreak(); 
 	}
 
 

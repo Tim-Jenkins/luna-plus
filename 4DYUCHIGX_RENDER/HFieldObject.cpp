@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "HFieldObject.h"
 #include "HFieldManager.h"
 #include "CoD3DDevice.h"
@@ -282,7 +283,7 @@ lb_alpha_tex_check:
 			
 #ifdef _DEBUG
 			if (!m_pRenderer->GetD3DResourceManager()->IsValid(pAlphaTex))
-				__asm int 3
+				__debugbreak();
 #endif
 			pDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE );
 			pDevice->SetTextureStageState( 1, D3DTSS_COLOROP,   D3DTOP_MODULATE );

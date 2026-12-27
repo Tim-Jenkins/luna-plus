@@ -30,7 +30,7 @@ Messages go over the wire as raw structs. `[CC]Header/WireSizes.h` asserts that 
 - **1 in 32-bit builds:** the assembly is used, unchanged.
 - **0 in 64-bit builds:** a C version next to each block is used instead.
 
-Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
+Defining `LUNA_NO_INLINE_ASM` forces the C versions in a 32-bit build too, so the two can be compared. `tools/asm-compare` has a test for each ported library (`GXGFuncCompare`, `NetCompare`, `GeometryCompare`, `RenderCompare`), listed once in `ASM_COMPARE_TESTS` in `.github/workflows/build.yml`. Each runs the functions on the same input and prints what they do, with pointers as offsets. CI checks that three builds print the same:
 - `_asm`: 32-bit, with the assembly;
 - `_c`: 32-bit, with the C versions;
 - `_c` in the 64-bit build.
@@ -63,6 +63,14 @@ In `4DyuchiGXGeometry` (#84), and the `4DyuchiGRX_myself97` files it compiles, e
 - `__asm int 3` and `__asm nop`, as in `4DyuchiGXGFunc`.
 
 None of it is floating-point, so the outputs match exactly.
+
+In `4DYUCHIGX_RENDER` (#84), every block is ported to C. The three real functions are in `render_asm.cpp`, for `RenderCompare`:
+- `CreateKey`, the font hash's key. It ORs together an odd byte, a `WORD` and then one `DWORD`: its loop over the rest never moves along, so only the first `DWORD` of the rest counts. The C version does the same.
+- `CopyTextImage`, from `CFontCache`: copies a text image into a texture upside down, setting the top bit of every pixel but 0. The assembly never stops for a width or height of 0; the C version copies nothing.
+- `QSortCacheItems`, the quick sort that `CIBCache` and `CVBCache` each had a copy of (`QSortIntASC`), now one function given the offset of the `int` to sort by. The assembly keeps the ranges left to sort on the machine stack; the C version keeps them in an array and takes them in the same order, so items with equal values end in the same order too.
+- `__asm int 3` and `__asm nop`, as in `4DyuchiGXGFunc`.
+
+None of it is floating-point, so the outputs match exactly. The SSE normal calculation in `VLMeshObject.cpp` and the other blocks inside comments are left as they are.
 
 ## 4DyuchiNET
 

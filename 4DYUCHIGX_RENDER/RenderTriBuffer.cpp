@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // RenderTriBuffer.cpp: implementation of the CRenderTriBuffer class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -71,7 +72,7 @@ IVERTEX_TRI_ITEM* CRenderTriBuffer::AllocBuffer(IVERTEX** ppIVList,DWORD dwFaces
 lb_return:
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 	return pItem;
 }
@@ -107,7 +108,7 @@ void CRenderTriBuffer::EnableRender(IVERTEX_TRI_ITEM* pItem,void* pMtlHandle,DWO
 {
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	if (dwRenderFacesNum < pItem->dwMaxFacesNum)
@@ -125,7 +126,7 @@ void CRenderTriBuffer::EnableRender(IVERTEX_TRI_ITEM* pItem,void* pMtlHandle,DWO
 	while (pCur)
 	{
 		if (pCur == pItem)
-			__asm int 3
+			__debugbreak();
 		pCur = pCur->pNext;
 	}
 #endif
@@ -137,7 +138,7 @@ void CRenderTriBuffer::EnableRender(IVERTEX_TRI_ITEM* pItem,void* pMtlHandle,DWO
 
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 
 
@@ -147,7 +148,7 @@ void CRenderTriBuffer::DisableRender(IVERTEX_TRI_ITEM* pItem)
 {
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 	if (!pItem->bRender)
 		return;
@@ -159,7 +160,7 @@ void CRenderTriBuffer::DisableRender(IVERTEX_TRI_ITEM* pItem)
 	while (pCur)
 	{
 		if (pCur == pItem)
-			__asm int 3
+			__debugbreak();
 		pCur = pCur->pNext;
 	}
 #endif
@@ -168,7 +169,7 @@ void CRenderTriBuffer::DisableRender(IVERTEX_TRI_ITEM* pItem)
 
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 
 }
@@ -176,7 +177,7 @@ void CRenderTriBuffer::FreeBuffer(IVERTEX_TRI_ITEM* pItem)
 {
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	UnLink(pItem);
@@ -186,14 +187,14 @@ void CRenderTriBuffer::FreeBuffer(IVERTEX_TRI_ITEM* pItem)
 	while (pCur)
 	{
 		if (pCur == pItem)
-			__asm int 3
+			__debugbreak();
 		pCur = pCur->pNext;
 	}
 	pCur = m_pItemListHead[NOT_RENDER_INDEX];
 	while (pCur)
 	{
 		if (pCur == pItem)
-			__asm int 3
+			__debugbreak();
 		pCur = pCur->pNext;
 	}
 #endif 
@@ -210,7 +211,7 @@ void CRenderTriBuffer::FreeBuffer(IVERTEX_TRI_ITEM* pItem)
 
 #ifdef _DEBUG
 	if (pItem->pNext == pItem)
-		__asm int 3
+		__debugbreak();
 #endif
 
 }
@@ -224,9 +225,9 @@ void CRenderTriBuffer::Process()
 	{
 #ifdef _DEBUG
 		if (pCur->pNext == pCur)
-			__asm int 3
+			__debugbreak();
 		if (!pCur->bRender)
-			__asm int 3
+			__debugbreak();
 
 #endif
 		m_pRenderer->RenderTriIvertex(pCur->pIVList,pCur->pMtlHandle,pCur->dwRenderFacesNum,pCur->dwRenderFlag);

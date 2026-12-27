@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 #include "Base_facegroup.h"
 #include "../4DyuchiGXGFunc/global.h"
 #include "IBCache.h"
@@ -105,7 +106,7 @@ DWORD CBaseFaceGroup::BuildPrjShadowMesh(CIBCache* pIBCache,DWORD dwShadowIndex,
 	IBCACHE_ITEM*	pDelItem;
 	pDelItem = (IBCACHE_ITEM*)m_pPrjMeshDesc->prjShadowMeshList[dwShadowIndex].pIBPrjShadow;
 //	if (pDelItem->dwIndexInAllocatedTable == 0xcccccccc)
-//		__asm int 3
+//		__debugbreak();
 
 
 	if (bCameraUpdate)

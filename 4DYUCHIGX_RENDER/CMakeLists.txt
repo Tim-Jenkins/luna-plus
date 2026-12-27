@@ -53,6 +53,7 @@ add_library(4DyuchiGX_Render SHARED
   "SpriteBuffer.cpp"
   "TextBuffer.cpp"
   "ProjectionLight.cpp"
+  "render_asm.cpp"
 )
 set_target_properties(4DyuchiGX_Render PROPERTIES OUTPUT_NAME Renderer)
 target_compile_definitions(4DyuchiGX_Render PRIVATE _WINDOWS _USRDLL MY4DYUCHIGX_RENDER_EXPORTS)

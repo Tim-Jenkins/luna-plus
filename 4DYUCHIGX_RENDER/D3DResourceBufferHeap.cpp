@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // D3DResourceBufferHeap.cpp: implementation of the CD3DResourceBufferHeap class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -93,7 +94,7 @@ BOOL CD3DResourceBufferHeap::Initialize(CD3DResourceManager* pResourceManager,DW
 				m_dwSizePerD3DRCBufferPool);
 	
 			if (hr != D3D_OK)
-				__asm int 3;
+				__debugbreak();
 	
 			m_pD3DRCBufferPoolList[i].dwRefCount++;
 			m_dwD3DRCBufferNum++;
@@ -197,10 +198,10 @@ lb_alloc:
 	dwRearBoundaryIndex = (dwRelativeMemAddr + dwSize - 1) / m_dwSizePerD3DRCBufferPool;
 
 	if ( dwFrontBoundaryIndex != dwRearBoundaryIndex )
-		__asm int 3
+		__debugbreak();
 
 	if (dwFrontBoundaryIndex >= m_dwMaxD3DRCBufferNum)
-		__asm int 3
+		__debugbreak();
 
 	
 #endif
@@ -217,14 +218,14 @@ lb_alloc:
 			m_dwSizePerD3DRCBufferPool);
 	
 		if (hr != D3D_OK)
-			__asm int 3;
+			__debugbreak();
 	
 		m_dwD3DRCBufferNum++;
 	}
 
 #ifdef _DEBUG
 	if (dwRelativeMemAddr < (dwFrontBoundaryIndex*m_dwSizePerD3DRCBufferPool))
-		__asm int 3
+		__debugbreak();
 #endif
 	
 	dwStartIndex = ( dwRelativeMemAddr -  (dwFrontBoundaryIndex*m_dwSizePerD3DRCBufferPool)) / m_dwUnitSize;
@@ -286,7 +287,7 @@ void CD3DResourceBufferHeap::ReleaseBuffer(void* pHandle)
 	dwFrontBoundaryIndex = dwRelativeMemAddr / m_dwSizePerD3DRCBufferPool;
 
 	if (pHeapItemDesc->dwD3DRCBufferVBPoolIndex != dwFrontBoundaryIndex)
-		__asm int 3
+		__debugbreak();
 #endif
 
 	if (!pHeapItemDesc->pbEnable)
@@ -367,7 +368,7 @@ void CD3DResourceBufferHeap::FreeItem(DWORD dwItemNum)
 	}
 
 	if (dwNum != m_dwAllocatedItemNum)
-		__asm int 3
+		__debugbreak();
 
 	pCur = m_pSortLinkTail;
 	while (pCur)
@@ -377,7 +378,7 @@ void CD3DResourceBufferHeap::FreeItem(DWORD dwItemNum)
 	}
 
 	if (dwNum)
-		__asm int 3
+		__debugbreak();
 
 
 #endif
@@ -404,7 +405,7 @@ void CD3DResourceBufferHeap::FreeItem(DWORD dwItemNum)
 		pCur = pCur->pNext;
 	}
 	if (dwNum != m_dwAllocatedItemNum)
-		__asm int 3
+		__debugbreak();
 
 	pCur = m_pSortLinkTail;
 	while (pCur)
@@ -413,7 +414,7 @@ void CD3DResourceBufferHeap::FreeItem(DWORD dwItemNum)
 		pCur = pCur->pPrv;
 	}
 	if (dwNum)
-		__asm int 3
+		__debugbreak();
 
 
 #endif

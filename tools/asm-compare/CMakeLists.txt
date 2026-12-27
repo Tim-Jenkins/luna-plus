@@ -50,3 +50,9 @@ luna_asm_compare(GeometryCompare
     "${LUNA_ROOT}/4DyuchiGRX_myself97/CheckClock.cpp"
   INCLUDES "${GEOMETRY}" "${LUNA_ROOT}/4DyuchiGRX_myself97"
 )
+
+set(RENDER "${LUNA_ROOT}/4DYUCHIGX_RENDER")
+luna_asm_compare(RenderCompare
+  SOURCES "${RENDER}/render_asm.cpp"
+  INCLUDES "${RENDER}"
+)

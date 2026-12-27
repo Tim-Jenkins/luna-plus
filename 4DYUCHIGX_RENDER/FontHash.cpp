@@ -1,4 +1,5 @@
 #include "FontHash.h"
+#include "render_asm.h"
 
 
 CFontHash::CFontHash()
@@ -7,7 +8,6 @@ CFontHash::CFontHash()
 
 }
 
-DWORD __stdcall CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum);
 
 BOOL CFontHash::Initialize(DWORD dwMaxItemNum,DWORD dwMaxKeySize)
 {
@@ -193,59 +193,4 @@ CFontHash::~CFontHash()
 {
 	Cleanup();
 }
-DWORD __declspec(naked) __stdcall CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
-{
-	__asm
-	{
-		push		ebx
-		push		ecx
-		push		edx
-		push		esi
-
-
-		xor			eax,eax
-		
-		mov			esi,dword ptr[esp+4+4*4]	; pData
-		mov			ecx,dword ptr[esp+8+4*4]	; dwSize
-lb_1:
-		test		ecx,1
-		jz			lb_2
-
-		mov			dl,byte ptr[esi]
-		or			al,dl
-		inc			esi
-		dec			ecx
-		jz			lb_end
-
-lb_2:
-		test		ecx,2
-		jz			lb_4
-
-		mov			dx,word ptr[esi]
-		or			ax,dx
-		add			esi,2
-		sub			ecx,2
-		jz			lb_end
-
-lb_4:
-		shr			ecx,2
-lb_4_loop:
-		mov			edx,dword ptr[esi]
-		or			eax,edx
-		loop		lb_4_loop
-
-lb_end:
-		mov			ebx,dword ptr[esp+12+4*4]	; dwMaxBucketNum
-		xor			edx,edx
-		div			ebx
-
-		mov			eax,edx
-
-		pop			esi
-		pop			edx
-		pop			ecx
-		pop			ebx
-		
-		ret			4*3
-	}
-}
+// CreateKey is in render_asm.cpp, with a C version (#84).

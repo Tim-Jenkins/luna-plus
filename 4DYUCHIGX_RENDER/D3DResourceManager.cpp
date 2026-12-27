@@ -1,3 +1,4 @@
+#include <intrin.h>	// __debugbreak and __nop, which replace __asm int 3 and nop (#84)
 // D3DResourceManager.cpp: implementation of the CD3DResourceManager class.
 //
 //////////////////////////////////////////////////////////////////////
@@ -201,7 +202,7 @@ void DecodeColorBlock( DWORD * pImPos, DXTColBlock * pColorBlock, int width,
 				pImPos++;
 				break;
 			default:
-				__asm int 3
+				__debugbreak();
 				pImPos++;
 				break;
 			}
@@ -220,11 +221,11 @@ void DecompressDXT1(char* pBits,IDirect3DSurface9* pSurface)
 #ifdef DEBUG
 	if( (ddsc.Width % 4 ) != 0 )
 	{
-		__asm int 3
+		__debugbreak();
 	}
 	if( (ddsc.Height %4 ) != 0 )
 	{
-		__asm int 3
+		__debugbreak();
 	}
 #endif 
 
@@ -337,7 +338,7 @@ void DecodeColorBlock( WORD * pImPos, DXTColBlock * pColorBlock, int width, DWOR
 				pImPos++;
 				break;
 			default:
-				__asm int 3
+				__debugbreak();
 				pImPos++;
 				break;
 			}*/
@@ -467,7 +468,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 
         if( ddsd.dwFlags & DDSD_LINEARSIZE )
         {
-			__asm nop
+			__nop();
 		//	g_pFileStorage->FSRead(pFP,lockRect.pBits,ddsc.dwLinearSize);
             //fread( ddsc.lpSurface, ddsc.dwLinearSize, 1, file );
         }
@@ -1476,13 +1477,13 @@ BOOL CD3DResourceManager::CopyTexture(LPDIRECT3DTEXTURE9 pTexDest,LPDIRECT3DTEXT
 
 #ifdef _DEBUG
 	if (pTexSrc->GetLevelCount() != pTexDest->GetLevelCount())
-		__asm int 3
+		__debugbreak();
 
 	if (ddscSrc.Width != ddscDest.Width)
-		__asm int 3
+		__debugbreak();
 
 	if (ddscSrc.Height != ddscDest.Height)
-		__asm int 3
+		__debugbreak();
 #endif
 	
 	for (i=0; i<miplevelnum; i++)

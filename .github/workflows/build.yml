@@ -7,16 +7,20 @@ on:
   workflow_dispatch:
 
 # The tests in tools/asm-compare (docs/64-bit.md), one per line. The 32-bit assembly, the 32-bit C
-# versions and the 64-bit C versions of each must print the same.
+# versions and the 64-bit C versions of each must print the same. LINUX_COMPARE_TESTS are also
+# built on Linux, and must print the same there.
 env:
   ASM_COMPARE_TESTS: |
     GXGFuncCompare
+    GXGFuncContainerCompare
     NetCompare
     GeometryCompare
     RenderCompare
     ExecutiveCompare
     StorageCompare
     BaseNetworkCompare
+  LINUX_COMPARE_TESTS: |
+    GXGFuncContainerCompare
 
 jobs:
   windows-win32:
@@ -149,7 +153,7 @@ jobs:
   # The 64-bit C versions must print what the 32-bit assembly prints.
   asm-compare:
     name: 64-bit C versions match the assembly
-    needs: [windows-win32, windows-win64]
+    needs: [windows-win32, windows-win64, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -161,6 +165,10 @@ jobs:
           for t in $ASM_COMPARE_TESTS; do
             diff "$t-asm.txt" "$t-x64.txt" || exit 1
             echo "$t: the 64-bit C versions print the same as the assembly"
+          done
+          for t in $LINUX_COMPARE_TESTS; do
+            diff "$t-asm.txt" "$t-linux.txt" || exit 1
+            echo "$t: the Linux build prints the same as the assembly"
           done
 
   linux:
@@ -196,6 +204,20 @@ jobs:
           export ODBCINI="$RUNNER_TEMP/odbc.ini"
           for i in $(seq 60); do echo "SELECT 1" | isql -b LUNA_TEST sa "$MSSQL_PASSWORD" >/dev/null 2>&1 && break; sleep 2; done
           timeout 120 build/linux/bin/dbthread_test LUNA_TEST sa "$MSSQL_PASSWORD"
+      - name: Run the C versions of the assembly that build on Linux (#84)
+        run: |
+          targets=
+          for t in $LINUX_COMPARE_TESTS; do targets="$targets ${t}_c"; done
+          cmake --build --preset linux-release --target $targets
+          mkdir asm-compare
+          for t in $LINUX_COMPARE_TESTS; do
+            "build/linux/bin/${t}_c" > "asm-compare/$t-linux.txt"
+          done
+      - name: Upload their output
+        uses: actions/upload-artifact@v4
+        with:
+          name: asm-compare-linux
+          path: asm-compare/
 
   docker:
     name: docker image (the servers on Linux)

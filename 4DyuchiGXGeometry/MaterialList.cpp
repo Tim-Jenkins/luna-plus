@@ -44,7 +44,7 @@ lb_return:
 }
 DWORD CMaterialList::AddMaterial(MATERIAL* pMtl)
 {
-	DWORD		dwMtlIndex = 0xffffffff;
+	DWORD_PTR	dwMtlIndex = 0xffffffff;
 
 	if (!VBHSelect(m_pHashMtl,&dwMtlIndex,1,(void*)pMtl,sizeof(MATERIAL)))
 	{
@@ -54,14 +54,14 @@ DWORD CMaterialList::AddMaterial(MATERIAL* pMtl)
 		m_pMtlList[m_dwMtlNum].Mtl.SetMateiralInfo(pMtl);
 		
 		dwMtlIndex = m_dwMtlNum;
-		m_pMtlList[m_dwMtlNum].Mtl.SetIndex(dwMtlIndex);
+		m_pMtlList[m_dwMtlNum].Mtl.SetIndex((DWORD)dwMtlIndex);
 		
 		VBHInsert(m_pHashMtl,dwMtlIndex,pMtl,sizeof(MATERIAL));
 		m_dwMtlNum++;
 	}	
 
 lb_return:
-	return dwMtlIndex;
+	return (DWORD)dwMtlIndex;
 }
 CMaterial* CMaterialList::GetMaterial(DWORD dwMtlIndex)
 {

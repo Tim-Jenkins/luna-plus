@@ -626,7 +626,7 @@ HRESULT	CD3DResourceManager::Release(IUnknown* pResource)
 	}
 #endif
 	void*	pHashHandle;
-	if (!QBHSelect(m_pHashResource,&pHashHandle,(DWORD*)&pDesc,1,(DWORD)pResource))
+	if (!QBHSelect(m_pHashResource,&pHashHandle,(DWORD_PTR*)&pDesc,1,(DWORD_PTR)pResource))
 	{
 		DWORD	dwAddr;
 		GetEIP(&dwAddr);
@@ -666,7 +666,7 @@ HRESULT CD3DResourceManager::CreateVertexBuffer(
 	pDesc->pool = Pool;
 	pDesc->pResource = *ppVertexBuffer;
 	pDesc->type = D3DRESOURCE_TYPE_VERTEXBUFFER;
-	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD)pDesc,(DWORD)pDesc->pResource);
+	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD_PTR)pDesc,(DWORD_PTR)pDesc->pResource);
 	if (!pDesc->pHashHandle)
 	{
 		DWORD	dwAddr;
@@ -707,7 +707,7 @@ HRESULT CD3DResourceManager::CreateIndexBuffer(
 	pDesc->pool = Pool;
 	pDesc->pResource = *ppIndexBuffer;
 	pDesc->type = D3DRESOURCE_TYPE_INDEXBUFFER;
-	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD)pDesc,(DWORD)pDesc->pResource);
+	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD_PTR)pDesc,(DWORD_PTR)pDesc->pResource);
 	if (!pDesc->pHashHandle)
 	{
 		DWORD	dwAddr;
@@ -763,7 +763,7 @@ HRESULT CD3DResourceManager::CreateTexture(
 	pDesc->pool = Pool;
 	pDesc->pResource = *ppTexture;
 	pDesc->type = D3DRESOURCE_TYPE_TEXTURE;
-	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD)pDesc,(DWORD)pDesc->pResource);
+	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD_PTR)pDesc,(DWORD_PTR)pDesc->pResource);
 	if (!pDesc->pHashHandle)
 	{
 #ifdef _DEBUG
@@ -797,7 +797,7 @@ HRESULT CD3DResourceManager::CreateFont( CONST D3DXFONT_DESC* pFontDesc, LPD3DXF
 	pDesc->pool = D3DPOOL_MANAGED;
 	pDesc->pResource = *(IDirect3DResource9**)ppFont;			// 이 부분은 예외처리를 해야한다.FONT는 따로 처리.
 	pDesc->type = D3DRESOURCE_TYPE_D3DXFONT;
-	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD)pDesc,(DWORD)pDesc->pResource);
+	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD_PTR)pDesc,(DWORD_PTR)pDesc->pResource);
 	if (!pDesc->pHashHandle)
 	{
 #ifdef _DEBUG
@@ -816,7 +816,7 @@ void CD3DResourceManager::OnLostFont()
 {
 	DWORD	dwNum;
 	D3DRESOURCE_DESC**	ppRestoreItem = new D3DRESOURCE_DESC*[m_dwMaxItemNum];
-	dwNum = QBHGetAllItem(m_pHashResource,(DWORD*)ppRestoreItem,m_dwMaxItemNum);
+	dwNum = QBHGetAllItem(m_pHashResource,(DWORD_PTR*)ppRestoreItem,m_dwMaxItemNum);
 
 #ifdef _DEBUG
 	if (m_dwItemNum != dwNum)
@@ -848,7 +848,7 @@ void CD3DResourceManager::OnResetFont()
 {
 	DWORD	dwNum;
 	D3DRESOURCE_DESC**	ppRestoreItem = new D3DRESOURCE_DESC*[m_dwMaxItemNum];
-	dwNum = QBHGetAllItem(m_pHashResource,(DWORD*)ppRestoreItem,m_dwMaxItemNum);
+	dwNum = QBHGetAllItem(m_pHashResource,(DWORD_PTR*)ppRestoreItem,m_dwMaxItemNum);
 
 #ifdef _DEBUG
 	if (m_dwItemNum != dwNum)
@@ -877,7 +877,7 @@ void CD3DResourceManager::Check()
 {
 	DWORD	dwNum;
 	D3DRESOURCE_DESC**	ppRestoreItem = new D3DRESOURCE_DESC*[m_dwMaxItemNum];
-	dwNum = QBHGetAllItem(m_pHashResource,(DWORD*)ppRestoreItem,m_dwMaxItemNum);
+	dwNum = QBHGetAllItem(m_pHashResource,(DWORD_PTR*)ppRestoreItem,m_dwMaxItemNum);
 
 	if (m_dwItemNum != dwNum)
 	{
@@ -1261,7 +1261,7 @@ BOOL CD3DResourceManager::CreateTextureWithDDS(IDirect3DTexture9** ppTexture,cha
 	pDesc->pool = D3DPOOL_MANAGED;
 	pDesc->pResource = *ppTexture;
 	pDesc->type = D3DRESOURCE_TYPE_TEXTURE;
-	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD)pDesc,(DWORD)pDesc->pResource);
+	pDesc->pHashHandle = QBHInsert(m_pHashResource,(DWORD_PTR)pDesc,(DWORD_PTR)pDesc->pResource);
 	if (!pDesc->pHashHandle)
 	{
 		DWORD	dwAddr;
@@ -1615,7 +1615,7 @@ BOOL CD3DResourceManager::IsValid(IUnknown* pResource)
 	BOOL				bResult;
 	void*				pHashHandle;
 
-	if (QBHSelect(m_pHashResource,&pHashHandle,(DWORD*)&pDesc,1,(DWORD)pResource))
+	if (QBHSelect(m_pHashResource,&pHashHandle,(DWORD_PTR*)&pDesc,1,(DWORD_PTR)pResource))
 		bResult = TRUE;
 	else 
 		bResult = FALSE;
@@ -1628,7 +1628,7 @@ CD3DResourceManager::~CD3DResourceManager()
 	if (m_dwItemNum)
 	{
 		D3DRESOURCE_DESC*	pDescList[4096];
-		DWORD dwNum = QBHGetAllItem(m_pHashResource,(DWORD*)&pDescList,4096);
+		DWORD dwNum = QBHGetAllItem(m_pHashResource,(DWORD_PTR*)&pDescList,4096);
 
 		char	txt[512];
 		char	rctype[32];

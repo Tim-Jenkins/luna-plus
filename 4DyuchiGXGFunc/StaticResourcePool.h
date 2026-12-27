@@ -32,8 +32,8 @@ class CStaticResourcePool
 public:
 	
 	BOOL						Initialize(DWORD dwMaxItemNum,RESOURCR_ALLOC_FUNC pAllocFunc,RESOURCR_FREE_FUNC pFreeFunc);
-	void*						Alloc(BOOL* pbEnable,DWORD* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize);
-	void						Free(DWORD dwResoruceHandle);
+	void*						Alloc(BOOL* pbEnable,DWORD_PTR* pdwResourceHandle,void* pArg1,void* pArg2,void* pArg3,DWORD dwSize);
+	void						Free(DWORD_PTR dwResoruceHandle);
 	void						FreeAll();
 
 	CStaticResourcePool();

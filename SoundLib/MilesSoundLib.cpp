@@ -460,7 +460,7 @@ void _stdcall CMilesSoundLib::Delete()
 			__debugbreak();
 		}
 		// 사운드 파일용 해쉬에 남은것 검사.
-		DWORD*	pdwItemList	=	new	DWORD[m_dwMaxSoundFileCount];
+		DWORD_PTR*	pdwItemList	=	new	DWORD_PTR[m_dwMaxSoundFileCount];
 		DWORD	dwRemainedSoundFileHashCount	=	VBHGetAllItem( m_hSoundFileHash, pdwItemList, m_dwMaxSoundFileCount);
 		if( dwRemainedSoundFileHashCount != 0)
 		{
@@ -784,7 +784,7 @@ SOUND_ERROR_CODE _stdcall CMilesSoundLib::CreateSoundEffectFile( SOUND_FILE_HAND
 	DWORD				dwNewIndex	=	0xffffffff;
 
 	// 해쉬에서 찾는다.
-	DWORD		dwHashIndex;
+	DWORD_PTR	dwHashIndex;
 	DWORD		dwHashReturn	=	VBHSelect( m_hSoundFileHash, &dwHashIndex, 1, szFileName, iStrLen);
 #ifdef		_DEBUG
 	if( dwHashReturn >= 2)

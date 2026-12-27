@@ -7,10 +7,8 @@
 #include "quad_bytes_hash.h"
 #include "../4DyuchiGRX_common/InlineAsm.h"
 
-#if LUNA_INLINE_ASM
-// This hash table is mostly assembly, stores items as DWORDs, and only the 32-bit
-// client and its tools use it.
-// Port it when the client moves to 64-bit (#10).
+// Keys and items are pointer-sized (#84). Lookups and inserts are assembly in 32-bit builds,
+// with C versions next to them for 64-bit builds.
 
 /*
 GLOBAL_FUNC_DLL DWORD			__stdcall	QBHSelect(QBHASH_HANDLE pHash,DWORD OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize);
@@ -49,7 +47,8 @@ GLOBAL_FUNC_DLL BOOL __stdcall QBHInitialize(QBHASH_HANDLE pHash,DWORD dwMaxBuck
 	pQBHash->m_pStaticMemoryPool = CreateStaticMemoryPool();
 	return InitializeStaticMemoryPool(pQBHash->m_pStaticMemoryPool,sizeof(QB_BUCKET),dwMaxItemNum/4,dwMaxItemNum);
 }
-GLOBAL_FUNC_DLL __declspec(naked) DWORD __stdcall QBHSelect(QBHASH_HANDLE pHash,void** ppHashHandle,DWORD OUT* pItems,DWORD dwMaxItemNum,DWORD dwKeyData)
+#if LUNA_INLINE_ASM
+GLOBAL_FUNC_DLL __declspec(naked) DWORD __stdcall QBHSelect(QBHASH_HANDLE pHash,void** ppHashHandle,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,DWORD_PTR dwKeyData)
 {
 	__asm
 	{
@@ -135,7 +134,7 @@ lb_return:
 	}
 }
 
-GLOBAL_FUNC_DLL __declspec(naked) void* __stdcall QBHInsert(QBHASH_HANDLE pHash,DWORD dwItem,DWORD dwKeyData)
+GLOBAL_FUNC_DLL __declspec(naked) void* __stdcall QBHInsert(QBHASH_HANDLE pHash,DWORD_PTR dwItem,DWORD_PTR dwKeyData)
 {
 	__asm
 	{
@@ -209,6 +208,55 @@ lb_return:
 		ret		4*3
 	}
 }
+#else
+// The C versions of the assembly above (#84).
+GLOBAL_FUNC_DLL DWORD __stdcall QBHSelect(QBHASH_HANDLE pHash,void** ppHashHandle,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,DWORD_PTR dwKeyData)
+{
+	CQuadBytesHashTable*	pQBHash = (CQuadBytesHashTable*)pHash;
+	DWORD					dwResult = 0;
+
+	if (!dwMaxItemNum)
+		return 0;
+
+	QB_BUCKET*	pCurBucket = pQBHash->m_pBucketTable[dwKeyData % pQBHash->m_dwMaxBucketNum].m_pNext;
+	while (pCurBucket)
+	{
+		if (pCurBucket->m_dwKey == dwKeyData)
+		{
+			// As the assembly: the handle is the last match's bucket.
+			*ppHashHandle = pCurBucket;
+			pItems[dwResult] = pCurBucket->m_dwItem;
+			dwResult++;
+			if (dwResult >= dwMaxItemNum)
+				break;
+		}
+		pCurBucket = pCurBucket->m_pNext;
+	}
+	return dwResult;
+}
+
+GLOBAL_FUNC_DLL void* __stdcall QBHInsert(QBHASH_HANDLE pHash,DWORD_PTR dwItem,DWORD_PTR dwKeyData)
+{
+	CQuadBytesHashTable*	pQBHash = (CQuadBytesHashTable*)pHash;
+
+	QB_BUCKET*	pCurBucket = (QB_BUCKET*)LALAlloc(pQBHash->m_pStaticMemoryPool);
+	if (!pCurBucket)
+		return NULL;
+
+	// At the head of its bucket's list.
+	QB_BUCKET*	pBaseBucket = pQBHash->m_pBucketTable + dwKeyData % pQBHash->m_dwMaxBucketNum;
+	if (pBaseBucket->m_pNext)
+		pBaseBucket->m_pNext->m_pPrv = pCurBucket;
+
+	pCurBucket->m_pNext = pBaseBucket->m_pNext;
+	pCurBucket->m_pPrv = pBaseBucket;
+	pBaseBucket->m_pNext = pCurBucket;
+	pCurBucket->m_dwKey = dwKeyData;
+	pCurBucket->m_dwItem = dwItem;
+
+	return pCurBucket;
+}
+#endif // LUNA_INLINE_ASM
 GLOBAL_FUNC_DLL BOOL __stdcall 	QBHDelete(QBHASH_HANDLE pHash,void* pBucket)
 {
 	CQuadBytesHashTable*	pQBHash = (CQuadBytesHashTable*)pHash;
@@ -248,7 +296,7 @@ GLOBAL_FUNC_DLL	DWORD __stdcall QBHGetMaxBucketNum(QBHASH_HANDLE pHash)
 
 	return pQBHash->m_dwMaxBucketNum;
 }
-GLOBAL_FUNC_DLL DWORD __stdcall	QBHGetAllItem(VBHASH_HANDLE pHash,DWORD* pdwItemList,DWORD dwMaxItemNum)
+GLOBAL_FUNC_DLL DWORD __stdcall	QBHGetAllItem(VBHASH_HANDLE pHash,DWORD_PTR* pdwItemList,DWORD dwMaxItemNum)
 {
 	CQuadBytesHashTable* pQBHash = (CQuadBytesHashTable*)pHash;
 
@@ -343,4 +391,3 @@ lb_return:
 }
 */
 
-#endif // LUNA_INLINE_ASM

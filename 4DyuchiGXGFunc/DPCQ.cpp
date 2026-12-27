@@ -10,10 +10,9 @@
 #include "DPCQ.h"
 #include "../4DyuchiGRX_common/InlineAsm.h"
 
-#if LUNA_INLINE_ASM
-// DPCQ calls __stdcall functions with a list of DWORD arguments, which needs assembly and
-// cuts pointers in 64-bit builds; only the 32-bit client engine uses it.
-// Port it when the client moves to 64-bit (#10).
+// DPCQ calls __stdcall functions later, with a list of pointer-sized arguments (#84). 32-bit
+// builds push the arguments in assembly; the C versions call through a function pointer typed
+// for the number of arguments.
 
 //////////////////////////////////////////////////////////////////////
 // Construction/Destruction
@@ -29,7 +28,7 @@ GLOBAL_FUNC_DLL BOOL __stdcall DPCQInitialize(DPCQ_HANDLE pDPCQHandle,DWORD dwMa
 	return ((CDPCQ*)pDPCQHandle)->Initialize(dwMaxBufferSize);
 	
 }
-GLOBAL_FUNC_DLL BOOL __stdcall DPCQPushDPC(DPCQ_HANDLE pDPCQHandle,void* pStdcallFunc,WORD wArgNum,DWORD* pArgList,int* pRetAddr,int iOrder)
+GLOBAL_FUNC_DLL BOOL __stdcall DPCQPushDPC(DPCQ_HANDLE pDPCQHandle,void* pStdcallFunc,WORD wArgNum,DWORD_PTR* pArgList,int* pRetAddr,int iOrder)
 {
 	return ((CDPCQ*)pDPCQHandle)->PushDPC(pStdcallFunc,wArgNum,pArgList,pRetAddr,iOrder);
 }
@@ -63,9 +62,12 @@ CDPCQ::CDPCQ()
 }
 BOOL CDPCQ::Initialize(DWORD dwMaxBufferSize)
 {
-	m_pBuffer = new char[dwMaxBufferSize];
-	memset(m_pBuffer,0,dwMaxBufferSize);
-	m_dwMaxBufferSize = dwMaxBufferSize;
+	// Items are made of pointer-sized fields, so 64-bit items are twice the size: the buffer
+	// is too, so it holds as many (#84). 32-bit builds are as before.
+	const DWORD	dwBufferSize = dwMaxBufferSize * (DWORD)(sizeof(void*) / 4);
+	m_pBuffer = new char[dwBufferSize];
+	memset(m_pBuffer,0,dwBufferSize);
+	m_dwMaxBufferSize = dwBufferSize;
 
 	m_dwMaxItemNum = dwMaxBufferSize / DEFAULT_DPC_ITEM_SIZE;
 	m_pItemPtrList = new SORT_ITEM_INT[m_dwMaxItemNum];
@@ -73,7 +75,7 @@ BOOL CDPCQ::Initialize(DWORD dwMaxBufferSize)
 	
 	return TRUE;
 }
-BOOL CDPCQ::PushDPC(void* pStdcallFunc,WORD wArgNum,DWORD* pArgList,int* pRetAddr,int iOrder)
+BOOL CDPCQ::PushDPC(void* pStdcallFunc,WORD wArgNum,DWORD_PTR* pArgList,int* pRetAddr,int iOrder)
 {
 	
 	BOOL	bResult = FALSE;
@@ -111,6 +113,7 @@ lb_return:
 	return bResult;
 	
 }
+#if LUNA_INLINE_ASM
 void CDPCQ::Process()
 {
 	/*
@@ -226,6 +229,63 @@ lb_return:
 		nop
 	}
 }
+#else
+// Calls a __stdcall function with wArgNum pointer-sized arguments and returns what it returns.
+// The engine's DPCs take two; up to eight are supported.
+static int CallStdcall(void* pFunc,WORD wArgNum,const DWORD_PTR* a)
+{
+	typedef DWORD_PTR	A;
+	switch (wArgNum)
+	{
+	case 0: return ((int (__stdcall*)())pFunc)();
+	case 1: return ((int (__stdcall*)(A))pFunc)(a[0]);
+	case 2: return ((int (__stdcall*)(A,A))pFunc)(a[0],a[1]);
+	case 3: return ((int (__stdcall*)(A,A,A))pFunc)(a[0],a[1],a[2]);
+	case 4: return ((int (__stdcall*)(A,A,A,A))pFunc)(a[0],a[1],a[2],a[3]);
+	case 5: return ((int (__stdcall*)(A,A,A,A,A))pFunc)(a[0],a[1],a[2],a[3],a[4]);
+	case 6: return ((int (__stdcall*)(A,A,A,A,A,A))pFunc)(a[0],a[1],a[2],a[3],a[4],a[5]);
+	case 7: return ((int (__stdcall*)(A,A,A,A,A,A,A))pFunc)(a[0],a[1],a[2],a[3],a[4],a[5],a[6]);
+	case 8: return ((int (__stdcall*)(A,A,A,A,A,A,A,A))pFunc)(a[0],a[1],a[2],a[3],a[4],a[5],a[6],a[7]);
+	}
+	__debugbreak();		// more arguments than the C version supports
+	return 0;
+}
+// Calls the items in the order they were pushed, writing each result to its pRetAddr.
+void CDPCQ::Process()
+{
+	char*	pEntry = m_pBuffer;
+
+	for (DWORD i=0; i<m_dwItemNum; i++)
+	{
+		DPC_ITEM*	pDPC = (DPC_ITEM*)pEntry;
+		int			iRet = CallStdcall(pDPC->pStdcallFunc,pDPC->wArgNum,pDPC->pArg);
+
+		if (pDPC->pRetAddr)
+			*pDPC->pRetAddr = iRet;
+		pEntry += pDPC->wSize;
+	}
+}
+// Calls the items in ascending iOrder (QSortIntASC's order for equal ones). As the assembly,
+// it writes 0 to each pRetAddr, not the result.
+void CDPCQ::ProcessWithAscSort()
+{
+	DWORD	dwItemNum = m_dwItemNum;
+
+	if (!dwItemNum)
+		return;
+
+	QSortIntASC(m_pItemPtrList,m_dwItemNum);
+
+	for (DWORD i=0; i<dwItemNum; i++)
+	{
+		DPC_ITEM*	pDPC = (DPC_ITEM*)m_pItemPtrList[i].pItem;
+
+		CallStdcall(pDPC->pStdcallFunc,pDPC->wArgNum,pDPC->pArg);
+		if (pDPC->pRetAddr)
+			*pDPC->pRetAddr = 0;
+	}
+}
+#endif // LUNA_INLINE_ASM
 void CDPCQ::Clear()
 {
 	m_dwCurrentOffset = 0;
@@ -248,4 +308,3 @@ CDPCQ::~CDPCQ()
 
 }
 
-#endif // LUNA_INLINE_ASM

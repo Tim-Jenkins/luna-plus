@@ -918,7 +918,7 @@ BOOL __stdcall CoGeometry::DisableUnloadPreLoadedResource(char* szFileName)
 {
 	BOOL	bResult = FALSE;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	
 	char		szSearchFileName[256];
 	GetNameRemovePath(szSearchFileName,szFileName);
@@ -929,7 +929,7 @@ BOOL __stdcall CoGeometry::DisableUnloadPreLoadedResource(char* szFileName)
 	if (!VBHSelect(m_pFileNameHash,&dwIndexOut,1,szSearchFileName,dwSearchNameLen))
 		goto lb_return;
 
-	bResult = DisableUnloadPreLoadedResource(dwIndexOut);
+	bResult = DisableUnloadPreLoadedResource((DWORD)dwIndexOut);
 
 lb_return:
 	return bResult;
@@ -940,7 +940,7 @@ BOOL __stdcall CoGeometry::EnableUnloadPreLoadedResource(char* szFileName)
 {
 	BOOL	bResult = FALSE;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	
 	char		szSearchFileName[256];
 	GetNameRemovePath(szSearchFileName,szFileName);
@@ -951,7 +951,7 @@ BOOL __stdcall CoGeometry::EnableUnloadPreLoadedResource(char* szFileName)
 	if (!VBHSelect(m_pFileNameHash,&dwIndexOut,1,szSearchFileName,dwSearchNameLen))
 		goto lb_return;
 
-	bResult = EnableUnloadPreLoadedResource(dwIndexOut);
+	bResult = EnableUnloadPreLoadedResource((DWORD)dwIndexOut);
 lb_return:
 	return bResult;
 }
@@ -984,7 +984,7 @@ BOOL __stdcall CoGeometry::IsLoadedModel(I3DModel** ppModel,char* szFileName)
 {
 	BOOL	bResult = FALSE;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	*ppModel = NULL;
 
 	char		szSearchFileName[256];
@@ -1010,7 +1010,7 @@ ULONG __stdcall CoGeometry::LoadModel(I3DModel** ppModel,char* szFileName,DWORD 
 
 	CoModel*	pModel = NULL;
 
-	DWORD		dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	DWORD		dwItemIndex;
 
 	if (m_dwFileNum >= m_dwMaxFileNum)
@@ -1080,7 +1080,7 @@ CMotion* CoGeometry::LoadMotion(char* szFileName)
 {
 	CMotion*	pMotion;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	DWORD	dwItemIndex;
 
 	char		szSearchFileName[256];
@@ -1131,7 +1131,7 @@ BOOL CoGeometry::IsLoadedMotion(CMotion** ppMotion,char* szFileName)
 {
 	BOOL	bResult = FALSE;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 
 	char		szSearchFileName[256];
 	GetNameRemovePath(szSearchFileName,szFileName);
@@ -1153,7 +1153,7 @@ BOOL CoGeometry::IsLoadedMaterial(CMaterialLib** ppMtlLib,char* szFileName)
 {
 	BOOL	bResult = FALSE;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	
 	char		szSearchFileName[256];
 	GetNameRemovePath(szSearchFileName,szFileName);
@@ -1205,7 +1205,7 @@ CMaterialLib* CoGeometry::LoadMaterial(char* szFileName)
 
 	CMaterialLib*		pMtlLib;
 
-	DWORD	dwIndexOut;
+	DWORD_PTR	dwIndexOut;
 	DWORD	dwItemIndex;
 	
 	char		szSearchFileName[256];
@@ -2158,7 +2158,7 @@ void CoGeometry::ResourceCheck()
 {
 
 #ifdef _DEBUG
-	DWORD			dwIndexList[2048];
+	DWORD_PTR		dwIndexList[2048];
 	memset(dwIndexList,0,sizeof(DWORD));
 
 

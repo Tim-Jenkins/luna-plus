@@ -2186,7 +2186,7 @@ cWindow * cScriptManager::GetCtrlInfo(cWindow * wnd, char * buff, CMHFile * fp)
 		__nop();
 	ASSERT(wnd);
 	cWindow*	window		=	NULL;
-		DWORD	dwItem;
+		DWORD_PTR	dwItem;
 		DWORD dwSelect	=	VBHSelect( m_hCtrlInfoHash, &dwItem, 1, buff, strlen(buff));
 		if( dwSelect)
 		{
@@ -2709,7 +2709,7 @@ cWindow * cScriptManager::GetInfoFromFile(cWindow * wnd, CMHFile * fp)
 			continue;
 		}
 		// 토큰 문자열로 인덱스를 받아온다.
-		DWORD	dwItem;
+		DWORD_PTR	dwItem;
 		DWORD dwSelect	=	VBHSelect( m_hPropertyInfoHash, &dwItem, 1, buff, strlen(buff));
 		if( dwSelect)
 		{

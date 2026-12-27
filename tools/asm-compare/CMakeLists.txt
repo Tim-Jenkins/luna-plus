@@ -2,6 +2,11 @@
 # docs/64-bit.md). Each is built as NAME_asm, with the assembly, and NAME_c, with the C versions
 # (LUNA_NO_INLINE_ASM); 64-bit builds have no assembly, so they build only NAME_c. All must print
 # the same: CI compares them. Not built by default.
+#
+# Linux (#12) builds only the tests that need nothing from Windows, as NAME_c (64-bit).
+if(NOT WIN32)
+  set(LUNA_64BIT ON)
+endif()
 function(luna_asm_compare name)
   cmake_parse_arguments(ARG "" "" "SOURCES;INCLUDES;DEFINES;LIBS" ${ARGN})
   set(variants c)
@@ -20,6 +25,28 @@ function(luna_asm_compare name)
 endfunction()
 
 set(GXGFUNC "${LUNA_ROOT}/4DyuchiGXGFunc")
+if(WIN32)
+  set(GXGFUNC_LIBS user32 gdi32)
+endif()
+# The containers and the other functions the engine uses (#84). Also built on Linux.
+luna_asm_compare(GXGFuncContainerCompare
+  SOURCES
+    "${GXGFUNC}/ItemQueue.cpp"
+    "${GXGFUNC}/various_bytes_hash.cpp"
+    "${GXGFUNC}/quad_bytes_hash.cpp"
+    "${GXGFUNC}/DPCQ.cpp"
+    "${GXGFUNC}/sort.cpp"
+    "${GXGFUNC}/SortLink.cpp"
+    "${GXGFUNC}/StaticResourcePool.cpp"
+    "${GXGFUNC}/look_aside_list.cpp"
+    "${GXGFUNC}/global.cpp"
+  INCLUDES "${GXGFUNC}"
+  LIBS ${GXGFUNC_LIBS}
+)
+if(NOT WIN32)
+  return()
+endif()
+
 luna_asm_compare(GXGFuncCompare
   SOURCES
     "${GXGFUNC}/create_index.cpp"

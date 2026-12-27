@@ -6,10 +6,8 @@
 #include "various_bytes_hash.h"
 #include "../4DyuchiGRX_common/InlineAsm.h"
 
-#if LUNA_INLINE_ASM
-// This hash table is mostly assembly, stores items as DWORDs, and only the 32-bit
-// client and its tools use it.
-// Port it when the client moves to 64-bit (#10).
+// Items are pointer-sized (#84). Lookups, inserts and the key are assembly in 32-bit builds,
+// with C versions next to them for 64-bit builds.
 
 DWORD ConvertString(char* szString);
 DWORD CreateKey(void* pData,DWORD dwSampleNum,DWORD dwBucketNum);
@@ -39,9 +37,10 @@ GLOBAL_FUNC_DLL BOOL __stdcall VBHInitialize(VBHASH_HANDLE pHash,DWORD dwMaxBuck
 	memset(pVBHash->m_pBucketTable,0,sizeof(VB_BUCKET)*dwMaxBucketNum);
 	
 	pVBHash->m_pStaticMemoryPool = CreateStaticMemoryPool();
-	return InitializeStaticMemoryPool(pVBHash->m_pStaticMemoryPool,VB_BUCKET_DEFAULT_SIZE + dwMaxSize,dwMaxItemNum/4,dwMaxItemNum);
+	return InitializeStaticMemoryPool(pVBHash->m_pStaticMemoryPool,sizeof(VB_BUCKET) + dwMaxSize,dwMaxItemNum/4,dwMaxItemNum);
 }
-GLOBAL_FUNC_DLL DWORD __stdcall VBHSelect(VBHASH_HANDLE pHash,DWORD OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize)
+#if LUNA_INLINE_ASM
+GLOBAL_FUNC_DLL DWORD __stdcall VBHSelect(VBHASH_HANDLE pHash,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize)
 {
 	VB_BUCKET*		pCurBucket;
 	DWORD			dwResult;
@@ -133,7 +132,7 @@ lb_return:
 
 	return dwResult;
 }
-GLOBAL_FUNC_DLL void* __stdcall VBHInsert(VBHASH_HANDLE pHash,DWORD dwItem,void* pKeyData,DWORD dwSize)
+GLOBAL_FUNC_DLL void* __stdcall VBHInsert(VBHASH_HANDLE pHash,DWORD_PTR dwItem,void* pKeyData,DWORD dwSize)
 {
 	void*	pSearchHandle;
 	__asm
@@ -230,6 +229,71 @@ lb_return:
 
 
 }
+#else
+
+// The C versions of the assembly below (#84). A key matches when its size and bytes match.
+static BOOL VBKeyMatch(VB_BUCKET* pBucket,void* pKeyData,DWORD dwSize)
+{
+	if (pBucket->m_dwSize != dwSize)
+		return FALSE;
+	// With no key bytes the assembly compares memory until it finds a difference, past the
+	// end of both keys, so a key of size 0 never matches.
+	if (!dwSize)
+		return FALSE;
+	return !memcmp((char*)pBucket + sizeof(VB_BUCKET),pKeyData,dwSize);
+}
+
+GLOBAL_FUNC_DLL DWORD __stdcall VBHSelect(VBHASH_HANDLE pHash,DWORD_PTR OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize)
+{
+	CVariousBytesHashTable*	pVBHash = (CVariousBytesHashTable*)pHash;
+	DWORD					dwResult = 0;
+
+	if (!dwMaxItemNum)
+		return 0;
+
+	DWORD		dwIndex = CreateKey(pKeyData,dwSize,pVBHash->m_dwMaxBucketNum);
+	VB_BUCKET*	pCurBucket = pVBHash->m_pBucketTable[dwIndex].m_pNext;
+
+	while (pCurBucket)
+	{
+		if (VBKeyMatch(pCurBucket,pKeyData,dwSize))
+		{
+			pItems[dwResult] = pCurBucket->m_dwItem;
+			dwResult++;
+			if (dwResult >= dwMaxItemNum)
+				break;
+		}
+		pCurBucket = pCurBucket->m_pNext;
+	}
+	return dwResult;
+}
+GLOBAL_FUNC_DLL void* __stdcall VBHInsert(VBHASH_HANDLE pHash,DWORD_PTR dwItem,void* pKeyData,DWORD dwSize)
+{
+	CVariousBytesHashTable*	pVBHash = (CVariousBytesHashTable*)pHash;
+
+	if (dwSize > pVBHash->m_dwMaxKeyDataSize)
+		return NULL;
+
+	DWORD		dwIndex = CreateKey(pKeyData,dwSize,pVBHash->m_dwMaxBucketNum);
+	VB_BUCKET*	pCurBucket = (VB_BUCKET*)LALAlloc(pVBHash->m_pStaticMemoryPool);
+	if (!pCurBucket)
+		return NULL;
+
+	// At the head of its bucket's list.
+	VB_BUCKET*	pBaseBucket = pVBHash->m_pBucketTable + dwIndex;
+	if (pBaseBucket->m_pNext)
+		pBaseBucket->m_pNext->m_pPrv = pCurBucket;
+
+	pCurBucket->m_pNext = pBaseBucket->m_pNext;
+	pCurBucket->m_pPrv = pBaseBucket;
+	pBaseBucket->m_pNext = pCurBucket;
+	pCurBucket->m_dwItem = dwItem;
+	pCurBucket->m_dwSize = dwSize;
+	memcpy((char*)pCurBucket + sizeof(VB_BUCKET),pKeyData,dwSize);
+
+	return pCurBucket;
+}
+#endif // LUNA_INLINE_ASM
 GLOBAL_FUNC_DLL BOOL __stdcall VBHDelete(VBHASH_HANDLE pHash,void* pBucket)
 {
 	CVariousBytesHashTable* pVBHash = (CVariousBytesHashTable*)pHash;
@@ -260,6 +324,7 @@ GLOBAL_FUNC_DLL DWORD __stdcall	VBHDeleteWithKey(VBHASH_HANDLE pHash,void* pKeyD
 	return dwDelCount;
 }
 
+#if LUNA_INLINE_ASM
 GLOBAL_FUNC_DLL void* __stdcall VBHGetSearchHandle(VBHASH_HANDLE pHash,void* pKeyData,DWORD dwSize)
 {
 	VB_BUCKET*		pCurBucket;
@@ -341,6 +406,23 @@ lb_return:
 
 	return pSearchHandle;
 }
+#else
+GLOBAL_FUNC_DLL void* __stdcall VBHGetSearchHandle(VBHASH_HANDLE pHash,void* pKeyData,DWORD dwSize)
+{
+	CVariousBytesHashTable*	pVBHash = (CVariousBytesHashTable*)pHash;
+
+	DWORD		dwIndex = CreateKey(pKeyData,dwSize,pVBHash->m_dwMaxBucketNum);
+	VB_BUCKET*	pCurBucket = pVBHash->m_pBucketTable[dwIndex].m_pNext;
+
+	while (pCurBucket)
+	{
+		if (VBKeyMatch(pCurBucket,pKeyData,dwSize))
+			return pCurBucket;
+		pCurBucket = pCurBucket->m_pNext;
+	}
+	return NULL;
+}
+#endif // LUNA_INLINE_ASM
 GLOBAL_FUNC_DLL	void __stdcall VBHRelease(VBHASH_HANDLE pHash)
 {
 	CVariousBytesHashTable* pVBHash = (CVariousBytesHashTable*)pHash;
@@ -385,7 +467,7 @@ GLOBAL_FUNC_DLL void __stdcall	VBHDeleteAll(VBHASH_HANDLE pHash)
 		}
 	}
 }
-GLOBAL_FUNC_DLL DWORD __stdcall	VBHGetAllItem(VBHASH_HANDLE pHash,DWORD* pdwItemList,DWORD dwMaxItemNum)
+GLOBAL_FUNC_DLL DWORD __stdcall	VBHGetAllItem(VBHASH_HANDLE pHash,DWORD_PTR* pdwItemList,DWORD dwMaxItemNum)
 {
 	CVariousBytesHashTable* pVBHash = (CVariousBytesHashTable*)pHash;
 
@@ -412,9 +494,10 @@ lb_return:
 }
 GLOBAL_FUNC_DLL void* __stdcall VBHGetKeyPtr(void* pSearchHandle)
 {
-	return (void*)( (char*)pSearchHandle+VB_BUCKET_DEFAULT_SIZE);
+	return (void*)( (char*)pSearchHandle+sizeof(VB_BUCKET));
 }
 
+#if LUNA_INLINE_ASM
 DWORD __declspec(naked) CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
 {
 	__asm
@@ -475,6 +558,44 @@ lb_end:
 		ret			4*3
 	}
 }
+#else
+// As the assembly: ORs together the odd first byte (if the size is odd), the next WORD (if the
+// size has bit 1 set) and the DWORD after them, as an index into the buckets. The assembly's
+// DWORD loop never moves on, so it uses only that one DWORD, and with a size of 0 it still reads
+// one (it loops 2^32 times on the same DWORD).
+DWORD CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
+{
+	const BYTE*	p = (const BYTE*)pData;
+	DWORD		dwKey = 0;
+	DWORD		dwLeft = dwSize;
+
+	if (dwLeft & 1)
+	{
+		dwKey |= *p;
+		p++;
+		dwLeft--;
+		if (!dwLeft)
+			goto lb_end;
+	}
+	if (dwLeft & 2)
+	{
+		WORD	w;
+		memcpy(&w,p,sizeof(w));
+		dwKey |= w;
+		p += 2;
+		dwLeft -= 2;
+		if (!dwLeft)
+			goto lb_end;
+	}
+	{
+		DWORD	dw;
+		memcpy(&dw,p,sizeof(dw));
+		dwKey |= dw;
+	}
+lb_end:
+	return dwKey % dwBucketNum;
+}
+#endif // LUNA_INLINE_ASM
 
 /*
 DWORD CVariousBytesHashTable::Select(DWORD OUT* pItems,DWORD dwMaxItemNum,void* pKeyData,DWORD dwSize)
@@ -534,4 +655,3 @@ lb_return:
 }*/
 
 
-#endif // LUNA_INLINE_ASM

@@ -38,6 +38,14 @@ _Avoid_: compat layer, shim, emulation
 The one seam through which the engine and client draw: meshes, sprites, text, terrain, lights, shadows and fog. A renderer is an implementation of it.
 _Avoid_: graphics API, D3D device
 
+**SDL GPU renderer**:
+The renderer on SDL3's GPU API (`RendererGPU.dll`) that replaces the DirectX 9 one: the DirectX 9 renderer's code compiled against Direct3D 9 headers of our own that draw with SDL GPU. Chosen with `--renderer sdlgpu`.
+_Avoid_: new renderer, Vulkan renderer, D3D12 renderer (it runs on whatever backend SDL picks)
+
+**Cascade**:
+One set-up of the texture stages (each stage's operation and arguments, for colour and alpha), the part of Direct3D 9's fixed-function state the SDL GPU renderer's fragment shader computes. The common ones get a fragment shader of their own.
+_Avoid_: combiner, material (the engine's materials are something else)
+
 ### Testing the client
 
 **Reference scene**:

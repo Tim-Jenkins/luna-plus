@@ -143,3 +143,72 @@ DirectX 9 on the ARM test VM, `2026-12-28`, two runs (ms):
 | `field-fog-monsters` | 2 | 446 | 67.7 (14.8) | 63.7 | 98.5 | 101.6 | 206.3 | 66.3 |
 
 The VM draws Direct3D 9 slowly, and its speed depends on the Mac: the first capture run of the day, on the same build and VM, measured `alker-gate-day` at 27.0 ms (37 fps) and `field-fog-monsters` at 32.8 ms (30.5 fps); every run after it, for two hours, at the numbers above. So compare renderers in runs one after the other on the same machine, not with numbers from another day. The frame rate on a real Windows PC and on a real Mac is still to be measured by hand (#83).
+
+## The SDL GPU renderer
+
+`RendererGPU.dll` is the renderer on SDL3's GPU API ([ADR 4](adr/0004-sdl-gpu-renderer-reuses-the-d3d9-code.md)). The client loads it instead of DirectX 9's `Renderer.dll` with
+
+```
+LUNAClient.exe anrgideoqkr --renderer sdlgpu
+```
+
+or `LUNA_RENDERER=sdlgpu`; DirectX 9 stays the default. It needs `RendererGPU.dll` and `SDL3.dll` next to `LUNAClient.exe` (the build puts them in `bin/`). Capture mode works the same with either renderer.
+
+Switches for finding problems (environment variables):
+
+| Variable | Effect |
+|---|---|
+| `LUNA_GPU_LOG=<file>` | The renderer's and SDL's messages to a file, with SDL's GPU messages at debug level; every 120 frames, what a frame sent to the GPU (render passes, draws, pipeline binds, uploads), and every 1200 frames the number of draws per texture stage set-up. |
+| `LUNA_GPU_TRACE=1` | With `LUNA_GPU_LOG`: every draw, upload and render pass, and the GPU waited for after each pass (slow). |
+| `LUNA_GPU_DEBUG=1` | SDL GPU's debug mode: Direct3D 12's debug layer (Windows' Graphics Tools) or Vulkan's validation layers. |
+| `LUNA_GPU_DRIVER=<name>` | SDL GPU's backend: `direct3d12`, `vulkan` or `metal`. |
+| `LUNA_GPU_SHADER=dxbc` | On Direct3D 12, the shaders as DXBC (Shader Model 5.1) instead of DXIL. |
+| `LUNA_GPU_NO_CASCADES=1` | Only the general fragment shader, none of the ones for `sdlgpu/shaders/Cascades.txt`. |
+| `LUNA_GPU_NO_BC=1` | DXT textures decoded to 32-bit on upload, not kept compressed. |
+| `LUNA_GPU_NULL_TEXTURE=black` | A stage without a texture reads black (default: white). |
+| `LUNA_GPU_FONT_AA=gray\|mono`, `LUNA_GPU_FONT_NO_BITMAPS=1`, `LUNA_GPU_FONT_GAMMA=<g>` | Text: anti-aliasing on or off whatever the font asks, the font's embedded bitmaps unused, the gamma on glyph edges (default 2.3, as GDI's; 1 for none). |
+| `LUNA_FONT_DIR=<folder>` | Where to look first for the fonts' `.ttf` files. |
+
+### Against DirectX 9
+
+`2026-12-28`, on the ARM test VM (where Direct3D 12 is WARP, Windows' software rasterizer), the same client build, four capture runs one after the other: DirectX 9, SDL GPU, SDL GPU, DirectX 9. Kept in `~/luna-data/reference-scenes/sdlgpu/2026-12-28/` (`run1`, `run2`, `dx9-run1`, `dx9-run2` and their `compare-*` folders), not in the repository. "Over 16" of DirectX 9's first run against SDL GPU's first, next to each renderer's two runs against each other:
+
+| Scene | DX9 vs SDL GPU: mean | Over 16 | DX9 vs DX9 | SDL GPU vs SDL GPU | What differs beyond the noise |
+|---|---:|---:|---:|---:|---|
+| `combat` | 3.10 | 4.66% | 6.73% | 8.01% | nothing: the Slimes and the attack |
+| `field-fog-monsters` | 2.07 | 2.64% | 4.05% | 1.66% | the text; otherwise the Slimes |
+| `alker-gate-day` | 0.66 | 1.21% | 0.91% | 0.79% | the text, the hero's outline |
+| `ui-bigmap` | 0.70 | 1.01% | 1.38% | 1.45% | the text |
+| `ui-character-inventory-skills` | 0.57 | 0.92% | 1.31% | 1.19% | the text |
+| `ui-quests-options` | 0.55 | 0.87% | 0.34% | 0.22% | the text |
+| `charselect` | 0.32 | 0.61% | 0.06% | 0.64% | the fire |
+| `shadows-off` | 0.55 | 0.58% | 0.12% | 0.09% | the text, the hero's outline |
+| `shadows-on` | 0.36 | 0.26% | 0.03% | 0.03% | the text, the hero's outline |
+| `title` | 0.06 | 0.08% | 0.00% | 0.00% | the text, the edge of the clouds |
+| `login` | 0.05 | 0.08% | 0.00% | 0.00% | the same |
+
+Against the DirectX 9 references above (`dx9/2026-12-28/run1`, from earlier that day) the numbers are about the same (`compare-ref-sdl3`).
+
+What differs, and why:
+
+- **Text.** The glyphs are the same shapes in the same places, but edges differ by a few levels: DirectX 9's D3DX font has GDI anti-alias them, the SDL GPU renderer has FreeType do it, with GDI's gamma on the edges (measured on these scenes). Most of the difference left in every scene is the text.
+- **The hero's outline.** One-pixel steps along the hero's silhouette and faint shading differences on the model, the same in every run of each renderer: where a triangle's edge falls between pixels, and the vertex lighting, which Direct3D 9 computes in its fixed-function pipeline and the SDL GPU renderer in its shader.
+- **The edge of the title's clouds:** a partly transparent, DXT-compressed layer, filtered and decoded by different code.
+- **Shadows:** the SDL GPU renderer draws none in `shadows-on` either, like DirectX 9 on the VM (#152); the dark spot under each Slime is drawn by both.
+
+### Frame times
+
+The same four runs (ms; see "Frame times" above for what is measured):
+
+| Scene | Renderer | Run | Frames in 30 s | Frame avg (fps) | p50 | p95 | p99 | max | Work avg |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `alker-gate-day` | DirectX 9 | 1 | 490 | 61.6 (16.2) | 60.1 | 68.2 | 95.6 | 211.8 | 60.1 |
+| `alker-gate-day` | SDL GPU | 1 | 540 | 56.2 (17.8) | 55.6 | 57.7 | 65.5 | 324.0 | 51.7 |
+| `alker-gate-day` | SDL GPU | 2 | 540 | 56.2 (17.8) | 55.6 | 57.7 | 63.3 | 320.7 | 51.8 |
+| `alker-gate-day` | DirectX 9 | 2 | 486 | 62.2 (16.1) | 60.3 | 67.7 | 96.4 | 220.4 | 60.7 |
+| `field-fog-monsters` | DirectX 9 | 1 | 440 | 68.5 (14.6) | 64.6 | 96.9 | 106.8 | 209.9 | 67.0 |
+| `field-fog-monsters` | SDL GPU | 1 | 477 | 63.5 (15.7) | 60.6 | 81.1 | 106.5 | 316.7 | 61.4 |
+| `field-fog-monsters` | SDL GPU | 2 | 481 | 63.1 (15.9) | 60.6 | 79.2 | 108.5 | 324.7 | 60.9 |
+| `field-fog-monsters` | DirectX 9 | 2 | 442 | 68.2 (14.7) | 65.2 | 84.4 | 100.9 | 205.6 | 66.8 |
+
+So on the VM the SDL GPU renderer holds DirectX 9's frame rate, about 8% faster. Almost all of its frame is WARP shading pixels: with the viewport cut to one pixel, `alker-gate-day` takes 6.7 ms a frame. With only the general fragment shader (as with `LUNA_GPU_NO_CASCADES=1`) it took 193 ms, measured earlier the same day; the shaders for the texture stage set-ups in `Cascades.txt` are what brought it down. The one frame of about 320 ms in each 30 seconds is longer than DirectX 9's longest (about 210 ms); it hasn't been looked into. A real GPU, on Windows or a Mac, is still to be measured (#83).

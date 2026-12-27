@@ -1,0 +1,16 @@
+# Texture stage set-ups that get a fragment shader of their own (see FixedFunction.hlsl, CASCADE_STAGES).
+# One per line: each enabled stage as x/y/w, in hex, the values of PSUniforms::stage that Device::FillUniforms
+# writes (x: D3DTSS_COLOROP | COLORARG1 << 8 | COLORARG2 << 16 | COLORARG0 << 24; y: the same for alpha;
+# w: D3DTSS_RESULTARG). Other set-ups use the general shader, which is slower: on Direct3D 12's software
+# rasterizer (WARP) the frame time at 1024x768 is about three times longer.
+# These cover nearly all draws in the reference scenes (LUNA_GPU_LOG counts draws per set-up).
+
+# texture x diffuse; alpha from the texture, or texture x diffuse
+01000204/01030202/1
+01000204/01030204/1
+01000204/01000204/1
+# the same, then x a second texture (terrain and its light map)
+01000204/01030202/1 01010204/01030202/1
+01000204/01030204/1 01010204/01030204/1
+# texture factor
+01030203/01030201/1

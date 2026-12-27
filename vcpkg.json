@@ -7,9 +7,19 @@
       "default-features": false,
       "platform": "windows"
     },
+    {
+      "name": "freetype",
+      "default-features": false,
+      "platform": "windows"
+    },
     "miniaudio",
     {
       "name": "sdl3",
+      "platform": "windows"
+    },
+    {
+      "name": "sdl3-shadercross",
+      "host": true,
       "platform": "windows"
     },
     {

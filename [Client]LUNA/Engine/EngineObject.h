@@ -59,6 +59,11 @@ enum
 	eEngineAttachType_Rider,		// Å¾½ÂÀÚ
 };
  
+// Declared here too: standard C++ finds a function first declared as a friend only through its
+// arguments, so the code that passes it as a callback needs this declaration (#89).
+DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
+DWORD __stdcall MHEffectPROC(I4DyuchiGXExecutive* pExecutive, GXMAP_OBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
+
 class CObjectBase
 {
 	virtual void Process() = 0;
@@ -201,8 +206,8 @@ public:
 	friend class CEngineLight;
 	friend class CEngineCamera;
 	friend DWORD __stdcall MHPlayerPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
-	friend CObjectBase* GetSelectedObject(int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH , BOOL bSort = FALSE );
-	friend CObjectBase* GetSelectedObject(PICK_GXOBJECT_DESC* pDesc, int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH , BOOL bSort = FALSE  );
+	friend CObjectBase* GetSelectedObject(int MouseX,int MouseY,int PickOption,BOOL bSort);
+	friend CObjectBase* GetSelectedObject(PICK_GXOBJECT_DESC* pDesc,int MouseX,int MouseY,int PickOption,BOOL bSort);
 	friend CObjectBase* GetSelectedObjectBoneCheck(int MouseX, int MouseY);
 
 	// 090422 ShinJS --- Å»°Í Ãß°¡ÀÛ¾÷

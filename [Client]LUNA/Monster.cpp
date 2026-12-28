@@ -24,7 +24,7 @@ CMonster::~CMonster()
 
 LPTSTR CMonster::GetObjectName()
 {
-	return m_pSInfo ? m_pSInfo->Name : "";
+	return m_pSInfo ? m_pSInfo->Name : (LPTSTR)"";
 }
 
 void CMonster::InitMonster(MONSTER_TOTALINFO* pTotalInfo)

@@ -1,10 +1,20 @@
 #include "stdafx.h"
 #include "UserData.h"
+#ifdef _WIN32
 #include <shlobj.h>
+#endif
+
+// The folder separator in the user's paths: Windows' or, elsewhere, '/' (#89).
+#ifdef _WIN32
+#define USER_PATH_SEPARATOR '\\'
+#else
+#define USER_PATH_SEPARATOR '/'
+#endif
 
 namespace
 {
-	// %LOCALAPPDATA%\LunaPlus, or "" if it can't be found.
+	// %LOCALAPPDATA%\LunaPlus, or "" if it can't be found. Elsewhere than Windows, SDL's folder for
+	// the user's files: ~/Library/Application Support/LunaPlus on macOS.
 	const char* GetRoot()
 	{
 		static char root[MAX_PATH] = {0};
@@ -12,12 +22,27 @@ namespace
 
 		if(! found)
 		{
+#ifdef _WIN32
 			char appData[MAX_PATH] = {0};
 
 			if(SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA, NULL, SHGFP_TYPE_CURRENT, appData)))
 			{
 				_snprintf(root, _countof(root) - 1, "%s\\LunaPlus", appData);
 			}
+#else
+			if(char* const prefPath = SDL_GetPrefPath(NULL, "LunaPlus"))
+			{
+				lstrcpynA(root, prefPath, _countof(root));
+				SDL_free(prefPath);
+
+				// Without its trailing separator, as on Windows.
+				const size_t length = strlen(root);
+				if(0 < length && USER_PATH_SEPARATOR == root[length - 1])
+				{
+					root[length - 1] = 0;
+				}
+			}
+#endif
 
 			found = true;
 		}
@@ -25,7 +50,7 @@ namespace
 		return root;
 	}
 
-	// relativePath without a leading ".\" and with '\' separators.
+	// relativePath without a leading ".\" and with the user's separators.
 	void Normalize(char* out, size_t outSize, const char* relativePath)
 	{
 		if(('.' == relativePath[0]) && ('/' == relativePath[1] || '\\' == relativePath[1]))
@@ -37,9 +62,9 @@ namespace
 
 		for(char* c = out; *c; ++c)
 		{
-			if('/' == *c)
+			if('/' == *c || '\\' == *c)
 			{
-				*c = '\\';
+				*c = USER_PATH_SEPARATOR;
 			}
 		}
 	}
@@ -57,7 +82,7 @@ namespace
 		char relative[MAX_PATH] = {0};
 		Normalize(relative, _countof(relative), relativePath);
 
-		const int length = _snprintf(out, outSize, "%s\\%s", root, relative);
+		const int length = _snprintf(out, outSize, "%s%c%s", root, USER_PATH_SEPARATOR, relative);
 		return 0 <= length && size_t(length) < outSize;
 	}
 }
@@ -73,10 +98,14 @@ void UserData::GetWritePath(char* out, size_t outSize, const char* relativePath)
 	char folder[MAX_PATH] = {0};
 	lstrcpynA(folder, out, _countof(folder));
 
-	if(char* const slash = strrchr(folder, '\\'))
+	if(char* const slash = strrchr(folder, USER_PATH_SEPARATOR))
 	{
 		*slash = 0;
+#ifdef _WIN32
 		SHCreateDirectoryExA(NULL, folder, NULL);
+#else
+		SDL_CreateDirectory(folder);
+#endif
 	}
 }
 
@@ -90,7 +119,7 @@ void UserData::GetReadPath(char* out, size_t outSize, const char* relativePath, 
 
 	if(installFolder)
 	{
-		_snprintf(out, outSize - 1, "%s\\%s", installFolder, relativePath);
+		_snprintf(out, outSize - 1, "%s%c%s", installFolder, USER_PATH_SEPARATOR, relativePath);
 		out[outSize - 1] = 0;
 		return;
 	}

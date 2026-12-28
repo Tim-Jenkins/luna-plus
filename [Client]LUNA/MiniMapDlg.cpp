@@ -104,7 +104,7 @@ CMiniMapDlg::~CMiniMapDlg()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		ReleaseMinniMapIcon(pIcon);
@@ -348,7 +348,7 @@ void CMiniMapDlg::Process()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		pIcon->Update(iWidth,iHeight);
@@ -479,7 +479,7 @@ DWORD CMiniMapDlg::ActionEvent( CMouse* mouseInfo )
 		m_IconTable.SetPositionHead();
 
 		for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-			0 < pIcon;
+			0 != pIcon;
 			pIcon = m_IconTable.GetData())
 		{
 			int sort = pIcon->GetToolTip(mouseInfo->GetMouseX(),mouseInfo->GetMouseY(),&trans,text);
@@ -549,7 +549,7 @@ void CMiniMapDlg::Render()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		pIcon->Render(&trans,rect);
@@ -558,7 +558,7 @@ void CMiniMapDlg::Render()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		pIcon->RenderQuestMark(&trans,rect);
@@ -632,7 +632,7 @@ BOOL CMiniMapDlg::CanActive()
 void CMiniMapDlg::UpdateQuestMark()
 {
 	m_IconTable.SetPositionHead();
-	for( CMiniMapIcon* pIcon = m_IconTable.GetData() ; pIcon > 0 ; pIcon = m_IconTable.GetData() )
+	for( CMiniMapIcon* pIcon = m_IconTable.GetData() ; pIcon != 0 ; pIcon = m_IconTable.GetData() )
 	{
 		eQUEST_MARK mark = eQM_NONE;
 		const DWORD dwObjectID = pIcon->GetObjectID();

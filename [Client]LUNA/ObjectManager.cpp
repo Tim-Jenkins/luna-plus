@@ -419,7 +419,7 @@ void CObjectManager::RemoveAllObject()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		RemoveObject(&pObject);
@@ -540,7 +540,7 @@ void CObjectManager::GetTargetInRange(VECTOR3* pPivotPos,float Radius,ObjectArra
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		if( pObject->GetObjectKind() == eObjectKind_Npc )
@@ -998,7 +998,7 @@ void CObjectManager::ApplyOverInfoOptionToAll()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		ApplyOverInfoOption( pObject );
@@ -1366,7 +1366,7 @@ void CObjectManager::ApplyPlayerLodModeToAll()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		if ( pObject->GetObjectKind() == eObjectKind_Player )
@@ -1389,7 +1389,7 @@ void CObjectManager::ApplyShadowOptionToAll()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		ApplyShadowOption( pObject );
@@ -1502,7 +1502,7 @@ void CObjectManager::HideChatBalloonAll()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		pObject->ShowChatBalloon( FALSE, NULL );
@@ -1696,7 +1696,7 @@ void CObjectManager::AllPlayerPKOff()
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		if( pObject->GetObjectKind() != eObjectKind_Player ) continue;
@@ -1914,7 +1914,7 @@ void CObjectManager::HideNpc(WORD UniqueIdx, BOOL bOn)
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		if( ( pObject->GetObjectKind() == eObjectKind_Npc ) )
@@ -1957,7 +1957,7 @@ CObject* CObjectManager::GetObjectByName(const char* name)
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{		
 		if( strcmp(pObject->GetObjectName(), name) == 0 )
@@ -1979,7 +1979,7 @@ DWORD CObjectManager::GetObjectByChatName(const char* name)
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{		
 		char nameBuf[128] = {0};
@@ -2067,7 +2067,7 @@ DWORD CObjectManager::GetNearMonsterByName(const char* name)								// HERO·Î ºÎ
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{		
 		if( pObject->GetObjectKind() <= 2 ) continue ;
@@ -2356,7 +2356,7 @@ CNpc* CObjectManager::GetNpcByUniqueIdx(WORD UniqueIdx)
 	m_ObjectTable.SetPositionHead();
 
 	for(CObject* pObject = m_ObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = m_ObjectTable.GetData())
 	{
 		if( ( pObject->GetObjectKind() == eObjectKind_Npc ) )

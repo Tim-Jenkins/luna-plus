@@ -109,7 +109,8 @@ void CBuyRegDialog::LoadItemList()
 		}
 	}
 
-	for(int i = 0; i < ITEM_TYPE_COUNT; i++)
+	int i;
+	for(i = 0; i < ITEM_TYPE_COUNT; i++)
 		m_pItemList[i]->ResetGuageBarPos();
 
 	fp.Release();

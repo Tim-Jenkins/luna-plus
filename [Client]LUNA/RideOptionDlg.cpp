@@ -85,7 +85,7 @@ void CRideOptionDlg::Render()
 			_ttoi(mMoneyEditBox->GetEditText()),
 			MAX_INVENTORY_MONEY);
 		mMoneyEditBox->SetEditText(
-			0 == money ? "0" : AddComma(money));
+			0 == money ? (char*)"0" : AddComma(money));
 		mIsUpdateComma = FALSE;
 	}
 }
@@ -98,7 +98,7 @@ void CRideOptionDlg::OnActionEvent(LONG windowIndex, LPVOID, DWORD event)
 		{
 			LPCTSTR text = mMoneyEditBox->GetEditText();
 			mMoneyEditBox->SetEditText(
-				0 == _tcslen(text) ? _T("0") : RemoveComma(LPTSTR(text)));
+				0 == _tcslen(text) ? (LPTSTR)_T("0") : RemoveComma(LPTSTR(text)));
 			break;
 		}
 	case TB_STATE_PUSHUP3:
@@ -122,7 +122,7 @@ void CRideOptionDlg::OnActionEvent(LONG windowIndex, LPVOID, DWORD event)
 
 void CRideOptionDlg::Linking()
 {
-	if(0 < mAllowCheckBox)
+	if(0 != mAllowCheckBox)
 	{
 		return;
 	}

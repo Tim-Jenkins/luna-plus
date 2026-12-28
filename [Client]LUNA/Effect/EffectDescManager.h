@@ -12,7 +12,7 @@
 #include "Effect.h"
 
 class CEffectDesc;
-enum eEffectDescKind;
+enum eEffectDescKind : int;
 
 class CEffectDescManager 
 {

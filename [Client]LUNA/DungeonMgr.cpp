@@ -24,7 +24,7 @@ CDungeonMgr::~CDungeonMgr(void)
 	m_WarpList.SetPositionHead();
 
 	for(stWarpInfo* pWarp = m_WarpList.GetData();
-		0 < pWarp;
+		0 != pWarp;
 		pWarp = m_WarpList.GetData())
 	{
 		SAFE_DELETE(
@@ -34,7 +34,7 @@ CDungeonMgr::~CDungeonMgr(void)
 	m_SwitchNpcList.SetPositionHead();
 
 	for(stSwitchNpcInfo* pSwitchNpc = m_SwitchNpcList.GetData();
-		0 < pSwitchNpc;
+		0 != pSwitchNpc;
 		pSwitchNpc = m_SwitchNpcList.GetData())
 	{
 		SAFE_DELETE(
@@ -144,7 +144,8 @@ void CDungeonMgr::NetworkMsgParse(BYTE Protocol,void* pMsg)
 			memcpy(m_CurDungeon.m_SwitchNpcState, pmsg->SwitchNpcState, sizeof(m_CurDungeon.m_SwitchNpcState));
 			m_CurDungeon.dwStartTime = gCurTime;
 
-			for(WORD i=0; i<MAX_DUNGEON_WARP; i++)
+			WORD i;
+			for(i=0; i<MAX_DUNGEON_WARP; i++)
 			{
 				if(0 == m_CurDungeon.m_WarpState[i].dwIndex)
 					break;

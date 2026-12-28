@@ -55,7 +55,7 @@ BOOL CEngineObjectCache::Init(I4DyuchiGXExecutive* pExecutive, DWORD dwCacheSize
 BOOL CEngineObjectCache::Release(VOID)
 {	
 	for(CACHE_CONTAIN_DATA* data = (CACHE_CONTAIN_DATA*)m_lstGXObjects.RemoveTail();
-		0 < data;
+		0 != data;
 		data = (CACHE_CONTAIN_DATA*)m_lstGXObjects.RemoveTail())
 	{
 		if(0 == data->gxo)

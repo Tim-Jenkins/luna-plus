@@ -1443,7 +1443,7 @@ void cHousingMgr::ProcessCulling()
 		m_FieldFurnitureTable.SetPositionHead();
 		
 		for(CFurniture* pFieldObj = m_FieldFurnitureTable.GetData();
-			0 < pFieldObj;
+			0 != pFieldObj;
 			pFieldObj = m_FieldFurnitureTable.GetData())
 		{
 			DWORD dwIdx = pFieldObj->GetFurnitureInfo()->dwFurnitureIndex;
@@ -1513,7 +1513,7 @@ void cHousingMgr::ProcessAlpha()
 		m_FieldFurnitureTable.SetPositionHead();
 
 		for(CFurniture* pFieldObj = m_FieldFurnitureTable.GetData();
-			0 < pFieldObj;
+			0 != pFieldObj;
 			pFieldObj = m_FieldFurnitureTable.GetData())
 		{
 			DWORD dwIdx = pFieldObj->GetFurnitureInfo()->dwFurnitureIndex;
@@ -2884,7 +2884,7 @@ stDynamicHouseNpcInfo*	cHousingMgr::FindDynimiHouseNpcInfoByNpcKind(DWORD dwMapI
 	pMapInfo->pDynamicHouseNpcList.SetPositionHead();
 
 	for(stDynamicHouseNpcInfo* pNpcInfo = pMapInfo->pDynamicHouseNpcList.GetData();
-		0 < pNpcInfo;
+		0 != pNpcInfo;
 		pNpcInfo = pMapInfo->pDynamicHouseNpcList.GetData())
 	{
 		if( pNpcInfo->dwNpcKind == dwNpcKind )
@@ -3093,7 +3093,7 @@ BOOL cHousingMgr::CanInstallFunitureToField()
 		m_FieldFurnitureTable.SetPositionHead();
 
 		for(CFurniture* pDestObj = m_FieldFurnitureTable.GetData();
-			0 < pDestObj;
+			0 != pDestObj;
 			pDestObj = m_FieldFurnitureTable.GetData())
 		{
 			if( m_pDecoObj->GetID() == pDestObj->GetFurnitureInfo()->dwObjectIndex )
@@ -4100,7 +4100,7 @@ void cHousingMgr::FindOverapMarkingToHeroObj(cPtrList* pResultList)
 	m_FieldFurnitureTable.SetPositionHead();
 
 	for(CFurniture* pFnObject = m_FieldFurnitureTable.GetData();
-		0 < pFnObject;
+		0 != pFnObject;
 		pFnObject = m_FieldFurnitureTable.GetData())
 	{
 		DWORD dwFunitureIndex = pFnObject->GetFurnitureInfo()->dwFurnitureIndex;
@@ -4146,7 +4146,7 @@ void cHousingMgr::ChangeMaterialFurniture(DWORD dwFurnitureKind,DWORD dwMaterial
 			m_CurHouse.pNotDeleteFurnitureList.SetPositionHead();
 
 			for(stFurniture* pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData();
-				0 < pstFurniture;
+				0 != pstFurniture;
 				pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData())
 			{
 				if(! IsExteriorWall(pstFurniture->dwFurnitureIndex) )
@@ -4183,7 +4183,7 @@ void cHousingMgr::ChangeMaterialFurniture(DWORD dwFurnitureKind,DWORD dwMaterial
 			m_FieldFurnitureTable.SetPositionHead();
 
 			for(stFurniture* pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData();
-				0 < pstFurniture;
+				0 != pstFurniture;
 				pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData())
 			{
 				if(! IsFloor(pstFurniture->dwFurnitureIndex) )
@@ -4220,7 +4220,7 @@ void cHousingMgr::ChangeMaterialFurniture(DWORD dwFurnitureKind,DWORD dwMaterial
 			m_CurHouse.pNotDeleteFurnitureList.SetPositionHead();
 
 			for(stFurniture* pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData();
-				0 < pstFurniture;
+				0 != pstFurniture;
 				pstFurniture = m_CurHouse.pNotDeleteFurnitureList.GetData())
 			{
 				if( Get_HighCategory(pstFurniture->dwFurnitureIndex) != eHOUSE_HighCategory_Decoration || 

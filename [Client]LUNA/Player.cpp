@@ -1,7 +1,7 @@
 #include "stdafx.h"
 #include "Player.h"
 #include "GameResourceManager.h"
-#include "MoveManager.h "
+#include "MoveManager.h"
 #include "./interface/cWindowManager.h"
 #include "AppearanceManager.h"
 #include "PartyManager.h"

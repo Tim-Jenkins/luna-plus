@@ -304,7 +304,7 @@ void CWorldMapDlg::OpenMap( MAPTYPE mapnum )
 	m_pBigMapDlg->UseMovePath( (mapnum == MAP->GetMapNum()) );
 
 	GAMERESRCMNGR->SetStaticNpcTablePositionHead();
-	for( STATIC_NPCINFO* pStaticNpcInfo = GAMERESRCMNGR->GetNextStaticNpcInfo() ; pStaticNpcInfo > 0 ; pStaticNpcInfo = GAMERESRCMNGR->GetNextStaticNpcInfo() )
+	for( STATIC_NPCINFO* pStaticNpcInfo = GAMERESRCMNGR->GetNextStaticNpcInfo() ; pStaticNpcInfo != 0 ; pStaticNpcInfo = GAMERESRCMNGR->GetNextStaticNpcInfo() )
 	{
 		if( pStaticNpcInfo->MapNum != mapnum )
 			continue;

@@ -11,6 +11,10 @@
 
 #include "ENGINE\EngineObject.h"
 
+// Declared here too: standard C++ finds a function first declared as a friend only through its
+// arguments, so the code that passes it as a callback needs this declaration (#89).
+DWORD __stdcall MHCloudPROC(I4DyuchiGXExecutive* pExecutive, GXOBJECT_HANDLE gxh, DWORD msg, INT_PTR arg1, int arg2, void* pData);
+
 class CEngineCloud : public CEngineObject  
 {
 	static DWORD m_MaxCloudFileNum;

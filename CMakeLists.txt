@@ -20,7 +20,7 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   return()
 endif()
 
-# macOS compiles what is portable so far (#84; docs/macos.md), growing as the client's phases land.
+# macOS builds the client and the engine libraries it loads (#89; docs/macos.md).
 if(APPLE)
   include(LunaPosix)
   add_subdirectory("[Lib]YHLibrary")
@@ -32,6 +32,7 @@ if(APPLE)
   add_subdirectory("SoundLib")
   add_subdirectory("4DYUCHIGXEXECUTIVE")
   add_subdirectory("4DYUCHIGX_RENDER")
+  add_subdirectory("[Client]LUNA")
   add_subdirectory("tools/asm-compare")
   return()
 endif()

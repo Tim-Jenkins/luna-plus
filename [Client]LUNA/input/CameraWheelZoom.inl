@@ -10,7 +10,7 @@ void CameraWheelZoom(CKeyboard* Keyboard,CMouse* Mouse)
 	PTRLISTPOS pos = WINDOWMGR->m_pWindowList.GetHeadPosition();
 
 	for(cWindow* pWnd = (cWindow*)WINDOWMGR->m_pWindowList.GetNext(pos);
-		0 < pWnd;
+		0 != pWnd;
 		pWnd = (cWindow*)WINDOWMGR->m_pWindowList.GetNext(pos))
 	{
 		if(FALSE == pWnd->IsActive())

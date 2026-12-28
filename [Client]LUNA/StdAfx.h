@@ -28,10 +28,12 @@
 #include <assert.h>
 #include <math.h>
 #include <crtdbg.h>
+#ifdef _WIN32
 #include <vfw.h>
 #include <dbghelp.h>
-#include <time.h>
 #include <shellapi.h.>
+#endif
+#include <time.h>
 #include <direct.h>
 #include <conio.h>
 #include <map>

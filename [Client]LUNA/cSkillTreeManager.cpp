@@ -43,7 +43,7 @@ void cSkillTreeManager::Release()
 	mSkillBaseTable.SetPositionHead();
 
 	for(cSkillBase* pSkill = mSkillBaseTable.GetData();
-		0 < pSkill;
+		0 != pSkill;
 		pSkill = mSkillBaseTable.GetData())
 	{
 		mSkillBaseTable.Remove( pSkill->GetSkillIdx() );

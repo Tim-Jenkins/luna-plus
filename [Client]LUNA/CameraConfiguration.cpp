@@ -190,7 +190,7 @@ BOOL CCameraConfiguration::Load( BOOL isUpdateRecently )
 
 		for(
 			const char* keyword = strtok( text, seperator );
-			0 < keyword;
+			0 != keyword;
 			keyword = strtok( 0, seperator ) )
 		{
 			const char* const commentSymbol = "//";

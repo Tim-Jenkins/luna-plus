@@ -404,7 +404,7 @@ BYTE CAppearPlayer::InitHead()
 
 	CEngineObject* const pFace = new CEngineObject;
 	pFace->Init(
-		0 == modList.ModFile ? "" : modList.ModFile[0],
+		0 == modList.ModFile ? (char*)"" : modList.ModFile[0],
 		0,
 		eEngineObjectType_Weapon);
 	m_pEngineObject->AttachDress(
@@ -930,7 +930,7 @@ BYTE CAppearPlayer::AppearWeapone()
 
 				m_pEngineObject->AttachWeapon(
 					pWeapon,
-					eWeaponType_Bow == itemInfo->WeaponType ? LEFT_HAND : RIGHT_HAND);
+					(char*)(eWeaponType_Bow == itemInfo->WeaponType ? LEFT_HAND : RIGHT_HAND));
 
 				break;
 			}

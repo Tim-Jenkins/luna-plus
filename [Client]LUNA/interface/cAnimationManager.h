@@ -35,7 +35,7 @@ public:
 	ANISHAKEVECTOR *	pV;
 	DWORD				nN;
 };
-ANISHAKEVECTOR normallShake[];
+extern ANISHAKEVECTOR normallShake[];
 
 enum { ANI_FADE_IN, ANI_FADE_OUT };
 

@@ -604,7 +604,7 @@ namespace Trigger
 		const float signTheta = sin(DEGTORAD(angle));
 
 		typedef void (CTileManager::*FunctionPointer)(CObject*, VECTOR3*, AREATILE);
-		FunctionPointer functionPointer = (isCollide ? &(CTileManager::AddTileAttrByAreaData) : &(CTileManager::RemoveTileAttrByAreaData));
+		FunctionPointer functionPointer = (isCollide ? &CTileManager::AddTileAttrByAreaData : &CTileManager::RemoveTileAttrByAreaData);
 
 		for(int left = centerPosition.x * -1;
 			left < centerPosition.x;

@@ -26,8 +26,10 @@ void cFont::Release()
 	{
 		SAFE_RELEASE(m_pFont[i]);
 //KES 030915
+#ifdef _WIN32
 		if( m_hFont[i] )
 			DeleteObject( m_hFont[i] );
+#endif
 	}
 }
 
@@ -39,18 +41,13 @@ BOOL cFont::CreateFontObject(LOGFONT * pFont, WORD idx)
 	}
 	
 	m_pFont[idx] = g_pExecutive->GetRenderer()->CreateFontObject(pFont, D3DX_FONT);//SS3D_FONT);//D3DX_FONT);
+#ifdef _WIN32
 	m_hFont[idx] = CreateFontIndirect( pFont );
-
-	HDC hdc = GetDC( _g_hWnd );
-	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[idx] );
+#endif
 
 	SIZE size1,height;
-	GetTextExtentPoint32( hdc, "W", 1, &size1 );
-	GetTextExtentPoint32( hdc, "Gg", 2, &height );
-	
-	SelectObject( hdc, OldFont );
-
-	ReleaseDC( _g_hWnd, hdc );
+	Measure( idx, "W", 1, &size1 );
+	Measure( idx, "Gg", 2, &height );
 
 	m_FontDesc[idx].wHeight = (WORD)height.cy;	
 	m_FontDesc[idx].wWidth = (WORD)size1.cx;	
@@ -58,17 +55,31 @@ BOOL cFont::CreateFontObject(LOGFONT * pFont, WORD idx)
 	return TRUE;
 }
 
-LONG cFont::GetTextExtent(WORD hFIdx, char * str, LONG strSize)
+// The size of text in a font. GDI measures it on Windows, as it always did; elsewhere the
+// renderer's font does, with FreeType, the way GDI measures (#89).
+void cFont::Measure( WORD hFIdx, const char* str, int strLen, SIZE* pSize )
 {
+#ifdef _WIN32
 	HDC hdc = GetDC( _g_hWnd );
 	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] );
 
-	SIZE size;
-	GetTextExtentPoint32( hdc, str, strSize, &size );
+	GetTextExtentPoint32( hdc, str, strLen, pSize );
 
 	SelectObject( hdc, OldFont );
 
 	ReleaseDC( _g_hWnd, hdc );
+#else
+	pSize->cx = 0;
+	pSize->cy = 0;
+	if( m_pFont[hFIdx] && 0 < strLen )
+		m_pFont[hFIdx]->GetTextExtent( str, (DWORD)strLen, pSize );
+#endif
+}
+
+LONG cFont::GetTextExtent(WORD hFIdx, char * str, LONG strSize)
+{
+	SIZE size;
+	Measure( hFIdx, str, strSize, &size );
 
 	return size.cx;
 }
@@ -76,15 +87,8 @@ LONG cFont::GetTextExtent(WORD hFIdx, char * str, LONG strSize)
 
 LONG cFont::GetTextExtentEx( WORD hFIdx, char* str, int strLen )
 {
-	HDC hdc = GetDC( _g_hWnd );
-	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] );
-
 	SIZE size;
-	GetTextExtentPoint32( hdc, str, strLen, &size );
-
-	SelectObject( hdc, OldFont );
-
-	ReleaseDC( _g_hWnd, hdc );
+	Measure( hFIdx, str, strLen, &size );
 
 	return size.cx;
 }
@@ -93,16 +97,8 @@ LONG cFont::GetTextExtentEx( WORD hFIdx, char* str, int strLen )
 // 현재 자간사이를 계산하지 않고 리턴하는 함수를 계산하는 함수로 처리.
 LONG cFont::GetTextExtentWidth( WORD hFIdx, char* str, int strLen )
 {
-	HDC hdc = GetDC(_g_hWnd) ;
-
-	HFONT OldFont = (HFONT)SelectObject( hdc, m_hFont[hFIdx] ) ;
-
 	SIZE size ;
-	GetTextExtentPoint32( hdc, str, strLen, &size ) ;
-
-	SelectObject( hdc, OldFont ) ;
-
-	ReleaseDC( _g_hWnd, hdc ) ;
+	Measure( hFIdx, str, strLen, &size ) ;
 
 	return size.cx ;
 }
@@ -242,5 +238,5 @@ BOOL cFont::IsCreateFont(WORD idx) const
 		return FALSE;
 	}
 
-	return 0 < m_pFont[idx];
+	return 0 != m_pFont[idx];
 }

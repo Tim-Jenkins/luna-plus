@@ -62,7 +62,7 @@ CChatManager::~CChatManager(void)
 	PTRLISTPOS pos = m_FaceCommandList.GetHeadPosition() ;									// 얼굴 교체 명령어 리스트에서 위치 포지션을 받아온다.
 
 	for(sFACEINFO* pFaceInfo = (sFACEINFO*)m_FaceCommandList.GetNext( pos );
-		0 < pFaceInfo;
+		0 != pFaceInfo;
 		pFaceInfo = (sFACEINFO*)m_FaceCommandList.GetNext( pos ))
 	{
 		SAFE_DELETE( pFaceInfo );
@@ -117,7 +117,7 @@ char*	CChatManager::GetChatMsg( int nMsgNum )
 	const TextContainer::iterator iterator = mTextContainer.find(
 		nMsgNum);
 
-	return mTextContainer.end() == iterator ? "" : iterator->second.c_str();
+	return (char*)(mTextContainer.end() == iterator ? "" : iterator->second.c_str());
 }
 
 void CChatManager::AddMsg(eTextClass nClass, LPCTSTR str, ...)

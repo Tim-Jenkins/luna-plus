@@ -623,7 +623,7 @@ CDissolveDialog::Error CDissolveDialog::Submit()
 		CItem* const item = inventoryDialog->GetItemForPos(
 			inventoryCellIndex);
 
-		if(0 < item)
+		if(0 != item)
 		{
 			// 재료가 위치한 슬롯은 사용 가능하므로 검사한다
 			if(reservedPositionContainer.end() == reservedPositionContainer.find(item->GetPosition()))

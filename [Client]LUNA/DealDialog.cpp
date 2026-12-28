@@ -93,7 +93,7 @@ void CDealDialog::ShowDealer(WORD DealerKey)
 	POS pos = pDealer->m_DealItemList.GetFirstPos();
 
 	for(DealerItem* pDealItem = pDealer->m_DealItemList.GetNextPos(pos);
-		0 < pDealItem;
+		0 != pDealItem;
 		pDealItem = pDealer->m_DealItemList.GetNextPos(pos))
 	{
 		pItem = new CDealItem;
@@ -300,13 +300,13 @@ void CDealDialog::Release()
 	m_DealerTable.SetPositionHead();
 
 	for(DealerData* pDealer = m_DealerTable.GetData();
-		0 < pDealer;
+		0 != pDealer;
 		pDealer = m_DealerTable.GetData())
 	{
 		POS pos = pDealer->m_DealItemList.GetFirstPos();
 
 		for(DealerItem* pDealerItem = pDealer->m_DealItemList.GetNextPos( pos );
-			0 < pDealerItem;
+			0 != pDealerItem;
 			pDealerItem = pDealerItem = pDealer->m_DealItemList.GetNextPos( pos ))
 		{
 			delete pDealerItem;

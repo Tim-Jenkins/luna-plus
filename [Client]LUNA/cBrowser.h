@@ -1,5 +1,6 @@
 //---BROWSER
 #pragma once
+#ifdef _WIN32
 
 #include <atlbase.h>    
 #include <atlcom.h>     
@@ -123,3 +124,23 @@ public:
 	void Navigate( char* pURL );
 
 };
+#else
+
+#include "cWindow.h"
+
+// Elsewhere than Windows there is no Internet Explorer control (#89): a browser window draws
+// nothing, and Navigate opens its page in the default browser (SDL_OpenURL).
+class cBrowser : public cWindow
+{
+protected:
+	char						m_szURL[1024];
+
+public:
+	cBrowser();
+	virtual ~cBrowser();
+	virtual void Add(cWindow*) {}
+
+	void Navigate( char* pURL );
+};
+
+#endif

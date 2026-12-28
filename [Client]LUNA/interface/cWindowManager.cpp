@@ -185,18 +185,38 @@ void cWindowManager::Release()
 	DestroyWindowAll();
 	CFONT_OBJ->Release();
 
+#ifdef _WIN32
 	RemoveFontResourceEx( "./Data/Interface/Windows/2002_EYA.ttf", FR_PRIVATE, 0 );
+#endif
+}
+
+extern HWND _g_hWnd;
+
+// The screen's dots per inch, for the font sizes given in points. Elsewhere than Windows it is
+// Windows' usual 96, which the interface was laid out for (#89).
+static int GetScreenDpi()
+{
+#ifdef _WIN32
+	HDC hdc = GetDC( _g_hWnd );
+	const int dpi = GetDeviceCaps( hdc, LOGPIXELSY );
+	ReleaseDC( _g_hWnd, hdc );
+	return dpi;
+#else
+	return 96;
+#endif
 }
 
 void cWindowManager::Init()
 {
+	// GDI measures the text with the game's font (cFont), so it is registered with GDI. The renderer
+	// reads the file itself.
+#ifdef _WIN32
 	AddFontResourceEx( "./Data/Interface/Windows/2002_EYA.ttf", FR_PRIVATE, 0 );
+#endif
 
 	LOGFONT	font;
 
-	extern HWND _g_hWnd;
-
-	int nNumerator = GetDeviceCaps(GetDC( _g_hWnd ), LOGPIXELSY) ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
+	int nNumerator = GetScreenDpi() ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
 
 //	font.lfHeight = -MulDiv(10, nNumerator, 72);						// 첫번째 인수와 두번째 인수를 곱하고, 그 결과를 세번째 인수로 나눈 결과를 리턴해준다.(오버플로나, 나누기 값이 0인경우는 -1을리턴한다.)
 	font.lfHeight = -11;
@@ -240,19 +260,19 @@ void cWindowManager::Init()
 	lstrcpy(font.lfFaceName,"2002_EYA");
 	CFONT_OBJ->CreateFontObject(&font, cFont::FONT2);
 	
-	font.lfHeight = -MulDiv(35, GetDeviceCaps(GetDC( _g_hWnd ), LOGPIXELSY), 72);
+	font.lfHeight = -MulDiv(35, GetScreenDpi(), 72);
 	font.lfWidth = -font.lfHeight / 2;
 	lstrcpy(font.lfFaceName,"2002_EYA");
 	CFONT_OBJ->CreateFontObject(&font, cFont::FONT3);
 
 	// 070329 LYW --- cWindowManager : Add font type.
-	font.lfHeight = -MulDiv(14, GetDeviceCaps(GetDC( _g_hWnd ), LOGPIXELSY), 72);
+	font.lfHeight = -MulDiv(14, GetScreenDpi(), 72);
 	font.lfWidth = -font.lfHeight / 2;
 	lstrcpy(font.lfFaceName,"2002_EYA");
 	CFONT_OBJ->CreateFontObject(&font, cFont::FONT5);
 
     // 퀘스트 공지 출력용 폰트 추가.
-	nNumerator = GetDeviceCaps(GetDC( _g_hWnd ), LOGPIXELSY) ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
+	nNumerator = GetScreenDpi() ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
 
 	font.lfHeight = -MulDiv(11, nNumerator, 72);						// 첫번째 인수와 두번째 인수를 곱하고, 그 결과를 세번째 인수로 나눈 결과를 리턴해준다.(오버플로나, 나누기 값이 0인경우는 -1을리턴한다.)
 	font.lfWidth = -font.lfHeight / 2;
@@ -269,7 +289,7 @@ void cWindowManager::Init()
 	CFONT_OBJ->CreateFontObject(&font, cFont::FONT6);
 
 	// 071017 LYW --- cWindowManager : Add font style to render tutorial text.
-	nNumerator = GetDeviceCaps(GetDC( _g_hWnd ), LOGPIXELSY) ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
+	nNumerator = GetScreenDpi() ;	// (LOGPIXELSY : 인치당 픽셀수, 즉 해상도를 조사한다.) DC가 참조하는 장치의 여러가지 속성이나 능력을 조사하여 조사된 값을 리턴한다.
 
 	font.lfHeight = -MulDiv(17, nNumerator, 72);						// 첫번째 인수와 두번째 인수를 곱하고, 그 결과를 세번째 인수로 나눈 결과를 리턴해준다.(오버플로나, 나누기 값이 0인경우는 -1을리턴한다.)
 	font.lfWidth = -font.lfHeight / 2;

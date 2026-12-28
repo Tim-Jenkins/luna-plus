@@ -3,8 +3,8 @@
 // The client's window, on SDL3 (#85). It replaced the Win32 window, WinMain's message loop and
 // the Win32 calls the game made on its window (PostMessage, SetFocus, SetCursorPos, MessageBox).
 //
-// The renderer (SDL3's GPU API, #88) finds this SDL window from its Win32 handle (GetNativeHandle)
-// and draws into it.
+// The renderer (SDL3's GPU API, #88) finds this SDL window from its handle (GetNativeHandle) and
+// draws into it.
 namespace ClientWindow
 {
 	enum eMode
@@ -20,11 +20,14 @@ namespace ClientWindow
 
 	SDL_Window* Get();
 
-#ifdef _WIN32
-	// Win32 only: the window's handle, for DirectX 9 (until #88), the GDI text (until FreeType)
-	// and the web pages the game shows (cBrowser, ActiveX).
+	// The window's handle, which the game passes to the renderer. On Windows it is the Win32 window
+	// (HWND), which the GDI text measure and the web pages the game shows (cBrowser, ActiveX) use
+	// too; elsewhere there is no native handle the game needs, and it is the SDL_Window itself.
 	HWND GetNativeHandle();
-#endif
+
+	// The primary screen's size, in the window's units, for a borderless window that covers it.
+	// Returns FALSE, leaving width and height as they are, if SDL can't tell.
+	BOOL GetScreenSize( int& width, int& height );
 
 	// A position in the window, as SDL gives it, in the game's pixels.
 	void ToPixels( float x, float y, int& pixelX, int& pixelY );

@@ -60,7 +60,7 @@ void cConductManager::ReleaseInfoTable()
 	m_ConductInfoTable.SetPositionHead() ;
 
 	for(cConductInfo* info = m_ConductInfoTable.GetData();
-		0 < info;
+		0 != info;
 		info = m_ConductInfoTable.GetData())
 	{
 		SAFE_DELETE(
@@ -153,7 +153,7 @@ void cConductManager::RegistConduct()
 	m_ConductInfoTable.SetPositionHead() ;
 
 	for(cConductInfo* info = m_ConductInfoTable.GetData();
-		0 < info;
+		0 != info;
 		info = m_ConductInfoTable.GetData())
 	{
 		cJobSkillDlg* const pJobSkillDlg = (cJobSkillDlg*)pSkillTreeDlg->GetTabSheet(

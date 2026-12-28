@@ -195,7 +195,8 @@ void CQuestQuickViewDialog::ResetQuickViewDialog()									// 퀘스트 리스트를 새
 
 	m_pViewList->RemoveAll() ;														// 퀘스트 리스트 다이얼로그를 모두 비운다.
 
-	for( int count = 0 ; count < nItemCount ; ++count )								// 알림이 리스트의 아이템 카운트 만큼 for문을 돌린다.
+	int count;
+	for( count = 0 ; count < nItemCount ; ++count )								// 알림이 리스트의 아이템 카운트 만큼 for문을 돌린다.
 	{
 		m_pViewList->SetExtendReduction(LD_REDUCTION) ;								// 리스트 다이얼로그를 축소한다.
 	}

@@ -59,7 +59,8 @@ void CItemShopDialog::Linking()
 
 void CItemShopDialog::SetItemInfo(SEND_SHOPITEM_INFO* pItemInfo)
 {
-	for(POSTYPE i = 0; i < SLOT_SHOPITEM_NUM; ++i)
+	POSTYPE i;
+	for(i = 0; i < SLOT_SHOPITEM_NUM; ++i)
 	{
 		CItem* pItem = m_pItemGridDialog->GetItemForPos(
 			POSTYPE(TP_SHOPITEM_START + i));

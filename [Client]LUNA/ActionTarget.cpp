@@ -185,7 +185,7 @@ void CActionTarget::GetTargetArray(CTargetList* pTList)
 	SetPositionFirstTargetObject();
 
 	for(CObject* pObject = GetNextTargetObject();
-		0 < pObject;
+		0 != pObject;
 		pObject = GetNextTargetObject())
 	{
 		iter.AddTargetWithNoData(pObject->GetID(),SKILLRESULTKIND_NONE);

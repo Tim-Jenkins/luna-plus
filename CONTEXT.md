@@ -42,6 +42,10 @@ _Avoid_: graphics API, D3D device
 The client's renderer, on SDL3's GPU API (`Renderer.dll`), which replaced the DirectX 9 one: the DirectX 9 renderer's code compiled against Direct3D 9 headers of our own that draw with SDL GPU. Since #88 it is the only renderer.
 _Avoid_: new renderer, Vulkan renderer, D3D12 renderer (it runs on whatever backend SDL picks)
 
+**Engine library**:
+One of the parts of the engine the client loads by name at run time, through `LoadLibrary` and its one export, `DllCreateInstance`: the executive, which loads the renderer, geometry and file storage in turn. A DLL on Windows, a dylib in the program's folder on macOS (`Renderer.dll` is `libRenderer.dylib`, ADR 6).
+_Avoid_: plugin, module, COM component (nothing creates them through COM)
+
 **Cascade**:
 One set-up of the texture stages (each stage's operation and arguments, for colour and alpha), the part of Direct3D 9's fixed-function state the SDL GPU renderer's fragment shader computes. The common ones get a fragment shader of their own.
 _Avoid_: combiner, material (the engine's materials are something else)

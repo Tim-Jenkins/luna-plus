@@ -26,7 +26,7 @@
     },
     {
       "name": "macos",
-      "displayName": "macOS arm64 (Apple clang, Ninja): the code portable so far (#84, docs/macos.md)",
+      "displayName": "macOS arm64 (Apple clang, Ninja): the client (docs/macos.md)",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/macos",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",

@@ -53,7 +53,8 @@ CChangeClassDlg::~CChangeClassDlg()
 void CChangeClassDlg::Linking()
 {
 	// 직업명 타이틀
-	for( int i = 0; i < MAX_CLASS_LEVEL; i++ )
+	int i;
+	for( i = 0; i < MAX_CLASS_LEVEL; i++ )
 	{
 		char buf[32] = {0,};
 		m_pClassKindStatic[i] = ( cStatic* )GetWindowForID( CHANGE_CLASS_STATIC_1ST + i );

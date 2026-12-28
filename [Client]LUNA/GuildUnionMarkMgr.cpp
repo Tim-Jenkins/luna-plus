@@ -67,7 +67,7 @@ CGuildUnionMarkMgr::~CGuildUnionMarkMgr()
 	m_MarkTable.SetPositionHead();
 
 	for(CGuildUnionMark* pMark = m_MarkTable.GetData();
-		0 < pMark;
+		0 != pMark;
 		pMark = m_MarkTable.GetData())
 	{
 		SAFE_DELETE(

@@ -1055,7 +1055,7 @@ BOOL CChattingDlg::Check_EmotionCommand( char* str )
 	pTable->SetPositionHead() ;
 
 	for(cConductInfo* pCInfo = pTable->GetData();
-		0 < pCInfo;
+		0 != pCInfo;
 		pCInfo = pTable->GetData())
 	{
 		if( pCInfo->GetConductKind() == 4 )

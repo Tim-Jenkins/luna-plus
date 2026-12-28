@@ -26,8 +26,8 @@ struct MHCAMERASHAKE
 	DWORD MaxShakeVector;
 };
 
-SHAKEVECTOR MHDesc_Earthquake[];
+extern SHAKEVECTOR MHDesc_Earthquake[];
 
-SHAKEVECTOR MHDesc_Vibration[];
+extern SHAKEVECTOR MHDesc_Vibration[];
 
 #endif

@@ -156,7 +156,8 @@ void CMHMap::LoadPreData(MAPTYPE MapNum)
 	//----------------------------------------------------------------
 	DIRECTORYMGR->SetLoadMode(eLM_Monster);
 
-	for(int i=0; i<pPreLoadInfo->Count[ePreLoad_Monster]; i++)
+	int i;
+	for(i=0; i<pPreLoadInfo->Count[ePreLoad_Monster]; i++)
 	{
 		pBMonInfo = GAMERESRCMNGR->GetMonsterListInfo(pPreLoadInfo->Kind[ePreLoad_Monster][i]);
 		if(pBMonInfo)

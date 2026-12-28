@@ -12,7 +12,7 @@ The servers are being ported to Linux, a piece at a time (#12). The plan, with e
 - `[Server]Agent`: `AgentServer`. The same: it connects to Distribute and its databases, and closes cleanly.
 - `[Server]Map`: `MapServer`. It loads its map (tiles, monsters and their AI, NPCs, quests), connects to Agent and its databases, runs the game, and closes cleanly.
 
-The same platform layer also builds the code that is portable so far on macOS ([macos.md](macos.md)), with its completion ports on kqueue.
+The same platform layer also builds the client on macOS ([macos.md](macos.md)), with its completion ports on kqueue.
 
 The servers and their libraries are built into `build/linux/bin`, where the servers find the libraries. CI builds everything on Ubuntu 24.04 for x86-64 (the `linux` job). It runs `platform_test`, `network_test` and `basenetwork_test`, and `dbthread_test` against a SQL Server it starts in Docker. Locally the build also works on 64-bit ARM.
 

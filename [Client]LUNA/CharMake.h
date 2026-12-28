@@ -26,8 +26,8 @@ class CCharMake : public CGameState
 	CCharMakeNewDlg* m_pCharMakeNewDlg;
 
 	friend class cWindowManager;
-	friend extern void	CM_CharMakeBtnFunc(LONG lId, void* p, DWORD we);
-	friend extern void	CM_CharCancelBtnFunc(LONG lId, void* p, DWORD we);
+	friend void	CM_CharMakeBtnFunc(LONG lId, void* p, DWORD we);
+	friend void	CM_CharCancelBtnFunc(LONG lId, void* p, DWORD we);
 
 public:
 	CCharMake();

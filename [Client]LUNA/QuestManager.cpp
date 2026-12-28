@@ -73,7 +73,7 @@ void CQuestManager::Release()															// 해제 함수.
 		m_QuestInfoTable.SetPositionHead();
 
 		for(CQuestInfo* pQuestInfo = m_QuestInfoTable.GetData();
-			0 < pQuestInfo;
+			0 != pQuestInfo;
 			pQuestInfo = m_QuestInfoTable.GetData())
 		{
 			SAFE_DELETE(
@@ -87,7 +87,7 @@ void CQuestManager::Release()															// 해제 함수.
 		m_QuestStringTable.SetPositionHead();
 
 		for(CQuestString* pQuestString = m_QuestStringTable.GetData();
-			0 < pQuestString;
+			0 != pQuestString;
 			pQuestString = m_QuestStringTable.GetData())
 		{
 			SAFE_DELETE(
@@ -101,7 +101,7 @@ void CQuestManager::Release()															// 해제 함수.
 		m_QuestTable.SetPositionHead();
 
 		for(CQuest* pQuest = m_QuestTable.GetData();
-			0 < pQuest;
+			0 != pQuest;
 			pQuest = m_QuestTable.GetData())
 		{
 			SAFE_DELETE(
@@ -115,7 +115,7 @@ void CQuestManager::Release()															// 해제 함수.
 		m_QuestNpcTable.SetPositionHead();
 
 		for(QUESTNPCINFO* pData = m_QuestNpcTable.GetData();
-			0 < pData;
+			0 != pData;
 			pData = m_QuestNpcTable.GetData())
 		{
 			SAFE_DELETE(
@@ -244,7 +244,7 @@ void CQuestManager::CreateAllQuestFromScript()											// 스크립트로 부터 모든
 	m_QuestInfoTable.SetPositionHead();
 
 	for(CQuestInfo* pQuestInfo = m_QuestInfoTable.GetData();
-		0 < pQuestInfo;
+		0 != pQuestInfo;
 		pQuestInfo = m_QuestInfoTable.GetData())
 	{
 		CQuest* pQuest = new CQuest( pQuestInfo );										// 퀘스트 정보에 따라 퀘스트 메모리를 할당하고, 퀘스트 포인터로 받는다.
@@ -266,7 +266,7 @@ void CQuestManager::InitializeQuest()													// 퀘스트를 초기화 하는 함수.
 	m_QuestTable.SetPositionHead();
 
 	for(CQuest* pQuest = m_QuestTable.GetData();
-		0 < pQuest;
+		0 != pQuest;
 		pQuest = m_QuestTable.GetData())
 	{
 		pQuest->Initialize();
@@ -766,7 +766,7 @@ BOOL CQuestManager::IsNpcRelationQuest( DWORD dwNpcIdx )								// NPC와 관계된 
 	m_QuestTable.SetPositionHead();
 
 	for(CQuest* pQuest = m_QuestTable.GetData();
-		0 < pQuest;
+		0 != pQuest;
 		pQuest = m_QuestTable.GetData())
 	{
 		if( pQuest->IsNpcRelationQuest( dwNpcIdx ) )									// npc 인덱스로 퀘스트가 npc와 관계된 퀘스트인지 체크한다.
@@ -783,7 +783,7 @@ DWORD CQuestManager::GetNpcScriptPage( DWORD dwNpcIdx )									// NPC 스크립트 
 	m_QuestTable.SetPositionHead();
 
 	for(CQuest* pQuest = m_QuestTable.GetData();
-		0 < pQuest;
+		0 != pQuest;
 		pQuest = m_QuestTable.GetData())
 	{
 		const DWORD dwPage = pQuest->GetNpcScriptPage( dwNpcIdx );

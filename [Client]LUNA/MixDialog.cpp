@@ -876,7 +876,7 @@ void CMixDialog::Release()
 	m_htCategoryInfo.SetPositionHead();
 
 	for(stCategoryInfo* pInfo = m_htCategoryInfo.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_htCategoryInfo.GetData())
 	{
 		SAFE_DELETE( pInfo );
@@ -1386,7 +1386,7 @@ stCategoryInfo* CMixDialog::GetSelectedCategoryInfo( eMixDlgCategoryType eCatego
 	m_htCategoryInfo.StartGetMultiData( dwMultiDataKey );
 
 	for(stCategoryInfo* pInfo = m_htCategoryInfo.GetMultiData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_htCategoryInfo.GetMultiData())
 	{
 		if( strcmp( pItem->string, pInfo->szName ) == 0 )
@@ -1408,7 +1408,7 @@ void CMixDialog::InitCategory()
 	m_htCategoryInfo.SetPositionHead();
 
 	for(stCategoryInfo* pInfo = m_htCategoryInfo.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_htCategoryInfo.GetData())
 	{
 		if( pInfo->categoryType == eMixDlgCategoryType_1 )
@@ -1609,7 +1609,7 @@ void CMixDialog::UpdateCategory( eMixDlgCategoryType eCategory )
 						htMixInfoForScript.SetPositionHead();
 
 						for(stMixResultItemInfo* pMixInfo = htMixInfoForScript.GetData();
-							0 < pMixInfo;
+							0 != pMixInfo;
 							pMixInfo = htMixInfoForScript.GetData())
 						{
 							// 091012 ShinJS --- 중복된 결과물인 경우 출력하지 않는다.
@@ -1756,7 +1756,7 @@ void CMixDialog::UpdateMixInfo()
 		m_htEqualSelectedMixResult.SetPositionHead();
 
 		for(ItemMixResult* pMixResult = m_htEqualSelectedMixResult.GetData();
-			0 < pMixResult;
+			0 != pMixResult;
 			pMixResult = m_htEqualSelectedMixResult.GetData())
 		{
 			char szItemName[ 256 ] = {0,};
@@ -2078,7 +2078,7 @@ void CMixDialog::SearchMixResultItem()
 	htMixInfoForScript.SetPositionHead();
 
 	for(stMixResultItemInfo* pMixInfo = htMixInfoForScript.GetData();
-		0 < pMixInfo;
+		0 != pMixInfo;
 		pMixInfo = htMixInfoForScript.GetData())
 	{
 		// 091012 ShinJS --- 중복된 결과물인 경우 출력하지 않는다.

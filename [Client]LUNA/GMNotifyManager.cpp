@@ -10,6 +10,7 @@
 #include "Interface/cFont.h"															// 폰트 클래스 헤더를 불러온다.
 
 #include "MainGame.h"																	// 메인 게임 클래스 헤더를 불러온다.
+#include "ClientWindow.h"
 
 #include "GameResourceStruct.h"															// 게임 리소스 구조체 헤더를 불러온다.
 
@@ -104,7 +105,9 @@ void CGMNotifyManager::LoadGameDesc()													// 게임 설정을 로딩하는 함수.
 	// Borderless always uses the screen's width (see CGameResourceManager::LoadGameDesc).
 	if( GameDesc.bBorderless )
 	{
-		GameDesc.dispInfo.dwWidth = GetSystemMetrics( SM_CXSCREEN );
+		int width = int( GameDesc.dispInfo.dwWidth ), height = int( GameDesc.dispInfo.dwHeight );
+		ClientWindow::GetScreenSize( width, height );
+		GameDesc.dispInfo.dwWidth = width;
 	}
 
 	m_rcPos.right = GameDesc.dispInfo.dwWidth ;											// 공지 출력 영역의 가로 사이즈를 디스플레이 가로로 세팅한다.

@@ -81,7 +81,7 @@ void cMonsterSpeechManager::ReleaseSpeechList()
 	m_MonSpeechTable.SetPositionHead();
 
 	for(MonSpeechStr* pList = m_MonSpeechTable.GetData();
-		0 < pList;
+		0 != pList;
 		pList = m_MonSpeechTable.GetData())
 	{
 		SAFE_DELETE_ARRAY(

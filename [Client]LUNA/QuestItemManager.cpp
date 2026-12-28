@@ -26,7 +26,7 @@ void CQuestItemManager::Release()																	// 해제 함수.
 	m_QuestItemList.SetPositionHead();
 
 	for(QUEST_ITEM_INFO* pData = m_QuestItemList.GetData();
-		0 < pData;
+		0 != pData;
 		pData = m_QuestItemList.GetData())
 	{
 		SAFE_DELETE(

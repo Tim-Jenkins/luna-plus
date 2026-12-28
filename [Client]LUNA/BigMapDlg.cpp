@@ -272,7 +272,7 @@ void CBigMapDlg::Render()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		pIcon->Render( &m_absPos, NULL );	
@@ -376,7 +376,7 @@ void CBigMapDlg::Process()
 	m_IconTable.SetPositionHead();
 
 	for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-		0 < pIcon;
+		0 != pIcon;
 		pIcon = m_IconTable.GetData())
 	{
 		pIcon->Update( MAP_WIDTH, MAP_HEIGHT );
@@ -421,7 +421,7 @@ DWORD CBigMapDlg::ActionEvent( CMouse* mouseInfo )
 		m_IconTable.SetPositionHead();
 
 		for(CMiniMapIcon* pIcon = m_IconTable.GetData();
-			0 < pIcon;
+			0 != pIcon;
 			pIcon = m_IconTable.GetData())
 		{
 			float dist;
@@ -524,7 +524,7 @@ void CBigMapDlg::ShowQuestMarkIcon( CObject* pTarget, int nKind )
 void CBigMapDlg::UpdateQuestMark()
 {
 	m_IconTable.SetPositionHead();
-	for( CMiniMapIcon* pIcon = m_IconTable.GetData() ; pIcon > 0 ; pIcon = m_IconTable.GetData() )
+	for( CMiniMapIcon* pIcon = m_IconTable.GetData() ; pIcon != 0 ; pIcon = m_IconTable.GetData() )
 	{
 		eQUEST_MARK mark = eQM_NONE;
 		const DWORD dwObjectID = pIcon->GetObjectID();

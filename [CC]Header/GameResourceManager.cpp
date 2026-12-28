@@ -17,6 +17,7 @@
 #include "./FadeDlg.h"
 #include "./GameIn.h"
 #include "DungeonMgr.h"
+#include "ClientWindow.h"
 #else
 #include "../[CC]Skill/Server/Manager/SkillManager.h"
 #include "../[CC]Skill/Server/Object/ActiveSkillObject.h"
@@ -7405,8 +7406,10 @@ BOOL CGameResourceManager::LoadGameDesc()
 	// nothing is stretched and the display mode never changes (#7).
 	if( m_GameDesc.bBorderless )
 	{
-		m_GameDesc.dispInfo.dwWidth = GetSystemMetrics( SM_CXSCREEN );
-		m_GameDesc.dispInfo.dwHeight = GetSystemMetrics( SM_CYSCREEN );
+		int width = int( m_GameDesc.dispInfo.dwWidth ), height = int( m_GameDesc.dispInfo.dwHeight );
+		ClientWindow::GetScreenSize( width, height );
+		m_GameDesc.dispInfo.dwWidth = width;
+		m_GameDesc.dispInfo.dwHeight = height;
 	}
 
 	gTickPerFrame = m_GameDesc.TickPerFrame;
@@ -7636,7 +7639,8 @@ void CGameResourceManager::LoadPreMonsterData(sPRELOAD_INFO* pPreLoadInfo, MAPTY
 		if(kind)
 		{
 			// 같은게 있는지 찾고
-			for(int i=0; i<pPreLoadInfo->Count[ePreLoad_Monster]; i++)
+			int i;
+			for(i=0; i<pPreLoadInfo->Count[ePreLoad_Monster]; i++)
 				if(kind == pPreLoadInfo->Kind[ePreLoad_Monster][i])		break;
 
 			// 없으면 새로운 몬스터 추가

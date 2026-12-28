@@ -309,7 +309,7 @@ void cHousingDecoPointDlg::InitBonusList()
 	pBonusList->SetPositionHead();
 
 	for(stHouseBonusInfo* pInfo = pBonusList->GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = pBonusList->GetData())
 	{
 		BOOL bInsert = FALSE;

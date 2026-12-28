@@ -825,7 +825,7 @@ BOOL CEngineObject::AttachDress(CEngineObject* pDressObject,char* szObjectName)
 void CEngineObject::RemoveAllAttachedWeapon()
 {
 	for(CEngineObject* engineObject = (CEngineObject*)m_AttachedWeapon.RemoveTail();
-		0 < engineObject;
+		0 != engineObject;
 		engineObject = (CEngineObject*)m_AttachedWeapon.RemoveTail())
 	{
 		Detach(
@@ -838,7 +838,7 @@ void CEngineObject::RemoveAllAttachedWeapon()
 void CEngineObject::RemoveAllAttachedDress()
 {
 	for(CEngineObject* engineObject = (CEngineObject*)m_AttachedDress.RemoveTail();
-		0 < engineObject;
+		0 != engineObject;
 		engineObject = (CEngineObject*)m_AttachedDress.RemoveTail())
 	{
 		Detach(
@@ -993,7 +993,7 @@ void CEngineObject::AllDetachRider()
 void CEngineObject::RemoveAllAttachedRider()
 {
 	for(CEngineObject* engineObject = (CEngineObject*)m_AttachedRider.RemoveTail();
-		0 < engineObject;
+		0 != engineObject;
 		engineObject = (CEngineObject*)m_AttachedRider.RemoveTail())
 	{
 		Detach(

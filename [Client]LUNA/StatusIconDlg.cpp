@@ -241,7 +241,7 @@ void CStatusIconDlg::Release()
 	mStatusInfoTable.SetPositionHead();
 
 	for(StatusInfo* pStatusInfo = mStatusInfoTable.GetData();
-		0 < pStatusInfo;
+		0 != pStatusInfo;
 		pStatusInfo = mStatusInfoTable.GetData())
 	{
 		delete pStatusInfo->Image;
@@ -280,7 +280,7 @@ void CStatusIconDlg::Render()
 	mStatusInfoTable.SetPositionHead();
 
 	for(StatusInfo* pStatusInfo = mStatusInfoTable.GetData();
-		0 < pStatusInfo;
+		0 != pStatusInfo;
 		pStatusInfo = mStatusInfoTable.GetData())
 	{
 		// 080318 LUJ, 아이콘 크기를 변수에서 가져오도록 함
@@ -776,7 +776,7 @@ void CStatusIconDlg::Copy( std::list< StatusInfo >& skillList )
 		mStatusInfoTable.SetPositionHead();
 
 		for(StatusInfo* source = mStatusInfoTable.GetData();
-			0 < source;
+			0 != source;
 			source = mStatusInfoTable.GetData())
 		{
 			StatusInfo dest = { 0 };

@@ -36,7 +36,7 @@ class CPlayer;
 
 extern int g_EffectOption;
 
-enum eEffectDescKind
+enum eEffectDescKind : int
 {
 	eEffectForHMan = 0,
 	eEffectForHWoman,

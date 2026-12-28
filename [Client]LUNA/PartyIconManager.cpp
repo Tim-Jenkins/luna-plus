@@ -32,7 +32,8 @@ CPartyIconManager::~CPartyIconManager()
 void CPartyIconManager::CreatePartyIcon(DWORD ID, PARTY_MEMBER* pMember)
 {
 	// 기존에 이미 있을경우엔 위치만 수정해준다.
-	for(int i=0; i<MAX_PARTY_LISTNUM-1; i++)
+	int i;
+	for(i=0; i<MAX_PARTY_LISTNUM-1; i++)
 	{
 		if(m_MInfoIndex[i] == ID)
 		{

@@ -643,7 +643,7 @@ void CAppearanceManager::ShowWeapon(CPlayer* pPlayer,CEngineObject* pEngineObjec
 
 		pEngineObject->AttachWeapon(
 			pWeapon,
-			eWeaponType_Bow == itemInfo->WeaponType ? LEFT_HAND : RIGHT_HAND);
+			(char*)(eWeaponType_Bow == itemInfo->WeaponType ? LEFT_HAND : RIGHT_HAND));
 	}
 
 	if(const ITEM_INFO* const itemInfo = ITEMMGR->GetItemInfo(pPlayer->GetWearedItemIdx(eWearedItem_Shield)))

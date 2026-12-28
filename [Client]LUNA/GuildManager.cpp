@@ -1765,7 +1765,7 @@ void CGuildManager::ParseSkillScript( const std::list< std::string >& text )
 				setting.mLevel = BYTE( abs( beginSkillIndex - atoi( endSkillIndex ) ) ) + 1;
 
 				for(token = strtok( 0, separator );
-					0 < token;
+					0 != token;
 					token = strtok( 0, separator ))
 				{
 					if( ! stricmp( "master", token ) )

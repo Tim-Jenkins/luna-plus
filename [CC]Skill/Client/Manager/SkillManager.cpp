@@ -261,7 +261,7 @@ void cSkillManager::Release()
 		m_SkillInfoTable.SetPositionHead();
 
 		for(cSkillInfo* pSInfo = m_SkillInfoTable.GetData();
-			0 < pSInfo;
+			0 != pSInfo;
 			pSInfo = m_SkillInfoTable.GetData())
 		{
 			SAFE_DELETE(
@@ -275,7 +275,7 @@ void cSkillManager::Release()
 		m_SkillObjectTable.SetPositionHead();
 
 		for(cSkillObject* pSObj = m_SkillObjectTable.GetData();
-			0 < pSObj;
+			0 != pSObj;
 			pSObj = m_SkillObjectTable.GetData())
 		{
 			SAFE_DELETE(
@@ -289,7 +289,7 @@ void cSkillManager::Release()
 		m_SkillTreeTable.SetPositionHead();
 
 		for(SKILL_TREE_INFO* pInfo = m_SkillTreeTable.GetData();
-			0 < pInfo;
+			0 != pInfo;
 			pInfo = m_SkillTreeTable.GetData())
 		{
 			SAFE_DELETE(
@@ -305,7 +305,7 @@ void cSkillManager::ReleaseAllSkillObject()
 	m_SkillObjectTable.SetPositionHead();
 
 	for(cSkillObject* pSObj = m_SkillObjectTable.GetData();
-		0 < pSObj;
+		0 != pSObj;
 		pSObj = m_SkillObjectTable.GetData())
 	{
 		SAFE_DELETE(
@@ -1976,7 +1976,7 @@ void cSkillManager::Process()
 	m_SkillObjectTable.SetPositionHead();
 
 	for(cSkillObject* object = m_SkillObjectTable.GetData();
-		0 < object;
+		0 != object;
 		object = m_SkillObjectTable.GetData())
 	{
 		object->Update();

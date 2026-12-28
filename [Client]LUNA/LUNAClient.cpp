@@ -21,13 +21,18 @@
 #include "ServerConnect.h"
 #include "cResourceManager.h"
 #include "../hseos/Farm/SHFarmManageDlg.h"
+#ifdef _WIN32
 #include <atlbase.h>
 #include <atlcom.h>
 #include <atlhost.h>
 #include <exdispid.h>
+#endif
 #include "MainTitle.h"
 #include "ClientWindow.h"
 #include "MHNetwork.h"
+#ifndef _WIN32
+#include <filesystem>
+#endif
 #include "CaptureMode.h"
 #include <SDL3/SDL_main.h>
 
@@ -101,9 +106,11 @@ int	g_nServerSetNum;
 ScriptCheckValue g_Check;
 
 
+#ifdef _WIN32
 CComModule _Module; 
 BEGIN_OBJECT_MAP(ObjectMap) 
 END_OBJECT_MAP() 
+#endif
 
 // Foward declarations of functions included in this code module:
 BOOL				InitClient();
@@ -117,6 +124,7 @@ BOOL	GetPatchVersion();
 
 
 
+#ifdef _WIN32
 void ClearDirectory( LPCTSTR pStrName )
 {
 	WIN32_FIND_DATA FindFileData;
@@ -149,6 +157,22 @@ void ClearDirectory( LPCTSTR pStrName )
 	}
 	FindClose( hFind );	
 }
+#else
+// A Windows path as this system's, in the case found on disk (platform/src/files.cpp).
+std::string luna_resolve_path( const char* windowsPath );
+
+// Deletes what is in the folder (not the folder itself), as the Windows version does (#89).
+void ClearDirectory( LPCTSTR pStrName )
+{
+	std::error_code error;
+	const std::filesystem::path folder( luna_resolve_path( pStrName ) );
+
+	for( std::filesystem::directory_iterator entry( folder, error ), last; !error && entry != last; entry.increment( error ) )
+	{
+		std::filesystem::remove_all( entry->path(), error );
+	}
+}
+#endif
 
 // The entry point: SDL3's (SDL_main.h), which gives Windows its WinMain and calls main with the
 // command line as UTF-8 arguments (#85).
@@ -345,7 +369,9 @@ static bool SDLCALL ToolDialogMessageHook( void* userdata, MSG* msg )
 
 BOOL InitClient()
 {
+#ifdef _WIN32
 	g_hInst = GetModuleHandle( NULL );
+#endif
 
 	const DISPLAY_INFO& dispInfo = GAMERESRCMNGR->GetResolution();
 

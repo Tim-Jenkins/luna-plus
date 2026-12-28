@@ -275,7 +275,7 @@ void CEngineMap::Release()
 	if(g_pExecutive)
 	{
 		for(GXOBJECT_HANDLE handle = m_GXObjectList.RemoveTail();
-			0 < handle;
+			0 != handle;
 			handle = m_GXObjectList.RemoveTail())
 		{
 			g_pExecutive->DeleteGXObject(
@@ -283,7 +283,7 @@ void CEngineMap::Release()
 		}
 
 		for(GXOBJECT_HANDLE handle = m_GXLightList.RemoveTail();
-			0 < handle;
+			0 != handle;
 			handle = m_GXLightList.RemoveTail())
 		{
 			g_pExecutive->DeleteGXObject(

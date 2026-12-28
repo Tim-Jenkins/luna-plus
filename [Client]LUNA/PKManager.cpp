@@ -249,7 +249,7 @@ void CPKManager::PositioningDlg( LONG& rX, LONG& rY )
 	m_htLootingDlg.SetPositionHead();
 
 	for(CPKLootingDialog* pLootDlg = m_htLootingDlg.GetData();
-		0 < pLootDlg;
+		0 != pLootDlg;
 		pLootDlg = m_htLootingDlg.GetData())
 	{
 		if( (LONG)pLootDlg->GetAbsX() == rX )

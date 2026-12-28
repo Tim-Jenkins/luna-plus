@@ -15,7 +15,7 @@ class CEffectTriggerUnitDesc;
 class CMHFile;
 class CEngineObject;
 struct EFFECTPARAM;
-enum eEffectDescKind;
+enum eEffectDescKind : int;	// int, as MSVC makes it; standard C++ needs it said to declare it ahead
 
 class CEffectDesc  
 {

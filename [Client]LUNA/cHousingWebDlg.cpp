@@ -2,7 +2,11 @@
 #include "WindowIDEnum.h"
 #include "cBrowser.h"
 #include ".\cHousingWebDlg.h"
+#ifdef _WIN32
 #include <Wincrypt.h>
+#else
+#include <CommonCrypto/CommonDigest.h>
+#endif
 #include "ObjectManager.h"
 #include "MacroManager.h"
 
@@ -71,6 +75,7 @@ void cHousingWebDlg::OpenMiniHomePage(DWORD dwOwnerUserIndex)
 		HERO->GetObjectName(),
 		dwOwnerUserIndex);
 
+#ifdef _WIN32
 	HCRYPTPROV hCryptProv = 0;
 	HCRYPTHASH hHash = 0;
 	BYTE bHash[0x7f] = {0};
@@ -115,10 +120,24 @@ void cHousingWebDlg::OpenMiniHomePage(DWORD dwOwnerUserIndex)
 
 	CryptDestroyHash(hHash); 
 	CryptReleaseContext(hCryptProv, 0); 
+#else
+	// The same MD5, from CommonCrypto (#89).
+	BYTE bHash[CC_MD5_DIGEST_LENGTH] = {0};
+	CC_MD5( csBuffer, (CC_LONG)strlen(csBuffer), bHash );
+	memset( csDigest, 0, sizeof(char)*1024 );
+	for (int i = 0; i<CC_MD5_DIGEST_LENGTH; i++)
+	{
+		char tmp[32];
+		sprintf( tmp, "%02x", bHash[i] );
+		strcat( csDigest, tmp );
+	}
+#endif
 
 	char URL[1024] = {0,};
 	sprintf( URL, "%s%s%|%s", "http://lunaplus.enpang.com/Housing/default.asp?utt=", csBufferMsg, csDigest);
 
 	Navigate( URL );
-	SetActive( TRUE );
+#ifdef _WIN32
+	SetActive( TRUE );	// elsewhere the page is in the default browser (cBrowser.h)
+#endif
 }

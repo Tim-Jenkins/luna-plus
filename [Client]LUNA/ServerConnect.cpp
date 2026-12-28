@@ -67,22 +67,26 @@ void CServerConnect::StartShowLogoAVI()
 		|MCIWNDF_NOTIFYMODE|MCIWNDF_NOTIFYERROR,
 		"D:/¹¬Çâ/°³¹ß/CWorking/logo.avi" );
 */
+#ifdef _WIN32	// the logo video was an MCI window; nothing creates it any more
 	if( m_hWndAVI )
 	{
 		MCIWndPlay(m_hWndAVI);
 		m_bShowingLogoAVI = TRUE;
 		MAINGAME->PauseRender( TRUE );
 	}
+#endif
 }
 
 void CServerConnect::EndShowLogoAVI()
 {
+#ifdef _WIN32
 	if( m_hWndAVI )
 	{
 		MCIWndClose(m_hWndAVI);
 		MCIWndDestroy(m_hWndAVI);
 		m_hWndAVI = NULL;
 	}
+#endif
 	MAINGAME->PauseRender( FALSE );
 	m_bShowingLogoAVI = FALSE;
 }

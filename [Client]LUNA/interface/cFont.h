@@ -47,6 +47,8 @@ public:
 	void RenderNoticeMsg(WORD wFontIdx, char* text, int size, RECT*, DWORD frontColor, DWORD backColor) ;
 
 private:
+	void Measure( WORD hFIdx, const char* str, int strLen, SIZE* pSize );
+
 	IDIFontObject * m_pFont[FONTMAX];
 	FONT_DESC m_FontDesc[FONTMAX];
 	HFONT m_hFont[FONTMAX];

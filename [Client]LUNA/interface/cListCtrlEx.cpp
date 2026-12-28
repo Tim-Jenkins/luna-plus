@@ -27,7 +27,7 @@ void cLCColumn::RemoveAll()
 	POS pos = m_ListItem.GetFirstPos();
 
 	for(cLCItemBase* pItem = m_ListItem.GetNextPos(pos);
-		0 < pItem;
+		0 != pItem;
 		pItem = m_ListItem.GetNextPos(pos))
 	{
 		delete pItem;

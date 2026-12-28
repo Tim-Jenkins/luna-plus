@@ -63,7 +63,7 @@ CPetManager::~CPetManager(void)
 	mPetInfoTable.SetPositionHead();
 
 	for(PET_INFO* pInfo = mPetInfoTable.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = mPetInfoTable.GetData())
 	{
 		delete pInfo;
@@ -75,7 +75,7 @@ CPetManager::~CPetManager(void)
 		mPetStatusInfoTable[ i ].SetPositionHead();
 
 		for(PET_STATUS_INFO* pStatusInfo = mPetStatusInfoTable[ i ].GetData();
-			0 < pStatusInfo;
+			0 != pStatusInfo;
 			pStatusInfo = mPetStatusInfoTable[ i ].GetData())
 		{
 			delete pStatusInfo;
@@ -86,7 +86,7 @@ CPetManager::~CPetManager(void)
 	mPetSpeechInfoTable.SetPositionHead();
 
 	for(cPtrList* pList = mPetSpeechInfoTable.GetData();
-		0 < pList;
+		0 != pList;
 		pList = mPetSpeechInfoTable.GetData())
 	{
 		PTRLISTPOS pos = pList->GetHeadPosition();
@@ -104,7 +104,7 @@ CPetManager::~CPetManager(void)
 	mPetEmoticonInfoTable.SetPositionHead();
 
 	for(cPtrList* pList = mPetEmoticonInfoTable.GetData();
-		0 < pList;
+		0 != pList;
 		pList = mPetEmoticonInfoTable.GetData())
 	{
 		PTRLISTPOS pos = pList->GetHeadPosition();
@@ -1000,7 +1000,7 @@ float CPetManager::GetFriendlyPenalty( BYTE friendly  )
 	mPetFriendlyPenaltyTable.SetPositionHead();
 
 	for(PET_FRIENDLY_PENALTY* pPenalty = mPetFriendlyPenaltyTable.GetData();
-		0 < pPenalty;
+		0 != pPenalty;
 		pPenalty = mPetFriendlyPenaltyTable.GetData())
 	{
 		if( friendly <= pPenalty->Friendly )

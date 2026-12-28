@@ -433,7 +433,7 @@ BOOL cTutorialDlg::IsSameEndNpc(DWORD dwNpcIdx) 							// 튜토리얼 종료 조건과 �
 
 BOOL cTutorialDlg::IsHaveNextSubTutorial()									// 다음 서브 튜토리얼이 있는지 여부를 체크하는 함수.
 {
-	return 0 < m_pTutorial->Get_SubTutorial(m_nCurSubIndex+1);
+	return 0 != m_pTutorial->Get_SubTutorial(m_nCurSubIndex+1);
 }
 
 

@@ -6,7 +6,7 @@ struct FUNC
 	void (*_func)(LONG lId, void * p, DWORD we);
 	const char * _funcName;
 };
-FUNC g_mt_func[];
+extern FUNC g_mt_func[];
 int FUNCSEARCH(char * funcName);
 
 // ·Î±×ÀÎ

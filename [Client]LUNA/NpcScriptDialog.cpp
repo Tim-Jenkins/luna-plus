@@ -1251,7 +1251,8 @@ void cNpcScriptDialog::RefreshQuestLinkPage()
 	BOOL bCheck = FALSE;																// 체크 여부를 FALSE로 세팅한다.
 
 	// 수행가능한 협행
-	for( int j = 0; j < nLinkCount; ++j )												// 링크 카운트 만큼 for문을 돌린다.
+	int j;
+	for( j = 0; j < nLinkCount; ++j )												// 링크 카운트 만큼 for문을 돌린다.
 	{
 		pLink = pPage->GetHyperText(j);													// 하이퍼 텍스트 정보를 받는다.
 

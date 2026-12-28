@@ -121,15 +121,41 @@ namespace ClientWindow
 		return gWindow;
 	}
 
-#ifdef _WIN32
 	HWND GetNativeHandle()
 	{
 		if( ! gWindow )
 			return 0;
 
+#ifdef _WIN32
 		return (HWND)SDL_GetPointerProperty( SDL_GetWindowProperties( gWindow ), SDL_PROP_WINDOW_WIN32_HWND_POINTER, 0 );
-	}
+#else
+		return (HWND)gWindow;
 #endif
+	}
+
+	BOOL GetScreenSize( int& width, int& height )
+	{
+#ifdef _WIN32
+		width = GetSystemMetrics( SM_CXSCREEN );
+		height = GetSystemMetrics( SM_CYSCREEN );
+		return TRUE;
+#else
+		// The game asks before it has a window (CGameResourceManager::LoadGameDesc), so SDL's video
+		// may not be started yet.
+		if( ! SDL_InitSubSystem( SDL_INIT_VIDEO ) )
+			return FALSE;
+
+		const SDL_DisplayMode* mode = SDL_GetDesktopDisplayMode( SDL_GetPrimaryDisplay() );
+		if( mode )
+		{
+			width = mode->w;
+			height = mode->h;
+		}
+
+		SDL_QuitSubSystem( SDL_INIT_VIDEO );
+		return mode != 0;
+#endif
+	}
 
 	void ToPixels( float x, float y, int& pixelX, int& pixelY )
 	{

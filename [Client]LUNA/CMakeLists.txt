@@ -5,7 +5,6 @@
 add_executable(LUNAClient WIN32
   "LUNAClient.cpp"
   "ClientWindow.cpp"
-  "MiniDumper.cpp"
   "UserData.cpp"
   "StartFolder.cpp"
   "StdAfx.cpp"
@@ -466,8 +465,6 @@ add_executable(LUNAClient WIN32
   "../[CC]BattleSystem/GTournament/Battle_GTournament.cpp"
   "../[CC]BattleSystem/GTournament/BattleFactory_GTournament.cpp"
   "../[CC]BattleSystem/GTournament/BattleTeam_GTournament.cpp"
-  "Script1.rc"
-  "LUNAClient.exe.manifest"
   "../hseos/SHMain.cpp"
   "../hseos/Farm/Animal.cpp"
   "../hseos/Farm/FarmAnimalDlg.cpp"
@@ -501,19 +498,30 @@ add_executable(LUNAClient WIN32
   "ThaiBreaker.cpp"
 )
 
-# These four include cBrowser.h, which uses #import <shdocvw.dll>; #import can't be
-# compiled with /MP, so they build separately without it.
-add_library(LUNAClientBrowser OBJECT
+set(BROWSER_SOURCES
   "cBrowser.cpp"
   "cHousingWebDlg.cpp"
   "interface/cScriptManager.cpp"
   "ItemShopDlg.cpp"
 )
+if(WIN32)
+  # The icon, the manifest and the crash dumps (MiniDumper.cpp, dbghelp) are Windows-only.
+  target_sources(LUNAClient PRIVATE "Script1.rc" "LUNAClient.exe.manifest" "MiniDumper.cpp")
+  # These four include cBrowser.h, which uses #import <shdocvw.dll>; #import can't be
+  # compiled with /MP, so they build separately without it.
+  add_library(LUNAClientBrowser OBJECT ${BROWSER_SOURCES})
+  set(CLIENT_TARGETS LUNAClient LUNAClientBrowser)
+else()
+  # macOS (#89): there's no Internet Explorer control, so cBrowser opens its pages in the default
+  # browser (cBrowser.h).
+  target_sources(LUNAClient PRIVATE ${BROWSER_SOURCES})
+  set(CLIENT_TARGETS LUNAClient)
+endif()
 
-# The window, input and text input (#85; DirectX 9 still draws into the window until #88).
+# The window, input and text input (#85).
 find_package(SDL3 CONFIG REQUIRED)
 
-foreach(target LUNAClient LUNAClientBrowser)
+foreach(target ${CLIENT_TARGETS})
   target_compile_definitions(${target} PRIVATE _WINDOWS _AES_FILE_)
   target_include_directories(${target} PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
@@ -527,16 +535,20 @@ foreach(target LUNAClient LUNAClientBrowser)
   target_link_libraries(${target} PRIVATE YHLibrary 4DyuchiGXGFunc SoundLib SDL3::SDL3)
 endforeach()
 luna_legacy_target(LUNAClient MBCS)
-luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
 luna_pointer_checks(LUNAClient)
-luna_pointer_checks(LUNAClientBrowser)
+if(WIN32)
+  luna_legacy_target(LUNAClientBrowser MBCS NO_MP)
+  luna_pointer_checks(LUNAClientBrowser)
+endif()
 
 # The network (Network.dll): the client calls CreateBaseNetwork (MHNetwork.cpp, #87).
-target_link_libraries(LUNAClient PRIVATE
-  LUNAClientBrowser
-  BaseNetwork
-  comctl32 strmiids vfw32 wsock32 dxguid version
-)
+target_link_libraries(LUNAClient PRIVATE BaseNetwork)
+if(WIN32)
+  target_link_libraries(LUNAClient PRIVATE LUNAClientBrowser comctl32 strmiids vfw32 wsock32 dxguid version)
+else()
+  # The engine libraries are next to the client, as on Windows (LoadLibrary looks there).
+  set_target_properties(LUNAClient PROPERTIES BUILD_RPATH "@loader_path")
+endif()
 add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)
 
 # stb_image reads the guild and family mark .bmp files and turns screenshots into .jpg files

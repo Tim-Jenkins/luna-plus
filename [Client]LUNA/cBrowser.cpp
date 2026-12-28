@@ -6,6 +6,8 @@
 #include ".\cbrowser.h"
 #include "../[CC]Header/GameResourceManager.h"
 
+#ifdef _WIN32
+
 extern HWND _g_hWnd;
 
 cBrowser::cBrowser(void)
@@ -131,3 +133,26 @@ void cBrowser::SetActive(BOOL val)
 		}
 	}
 }
+
+#else
+
+// Elsewhere than Windows (#89): the page opens in the default browser.
+cBrowser::cBrowser(void)
+{
+	m_type			= WT_BROWSER;
+	m_szURL[0]		= 0;
+}
+
+cBrowser::~cBrowser(void)
+{
+}
+
+void cBrowser::Navigate( char* pURL )
+{
+	SafeStrCpy( m_szURL, pURL, 1024 );
+
+	if( m_szURL[0] )
+		SDL_OpenURL( m_szURL );
+}
+
+#endif

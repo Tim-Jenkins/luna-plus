@@ -73,7 +73,8 @@ void CPartyDialog::SetActive(BOOL bState)
 
 void CPartyDialog::RefreshDlg()
 {
-	for(int i=0; i<MAX_PARTY_LISTNUM-1; ++i)
+	int i;
+	for(i=0; i<MAX_PARTY_LISTNUM-1; ++i)
 		m_MemberDlg[i]->SetMemberData(NULL);
 
 	int membercount=0;
@@ -390,7 +391,7 @@ void CPartyDialog::InitializeSkill( const PARTY_MEMBER& member )
 		hashTable.SetPositionHead();
 		
 		for(cSkillObject* object = hashTable.GetData();
-			0 < object;
+			0 != object;
 			object = hashTable.GetData())
 		{
 			const sSKILL_CREATE_INFO& createInfo = object->GetSkillObjectInfo();

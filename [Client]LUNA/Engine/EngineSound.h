@@ -11,6 +11,10 @@
 
 #include "../4dyuchiGRX_common/IAudio.h"
 
+// Declared here too: standard C++ finds a function first declared as a friend only through its
+// arguments, so the code that passes it as a callback needs this declaration (#89).
+DWORD MHSoundProc(I4DyuchiAudio* pAudio,GXSOUND_HANDLE gxh,DWORD msg,int arg1,int arg2,void* pData);
+
 class CEngineSound  
 {
 	GXSOUND_HANDLE m_hSound;

@@ -39,7 +39,8 @@ void CGradeClassDlg::Add( cWindow* window )
 
 void CGradeClassDlg::Init()
 {
-	for(int i=0; i<MAX_FIGHT_CLASS_BTN; i++)
+	int i;
+	for(i=0; i<MAX_FIGHT_CLASS_BTN; i++)
 	{
 		m_pFighterClassBtn[i]->SetPush(TRUE);
 		m_pFighterClassBtn[i]->SetDisable(TRUE);
@@ -74,7 +75,8 @@ void CGradeClassDlg::Linking()
 		m_pStaticGradeBtn[i]->SetDisable(TRUE);
 	}
 	// 파이터 직업 버튼 로드
-	for(int i=0; i<MAX_FIGHT_CLASS_BTN; i++)
+	int i;
+	for(i=0; i<MAX_FIGHT_CLASS_BTN; i++)
 	{
 		m_pFighterClassBtn[i] = (cPushupButton*)((cTabDialog*)GetTabSheet(eClass_FIGHTER))->GetWindowForID(CLASS_1 + i);
 		m_pFighterClassBtn[i]->SetActive(TRUE);

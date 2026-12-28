@@ -346,7 +346,7 @@ BOOL CVehicle::IsValidPosForInstall()
 	htObjectTable.SetPositionHead();
 
 	for(CObject* pObject = htObjectTable.GetData();
-		0 < pObject;
+		0 != pObject;
 		pObject = htObjectTable.GetData())
 	{
 		if( pObject->GetObjectKind() == eObjectKind_Npc )

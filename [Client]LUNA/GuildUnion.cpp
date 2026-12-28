@@ -279,7 +279,8 @@ void CGuildUnion::NetworkMsgParse( BYTE Protocol, void* pMsg )
 			SEND_GUILD_UNION_INFO* pmsg = (SEND_GUILD_UNION_INFO*)pMsg;
 
 			//memset( mData, 0, sizeof(sGUILDIDXNAME)*MAX_GUILD_UNION_NUM );
-			for( int i = 0; i < pmsg->nMaxGuildNum; ++i )
+			int i;
+			for( i = 0; i < pmsg->nMaxGuildNum; ++i )
 				mData[i] = pmsg->GuildInfo[i];
 
 			GAMEIN->GetGuildWarInfoDlg()->AddListData();

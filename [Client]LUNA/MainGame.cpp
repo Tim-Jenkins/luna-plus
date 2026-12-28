@@ -41,7 +41,9 @@
 #endif
 #include "GuildManager.h"
 #include "MoveManager.h"
-#include "MiniDumper.h"
+#ifdef _WIN32
+#include "MiniDumper.h"	// Windows only: crash dumps come from dbghelp.dll (#89)
+#endif
 #include "Engine/EngineObject.h"
 #include "Engine/EngineObjectCache.h"
 #include "../hseos/SHMain.h"
@@ -163,10 +165,12 @@ void CMainGame::Init(HWND hMainWnd)
 	g_pEngineObjectCache->Init(g_pExecutive, CEngineObjectCache::MAX_ENGINE_OBJECT_CACHE_SIZE);
 
 	// 클라이언트도 미니덤프를 생성하도록 _DEBUG 제거. by hseos 2007.06.24 일단 서비스 용에서는 미니덤프 사용X
+#ifdef _WIN32
 #ifdef _DEBUG
 	MiniDumper md(MiniDumper::DUMP_LEVEL_2);
 #else if _GMTOOL_
 	MiniDumper md(MiniDumper::DUMP_LEVEL_0);
+#endif
 #endif
 
 	BALLOONOUTLINE->InitChatBalloon();

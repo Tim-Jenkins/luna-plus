@@ -76,7 +76,8 @@ void CFriendDialog::Linking()
 	m_pPCRoomTabBtn->SetActive(FALSE);
 
 	m_pFriendListLCtl = (cListCtrl*)((cTabDialog*)GetTabSheet(0))->GetWindowForID(FRI_FRIENDLISTLCTL);
-	for(int i=0; i<MAX_FRIEND_PAGE; ++i)
+	int i;
+	for(i=0; i<MAX_FRIEND_PAGE; ++i)
 	{
 		m_FriendPageBtn[i] = (cPushupButton*)((cTabDialog*)GetTabSheet(0))->GetWindowForID(FRI_PAGE1BTN+i);
 	}
@@ -490,7 +491,8 @@ void CFriendDialog::CheckedDelFriend()
 	DWORD IDs[MAX_FRIEND_LIST];
 	memset(IDs,0,sizeof(DWORD)*MAX_FRIEND_LIST);
 
-	for(int i=0; i<MAX_FRIEND_LIST; ++i)
+	int i;
+	for(i=0; i<MAX_FRIEND_LIST; ++i)
 	{
 		// 100216 pdy FriendDlg 채크박스 처리 잘못된코드 수정
 		if(m_pFriendChkBox[i]->IsChecked())

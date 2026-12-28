@@ -52,7 +52,8 @@ void CNoteDialog::Linking()
 	m_pPsNoteBtn = (cPushupButton*)GetWindowForID(NOTE_TABBTN2);
 
 	m_pNoteListLCtrl = (cListCtrl*)GetWindowForID(NOTE_NOTELISTLCTL);
-	for(int i=0; i<NOTENUM_PER_PAGE; ++i)
+	int i;
+	for(i=0; i<NOTENUM_PER_PAGE; ++i)
 	{
 		m_pNoteChk[i] = (cCheckBox*)GetWindowForID(NOTE_NOTELISTCHK1+i);
 		m_pPackage[i] = (cStatic*)GetWindowForID(NOTE_NOTEPACKAGE1+i);
@@ -327,7 +328,8 @@ void CNoteDialog::CheckedNoteID()
 	SelectedNoteIDChk(NOTENUM_PER_PAGE,NOTE_NOTELISTCHK1,m_pNoteListLCtrl,IDs);	
 	
 	int lastidx = 0;
-	for(int i=0;i<NOTENUM_PER_PAGE;++i)
+	int i;
+	for(i=0;i<NOTENUM_PER_PAGE;++i)
 	{
 		if(IDs[i] != 0)
 			lastidx = i;
@@ -360,7 +362,8 @@ void CNoteDialog::SaveNoteID()
 	int lastidx = 0;
 	BOOL bHasUnRead = FALSE;
 	BOOL bHasPackage = FALSE;
-	for(int i=0;i<NOTENUM_PER_PAGE;++i)
+	int i;
+	for(i=0;i<NOTENUM_PER_PAGE;++i)
 	{
 		if(IDs[i] != 0)
 			lastidx = i;

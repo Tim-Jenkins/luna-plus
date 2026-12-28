@@ -147,7 +147,7 @@ void CEffectManager::Release()
 	m_IllisionEffectMaterialTable.SetPositionHead();
 
 	for(LPVOID material = m_IllisionEffectMaterialTable.GetData();
-		0 < material;
+		0 != material;
 		material = m_IllisionEffectMaterialTable.GetData())
 	{
 		if(0 == g_pExecutive)
@@ -168,7 +168,7 @@ void CEffectManager::Release()
 	}
 
 	for(CDamageNumber* number = (CDamageNumber*)m_DamageNumberList.RemoveTail();
-		0 < number;
+		0 != number;
 		number = (CDamageNumber*)m_DamageNumberList.RemoveTail())
 	{
 		if(0 == m_pDNPool)
@@ -187,7 +187,7 @@ void CEffectManager::RemoveAllEffect()
 	m_EffectProcessTable.SetPositionHead();
 
 	for(CEffect* effect = (CEffect*)m_EffectProcessTable.GetData();
-		0 <effect;
+		0 !=effect;
 		effect = (CEffect*)m_EffectProcessTable.GetData())
 	{
 		EndProcess(
@@ -494,7 +494,7 @@ void CEffectManager::Process(DWORD CurTime)
 	m_EffectProcessTable.SetPositionHead();
 
 	for(CEffect* effect = m_EffectProcessTable.GetData();
-		0 < effect;
+		0 != effect;
 		effect = m_EffectProcessTable.GetData())
 	{
 		if(FALSE == effect->Process(CurTime))
@@ -767,7 +767,7 @@ void CEffectManager::SetEndFlagAllEffect()
 	m_EffectProcessTable.SetPositionHead();
 
 	for(CEffect* effect = m_EffectProcessTable.GetData();
-		0 < effect;
+		0 != effect;
 		effect = m_EffectProcessTable.GetData())
 	{
 		effect->SetEndFlag();

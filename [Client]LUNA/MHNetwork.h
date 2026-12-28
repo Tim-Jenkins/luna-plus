@@ -15,6 +15,12 @@ class CGameState;
 
 #define NETWORK USINGTON(CMHNetwork)
 
+// Declared here too: standard C++ finds a function first declared as a friend only through its
+// arguments, so the code that passes it as a callback needs this declaration (#89).
+void OnCon(DWORD dwConIndex);
+void OnDisCon(DWORD dwConIndex);
+void OnRecv(DWORD dwConIndex,char* pMsg,DWORD msglen);
+
 class CMHNetwork  
 {
 public:

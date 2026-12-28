@@ -1632,7 +1632,7 @@ void CHero::CheckAllHeart()
 		YHTPOSITION position = objectTable.GetPositionHead();
 
 		for(CObject* object = objectTable.GetDataPos( &position );
-            0 < object;
+            0 != object;
 			object = objectTable.GetDataPos( &position ))
 		{
 			if( eObjectKind_Player != object->GetObjectKind() )
@@ -1816,7 +1816,7 @@ void CHero::PassiveSkillCheckForWeareItem()
 	SKILLTREEMGR->SetPositionHead();
 
 	for(SKILL_BASE* pSkillBase = SKILLTREEMGR->GetSkillBase();
-		0 < pSkillBase;
+		0 != pSkillBase;
 		pSkillBase = SKILLTREEMGR->GetSkillBase())
 	{
 		const LEVELTYPE skillLevel = min(

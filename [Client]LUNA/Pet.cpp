@@ -16,7 +16,7 @@ CPet::~CPet(void)
 
 LPTSTR CPet::GetObjectName()
 {
-	return mpPetInfo ? mpPetInfo->Name : "";
+	return mpPetInfo ? mpPetInfo->Name : (LPTSTR)"";
 }
 
 void CPet::InitPet( PET_OBJECT_INFO* pPetObjectInfo ) 

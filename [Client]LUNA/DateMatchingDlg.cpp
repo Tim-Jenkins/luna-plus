@@ -555,7 +555,7 @@ void CIdentification::SetGoodIcon(int nPos, CFavorItem* pItem)
 	PTRLISTPOS pos = m_FavorIconList.GetHeadPosition();
 
 	for(CFavorItem* pNewItem = (CFavorItem*)m_FavorIconList.GetNext(pos);
-		0 < pNewItem;
+		0 != pNewItem;
 		pNewItem = (CFavorItem*)m_FavorIconList.GetNext(pos))
 	{
 		if( pItem->GetItemIdx() == pNewItem->GetItemIdx() )
@@ -592,7 +592,7 @@ void CIdentification::SetBadIcon(int nPos, CFavorItem* pItem)
 	PTRLISTPOS pos = m_FavorIconList.GetHeadPosition() ;
 
 	for(CFavorItem* pNewItem = (CFavorItem*)m_FavorIconList.GetNext(pos);
-		0 < pNewItem;
+		0 != pNewItem;
 		pNewItem = (CFavorItem*)m_FavorIconList.GetNext(pos))
 	{
 		if( pItem->GetItemIdx() == pNewItem->GetItemIdx() )
@@ -904,7 +904,7 @@ CDateMatchingPartnerList::~CDateMatchingPartnerList()
 	PTRLISTPOS pos = m_PartnerList.GetHeadPosition() ;
 
 	for(CSHResidentRegistManager::stSerchResult* pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos);
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos))
 	{
 		SAFE_DELETE(
@@ -1047,7 +1047,7 @@ void CDateMatchingPartnerList::OnActionEvent(LONG lId, void * p, DWORD we)
 					PTRLISTPOS pos = m_PartnerList.GetHeadPosition() ;
 
 					for(CSHResidentRegistManager::stSerchResult* pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos);
-						0 < pInfo;
+						0 != pInfo;
 						pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos))
 					{
 						SAFE_DELETE(
@@ -1266,7 +1266,7 @@ void CDateMatchingPartnerList::UpdateInfo(CSHResidentRegistManager::stSerchResul
 	BOOL bInserted = FALSE;
 
 	for(CSHResidentRegistManager::stSerchResult* pItem = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos);
-		0 < pItem;
+		0 != pItem;
 		pItem = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos))
 	{
 		if( pPartnerInfo->nMatchingPoint > pItem->nMatchingPoint )
@@ -1648,7 +1648,7 @@ void CDateMatchingPartnerList::ClearPartnerList()
 	PTRLISTPOS pos = m_PartnerList.GetHeadPosition() ;
 
 	for(CSHResidentRegistManager::stSerchResult* pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos);
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos))
 	{
 		SAFE_DELETE(
@@ -1686,7 +1686,7 @@ void CDateMatchingPartnerList::OpenDlgForQuickDate(DWORD dwTargetIndex)
 	PTRLISTPOS pos = m_PartnerList.GetHeadPosition() ;
 
 	for(CSHResidentRegistManager::stSerchResult* pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos);
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = (CSHResidentRegistManager::stSerchResult*)m_PartnerList.GetNext(pos))
 	{
 		SAFE_DELETE(

@@ -201,10 +201,9 @@ jobs:
           name: asm-compare-linux
           path: asm-compare/
 
-  # The code that is portable so far, for the macOS client (#83, #84; docs/macos.md). It grows as
-  # the client's phases land.
+  # The client and the engine libraries it loads, on macOS arm64 (#83, #84, #89; docs/macos.md).
   macos:
-    name: macos (code portable so far)
+    name: macos (the client)
     runs-on: macos-15  # arm64; macos-latest found no runner, twice, for this PR
     steps:
       - uses: actions/checkout@v4

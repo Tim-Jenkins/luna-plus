@@ -42,7 +42,7 @@ void CGTResultDlg::FillName()
 	m_KillCountList.SetPositionHead();
 
 	for(MEMBERSCOREINFO* pInfo = m_KillCountList.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_KillCountList.GetData())
 	{
 		CPlayer* pPlayer = (CPlayer*)OBJECTMGR->GetObject(pInfo->dwPlayerID);
@@ -102,7 +102,7 @@ void CGTResultDlg::ClearResult()
 	m_KillCountList.SetPositionHead();
 
 	for(MEMBERSCOREINFO* pInfo = m_KillCountList.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_KillCountList.GetData())
 	{
 		SAFE_DELETE(
@@ -152,7 +152,7 @@ void CGTResultDlg::RefreshList()
 	m_KillCountList.SetPositionHead();
 
 	for(MEMBERSCOREINFO* pInfo = m_KillCountList.GetData();
-		0 < pInfo;
+		0 != pInfo;
 		pInfo = m_KillCountList.GetData())
 	{
 		if(0 == strcmp(pInfo->szName, ""))

@@ -46,8 +46,10 @@ extern DWORD g_bColor;
 extern BOOL bRenderSky;
 extern cPtrList GarbageObjectList;
 extern I4DyuchiGXExecutive* g_pExecutive;
-extern CObjectBase* GetSelectedObject(int MouseX,int MouseY,int PickOption , BOOL bSort);
-extern CObjectBase* GetSelectedObject(PICK_GXOBJECT_DESC* pDesc, int MouseX,int MouseY,int PickOption , BOOL bSort);
+// The default arguments are here, not in CEngineObject's friend declarations, which standard C++
+// doesn't allow to have them (#89).
+extern CObjectBase* GetSelectedObject(int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH, BOOL bSort = FALSE);
+extern CObjectBase* GetSelectedObject(PICK_GXOBJECT_DESC* pDesc, int MouseX,int MouseY,int PickOption = PICK_TYPE_PER_COLLISION_MESH, BOOL bSort = FALSE);
 extern CObjectBase* GetSelectedObjectBoneCheck(int MouseX, int MouseY);
 extern VECTOR3* GetPickedPosition(int MouseX,int MouseY);
 extern void GetFieldHeight(VECTOR3* pPos);

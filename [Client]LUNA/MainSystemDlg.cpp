@@ -642,17 +642,14 @@ void CMainSystemDlg::OnActionEvent(LONG lId, void* p, DWORD we )
 #ifndef _TW_LOCAL_
 				// 080801 LUJ, 아이템몰로 연결한다
 				// 080807 LUJ, 전처리기로 국가별로 링크를 분리한다
-				ShellExecute( 
-					0, 
-					"open", 
-					"explorer",
+				// In the default browser (it was ShellExecute on explorer, #89).
+				SDL_OpenURL(
 #ifdef	_TL_LOCAL_
-					"http://www.lunaonline.in.th/itemmall",
+					"http://www.lunaonline.in.th/itemmall"
 #else
-					"http://luna.eyainteractive.com/item_zone/shop_zone/itemMall.asp",
+					"http://luna.eyainteractive.com/item_zone/shop_zone/itemMall.asp"
 #endif
-					0,
-					SW_SHOWNORMAL );
+					);
 #else
 				if( GAMEIN->GetItemShopDlg() == NULL ) break;
 				if( GAMEIN->GetItemShopDlg()->IsActive() )
@@ -793,13 +790,7 @@ void CMainSystemDlg::OnActionEvent(LONG lId, void* p, DWORD we )
 		case MSD_CIBTN_HOMEPAGE:
 			{
 				// 홈페이지
-				ShellExecute( 
-					0, 
-					"open", 
-					"explorer",
-					"http://luna2.omg.com.tw/",
-					0,
-					SW_SHOWNORMAL );
+				SDL_OpenURL( "http://luna2.omg.com.tw/" );
 			}
 			break;
 

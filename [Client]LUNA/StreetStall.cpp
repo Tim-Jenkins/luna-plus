@@ -202,7 +202,8 @@ void CStreetStall::ShowBuyStall()
 
 int CStreetStall::AddItem( cIcon* pItem )
 {
-	for(POSTYPE i=0;i<m_pStallGrid->GetCellNum();++i)
+	POSTYPE i;
+	for(i=0;i<m_pStallGrid->GetCellNum();++i)
 	{
 		if( !m_pStallGrid->m_pIconGridCell[i].use )
 			break;
@@ -237,7 +238,8 @@ void CStreetStall::DeleteItem( ITEMBASE* pbase )
 	CExchangeItem* pItem;
 	POSTYPE pos;
 
-	for(POSTYPE i=0;i<m_pStallGrid->GetCellNum();++i)
+	POSTYPE i;
+	for(i=0;i<m_pStallGrid->GetCellNum();++i)
 	{
 		pItem = (CExchangeItem*)m_pStallGrid->m_pIconGridCell[i].icon;
 
@@ -707,7 +709,8 @@ void CStreetStall::ChangeItemStatus( ITEMBASE* pbase, DWORD money, BOOL bLock, i
 	char buf[64] = {0,};
 	char buf2[64] = {0,};
 
-	for(POSTYPE i=0;i<m_pStallGrid->GetCellNum();++i)
+	POSTYPE i;
+	for(i=0;i<m_pStallGrid->GetCellNum();++i)
 	{
 		if( m_pStallGrid->m_pIconGridCell[i].use )
 		{

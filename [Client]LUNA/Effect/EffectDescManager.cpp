@@ -27,7 +27,7 @@ void CEffectDescManager::Release()
 	mEffectDescHashTable.SetPositionHead();
 
 	for( CEffectDesc* effectDesc = mEffectDescHashTable.GetData();
-		0 < effectDesc;
+		0 != effectDesc;
 		effectDesc = mEffectDescHashTable.GetData())
 	{
 		SAFE_DELETE( effectDesc );

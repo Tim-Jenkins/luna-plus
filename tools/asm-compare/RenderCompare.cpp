@@ -33,7 +33,7 @@ static void Keys()
 	printf("key:");
 	for (DWORD size = 1; size <= 21; size++)
 		for (int b = 0; b < int(sizeof(buckets) / sizeof(buckets[0])); b++)
-			printf(" %lu/%lu=%lu", size, buckets[b], CreateKey(buf + (size % 4), size, buckets[b]));
+			printf(" %lu/%lu=%lu", size, buckets[b], FontHashKey(buf + (size % 4), size, buckets[b]));
 	printf("\n");
 
 	// Real strings, as CFontHash hashes them.
@@ -41,11 +41,11 @@ static void Keys()
 		"\xff\xfe\xfd", "Hello, world! 1234567890" };
 	printf("key strings:");
 	for (int i = 0; i < int(sizeof(strings) / sizeof(strings[0])); i++)
-		printf(" %lu", CreateKey((void*)strings[i], DWORD(strlen(strings[i])), 1021));
+		printf(" %lu", FontHashKey((void*)strings[i], DWORD(strlen(strings[i])), 1021));
 	printf("\n");
 
 	// Size 0: the assembly ORs the first DWORD in 2^32 times, so this takes a few seconds.
-	printf("key size 0: %lu\n", CreateKey(buf, 0, 1009));
+	printf("key size 0: %lu\n", FontHashKey(buf, 0, 1009));
 }
 
 static void TextImages()

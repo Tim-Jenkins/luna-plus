@@ -6,13 +6,9 @@ set(RENDERER_SOURCES
   "dllmain.cpp"
   "factory.cpp"
   "hashsearch.cpp"
-  "Script1.rc"
   "circle.cpp"
   "LMMeshObject.cpp"
   "font.cpp"
-  "FontCache.cpp"
-  "FontHash.cpp"
-  "FontObject.cpp"
   "PLMeshObject.cpp"
   "VLMeshObject.cpp"
   "VLSMeshObject.cpp"
@@ -64,9 +60,12 @@ set(GPU9_SOURCES
   "sdlgpu/Gpu9Dx.cpp"
   "sdlgpu/Gpu9Font.cpp"
 )
-add_library(4DyuchiGX_Render SHARED "4DyuchiGX_Render.def" ${RENDERER_SOURCES} ${GPU9_SOURCES}
+add_library(4DyuchiGX_Render SHARED ${RENDERER_SOURCES} ${GPU9_SOURCES}
   "sdlgpu/include/d3d9.h" "sdlgpu/include/d3d9types.h" "sdlgpu/include/d3dx9.h"
   "sdlgpu/Gpu9Internal.h" "sdlgpu/shaders/FixedFunction.hlsl")
+if(WIN32)
+  target_sources(4DyuchiGX_Render PRIVATE "4DyuchiGX_Render.def" "Script1.rc")
+endif()
 set_target_properties(4DyuchiGX_Render PROPERTIES OUTPUT_NAME Renderer)
 # Listed to show in the IDE; shadercross compiles it (Shaders.cmake), not Visual Studio's FXC.
 set_source_files_properties("sdlgpu/shaders/FixedFunction.hlsl" PROPERTIES HEADER_FILE_ONLY TRUE VS_TOOL_OVERRIDE "None")
@@ -77,4 +76,6 @@ target_link_libraries(4DyuchiGX_Render PRIVATE 4DyuchiGXGFunc SDL3::SDL3 Freetyp
 luna_legacy_target(4DyuchiGX_Render MBCS)
 luna_pointer_checks(4DyuchiGX_Render)
 # The new code is standard C++: scoped for loops, and UTF-8 (it's ASCII).
-set_source_files_properties(${GPU9_SOURCES} PROPERTIES COMPILE_OPTIONS "/Zc:forScope;/source-charset:utf-8;/execution-charset:utf-8")
+if(MSVC)
+  set_source_files_properties(${GPU9_SOURCES} PROPERTIES COMPILE_OPTIONS "/Zc:forScope;/source-charset:utf-8;/execution-charset:utf-8")
+endif()

@@ -12,6 +12,13 @@
 
 #define D3D_SDK_VERSION 32
 
+#ifndef _WIN32
+// The window call the renderer's code makes, elsewhere than Windows (#89). A window handle (HWND)
+// is the client's SDL_Window there (ClientWindow::GetNativeHandle); GetClientRect gives its size
+// in pixels (sdlgpu/Gpu9Device.cpp).
+BOOL GetClientRect(HWND hWnd, LPRECT lpRect);
+#endif
+
 #define D3DADAPTER_DEFAULT 0
 
 #define D3DCREATE_FPU_PRESERVE              0x00000002L

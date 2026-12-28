@@ -28,5 +28,5 @@ SDL3 must be one copy in the process: the client makes the window and the render
 
 - The engine's loading code is the same on every platform. Adding another library the executive loads needs nothing new in the platform layer.
 - The macOS build makes `libExecutive.dylib`, `libRenderer.dylib`, `libGeometry.dylib`, `libFileStorage.dylib` (and `libSoundLib.dylib`, `libNetwork.dylib`, which the client links) next to `LUNAClient`. An app bundle (a later part of #89) puts them in its `Frameworks` or `MacOS` folder and keeps `@loader_path` pointing there.
-- Each dylib links its own copy of the static libraries it uses (`4DyuchiGXGFunc`), as each DLL does on Windows.
+- Each dylib links its own copy of the static libraries it uses (`4DyuchiGXGFunc`), as each DLL does on Windows. Two functions of the same name in one library are an error on macOS, where MSVC's x86 build gave them different decorated names: the renderer's font-hash `CreateKey` is now `FontHashKey`.
 - A missing library shows up as the client's own error for `LoadLibrary`, with `dlerror()`'s message on stderr.

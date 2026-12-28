@@ -20,6 +20,7 @@ public:
 	void	__stdcall	BeginRender() = 0;
 	void	__stdcall	EndRender() = 0;
 	BOOL	__stdcall	DrawText(TCHAR* str,DWORD dwLen,RECT* pRect,DWORD dwColor,CHAR_CODE_TYPE type,DWORD dwFlag,void* sprite) = 0;
+	BOOL	__stdcall	GetTextExtent(const char* str,DWORD dwLen,SIZE* pSize) = 0;
 
 	virtual BOOL	__stdcall	CreateFont(CoD3DDevice* pRenderer,LOGFONT* pLogFont) = 0;
 	

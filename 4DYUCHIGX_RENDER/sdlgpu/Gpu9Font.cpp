@@ -7,8 +7,9 @@
 // Line metrics are the OS/2 table's Windows ascent and descent, as GDI's tmAscent and tmDescent.
 //
 // The font file comes from the game's data (Data/Interface/Windows/<face>.ttf, which the client
-// registers with GDI), from GDI (any font the process can use, on Windows), or else Liberation
-// Sans. Glyphs are kept in atlas textures and drawn with the ID3DXSprite.
+// registers with GDI), from GDI (any font the process can use, on Windows), from the system's font
+// folders (on macOS, which has Windows' common faces such as Arial and Tahoma), or else Liberation
+// Sans, or Arial. Glyphs are kept in atlas textures and drawn with the ID3DXSprite.
 
 #include "Gpu9Internal.h"
 #include <ft2build.h>
@@ -117,11 +118,24 @@ static bool FontBytes(const D3DXFONT_DESC& desc, std::vector<uint8_t>& out)
 			return true;
 	}
 #endif
+#ifdef __APPLE__
+	// The system's fonts of that name (#89).
+	static const char* folders[] = { "/Library/Fonts", "/System/Library/Fonts/Supplemental", "/System/Library/Fonts" };
+	for (const char* folder : folders)
+	{
+		snprintf(path, sizeof(path), "%s/%s.ttf", folder, desc.FaceName);
+		if (ReadFile(path, out))
+			return true;
+	}
+#endif
 	static const char* fallbacks[] = {
 		"Data/Interface/Windows/LiberationSans-Regular.ttf",
 		"LiberationSans-Regular.ttf",
 		"/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
 		"/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
+#ifdef __APPLE__
+		"/System/Library/Fonts/Supplemental/Arial.ttf",
+#endif
 	};
 	for (const char* f : fallbacks)
 		if (ReadFile(f, out))
@@ -343,7 +357,7 @@ INT ID3DXFont::Impl::Draw(LPD3DXSPRITE sprite, const std::vector<uint32_t>& text
 	int lineHeight = ascent + descent;
 	int x = rect->left, y = rect->top;
 	int lines = 1;
-	bool own = sprite == NULL;
+	bool own = sprite == NULL && !(format & DT_CALCRECT);	// measuring draws nothing
 	if (own)
 	{
 		sprite = new ID3DXSprite(device);

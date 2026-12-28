@@ -208,8 +208,14 @@ jobs:
     runs-on: macos-15  # arm64; macos-latest found no runner, twice, for this PR
     steps:
       - uses: actions/checkout@v4
-      - name: Install Ninja
-        run: brew install ninja
+      - name: Install Ninja and pkg-config (vcpkg's freetype needs it)
+        run: brew install ninja pkgconf
+      - name: Keep vcpkg's built packages between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: vcpkg-macos-${{ hashFiles('vcpkg.json', 'cmake/triplets/*.cmake', 'cmake/ports/**') }}
+          restore-keys: vcpkg-macos-
       - name: Get vcpkg
         run: |
           git clone --quiet https://github.com/microsoft/vcpkg "$RUNNER_TEMP/vcpkg"

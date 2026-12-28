@@ -30,7 +30,6 @@
 #include "D3DResourceManager.h"
 
 
-class CFontCache;
 class CImmMeshObject;
 class CRenderTexturePool;
 struct SHADOWMAP_HANDLE
@@ -77,7 +76,6 @@ class CoD3DDevice : public I4DyuchiGXRenderer
 
 	
 
-	CFontCache*					m_pFontCache;
 	CRenderTexturePool*			m_pRenderTexturePool;
 
 	CRenderQueue				m_RenderQ;
@@ -371,7 +369,6 @@ public:
 	CIBHeap*						GetIBHeapManaged() {return m_pIBHeapManaged;}
 	CIBHeap*						GetIBHeapSprite() {return m_pIBHeapSprite;}
 
-	CFontCache*						GetFontCache() {return m_pFontCache;}
 
 	void							RenderGridWithTexture(VECTOR3* pv3Quad,DWORD dwRenderMode);
 	BOOL							SetRenderTexture(DWORD dwIndex,RENDER_TEXTURE_TYPE type);

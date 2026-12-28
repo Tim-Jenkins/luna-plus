@@ -33,7 +33,7 @@ struct FONT_ITEM
 // aligned). It was a hardcoded 40, so in the 64-bit build each item ran 8 bytes into the next
 // one, whose header then overwrote part of the string (#84).
 #define FONT_ITEM_HEADER_SIZE	offsetof(FONT_ITEM,pStr)
-#ifndef _WIN64
+#if !defined(_WIN64) && !defined(__LP64__)
 static_assert(FONT_ITEM_HEADER_SIZE == 40, "FONT_ITEM header changed");
 #endif
 class CTextBuffer

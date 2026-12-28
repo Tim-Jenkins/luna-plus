@@ -6,9 +6,10 @@
 #include <windows.h>
 #include <stddef.h>	// offsetof, for QSortCacheItems' callers
 
-// The font hash's key: the bytes of pData ORed together as an odd byte, then a WORD, then a DWORD
+// The old GDI font cache's hash key (FontHash.cpp, removed in #89; named apart from 4DyuchiGXGFunc's
+// CreateKey, which the renderer also links): the bytes of pData ORed together as an odd byte, then a WORD, then a DWORD
 // (see render_asm.cpp for exactly which), modulo dwBucketNum.
-DWORD __stdcall CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum);
+DWORD __stdcall FontHashKey(void* pData,DWORD dwSize,DWORD dwBucketNum);
 
 // Copies a 16-bit text image into a locked texture, flipping it upside down (the source's last
 // row becomes the destination's first). Each pixel gets the top (alpha) bit set, except 0, which

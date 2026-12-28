@@ -5,7 +5,7 @@
 
 // From FontHash.cpp.
 #if LUNA_INLINE_ASM
-DWORD __declspec(naked) __stdcall CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
+DWORD __declspec(naked) __stdcall FontHashKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
 {
 	__asm
 	{
@@ -62,7 +62,7 @@ lb_end:
 	}
 }
 #else
-DWORD __stdcall CreateKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
+DWORD __stdcall FontHashKey(void* pData,DWORD dwSize,DWORD dwBucketNum)
 {
 	const BYTE*	p = (const BYTE*)pData;
 	DWORD		dwKey = 0;

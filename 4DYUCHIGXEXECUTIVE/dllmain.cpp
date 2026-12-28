@@ -28,6 +28,9 @@ HINSTANCE g_hDllInst = NULL;
 // 베이스 네트웍 소스에서 차용.
 LONG		g_lComponent	= 0;
 
+// The DLL entry point and COM registration are Windows-only; elsewhere the library is created
+// through DllCreateInstance alone (LoadLibrary and GetProcAddress, from the platform layer).
+#ifdef _WIN32
 BOOL WINAPI DllMain(
               HINSTANCE hDllInst,
               DWORD fdwReason,
@@ -122,6 +125,8 @@ STDAPI DllGetClassObject(
 
 }
 
+#endif
+
 STDAPI DllCreateInstance(void** ppv)
 {
 	HRESULT hr;
@@ -151,6 +156,7 @@ lb_return:
               S_OK if this DLL server can be unloaded.
               S_FALSE if this DLL can not be unloaded.
 F---F---F---F---F---F---F---F---F---F---F---F---F---F---F---F---F---F---F-F*/
+#ifdef _WIN32
 STDAPI DllCanUnloadNow(void)
 {
 	HRESULT hr;
@@ -434,3 +440,4 @@ STDAPI DllUnregisterServer(void)
 
   return hr;
 }
+#endif

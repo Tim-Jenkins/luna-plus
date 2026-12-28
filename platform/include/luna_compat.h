@@ -94,6 +94,17 @@ static inline char* _ultoa(unsigned long value, char* buffer, int radix)
 }
 #define itoa _itoa
 #define _atoi64 atoll
+static inline char* _i64toa(long long value, char* buffer, int radix)
+{
+	if (radix == 10) { sprintf(buffer, "%lld", value); return buffer; }
+	return _itoa((int)value, buffer, radix);
+}
+static inline char* _ui64toa(unsigned long long value, char* buffer, int radix)
+{
+	if (radix == 10) { sprintf(buffer, "%llu", value); return buffer; }
+	return _itoa((int)value, buffer, radix);
+}
+#define _unlink unlink
 
 // MSVC's atoi gives INT_MAX or INT_MIN for a number out of range; glibc's and macOS's keep the
 // low 32 bits. 4DyuchiFileStorage's SScanf reads numbers with it (tools/asm-compare/StorageCompare).
@@ -154,6 +165,7 @@ void _splitpath(const char* path, char* drive, char* directory, char* fileName, 
 #define _sntprintf snprintf
 #define _vstprintf vsprintf
 #define _tprintf printf
+#define _tcprintf printf
 #define _ftprintf fprintf
 #define _stscanf sscanf
 #define _tfopen fopen
@@ -167,6 +179,11 @@ void _splitpath(const char* path, char* drive, char* directory, char* fileName, 
 #define _totlower tolower
 static inline char* _tcsinc(const char* p) { return (char*)p + 1; }
 static inline unsigned char* _mbsinc(const unsigned char* p) { return (unsigned char*)p + 1; }	// single-byte text
+// The multi-byte string calls, for single-byte text as on an English Windows (the client is
+// English only, #8): a character is a byte.
+static inline size_t _mbslen(const unsigned char* s) { return strlen((const char*)s); }
+static inline unsigned char* _mbsnbcpy(unsigned char* d, const unsigned char* s, size_t n) { return (unsigned char*)strncpy((char*)d, (const char*)s, n); }
+static inline unsigned char* _mbsncpy(unsigned char* d, const unsigned char* s, size_t n) { return (unsigned char*)strncpy((char*)d, (const char*)s, n); }
 static inline char* _tcsdec(const char* start, const char* p) { return p > start ? (char*)p - 1 : 0; }
 #define _tcsnextc(p) ((unsigned int)(unsigned char)*(p))
 #define lstrlen strlen
@@ -174,6 +191,7 @@ static inline char* _tcsdec(const char* start, const char* p) { return p > start
 #define lstrcpy strcpy
 #define lstrcpyA strcpy
 #define lstrcpyn(d, s, n) (strncpy((d), (s), (n) - 1), (d)[(n) - 1] = 0, (d))
+#define lstrcpynA lstrcpyn
 #define lstrcat strcat
 #define lstrcmp strcmp
 #define lstrcmpi strcasecmp

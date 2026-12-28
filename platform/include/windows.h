@@ -180,6 +180,9 @@ static_assert(sizeof(LONGLONG) == 8 && sizeof(SYSTEMTIME) == 16 && sizeof(LARGE_
 #define E_NOINTERFACE ((HRESULT)0x80004002L)
 #define E_INVALIDARG ((HRESULT)0x80070057L)
 #define NOERROR 0
+#define MAKE_HRESULT(severity, facility, code) ((HRESULT)(((unsigned long)(severity) << 31) | ((unsigned long)(facility) << 16) | ((unsigned long)(code))))
+#define SEVERITY_SUCCESS 0
+#define SEVERITY_ERROR 1
 #define SUCCEEDED(hr) (((HRESULT)(hr)) >= 0)
 #define FAILED(hr) (((HRESULT)(hr)) < 0)
 
@@ -201,6 +204,63 @@ static_assert(sizeof(LONGLONG) == 8 && sizeof(SYSTEMTIME) == 16 && sizeof(LARGE_
 #include <type_traits>
 template<class A, class B> inline typename std::common_type<A, B>::type max(A a, B b) { return a > b ? a : b; }
 template<class A, class B> inline typename std::common_type<A, B>::type min(A a, B b) { return a < b ? a : b; }
+#endif
+
+// Rectangles and integer arithmetic (user32's and kernel32's, but pure computation)
+#ifdef __cplusplus
+static inline BOOL SetRect(LPRECT r, int left, int top, int right, int bottom)
+{
+	if (!r) return FALSE;
+	r->left = left; r->top = top; r->right = right; r->bottom = bottom;
+	return TRUE;
+}
+static inline BOOL SetRectEmpty(LPRECT r) { return SetRect(r, 0, 0, 0, 0); }
+static inline BOOL CopyRect(LPRECT d, const RECT* s) { if (!d || !s) return FALSE; *d = *s; return TRUE; }
+static inline BOOL OffsetRect(LPRECT r, int dx, int dy)
+{
+	if (!r) return FALSE;
+	r->left += dx; r->right += dx; r->top += dy; r->bottom += dy;
+	return TRUE;
+}
+static inline BOOL InflateRect(LPRECT r, int dx, int dy)
+{
+	if (!r) return FALSE;
+	r->left -= dx; r->right += dx; r->top -= dy; r->bottom += dy;
+	return TRUE;
+}
+static inline BOOL IsRectEmpty(const RECT* r) { return !r || r->right <= r->left || r->bottom <= r->top; }
+static inline BOOL PtInRect(const RECT* r, POINT p) { return r && p.x >= r->left && p.x < r->right && p.y >= r->top && p.y < r->bottom; }
+static inline BOOL IntersectRect(LPRECT d, const RECT* a, const RECT* b)
+{
+	if (!d || !a || !b) return FALSE;
+	RECT r;
+	r.left = a->left > b->left ? a->left : b->left;
+	r.top = a->top > b->top ? a->top : b->top;
+	r.right = a->right < b->right ? a->right : b->right;
+	r.bottom = a->bottom < b->bottom ? a->bottom : b->bottom;
+	if (IsRectEmpty(&r)) { SetRectEmpty(d); return FALSE; }
+	*d = r;
+	return TRUE;
+}
+static inline BOOL UnionRect(LPRECT d, const RECT* a, const RECT* b)
+{
+	if (!d || !a || !b) return FALSE;
+	if (IsRectEmpty(a)) { if (IsRectEmpty(b)) { SetRectEmpty(d); return FALSE; } *d = *b; return TRUE; }
+	if (IsRectEmpty(b)) { *d = *a; return TRUE; }
+	d->left = a->left < b->left ? a->left : b->left;
+	d->top = a->top < b->top ? a->top : b->top;
+	d->right = a->right > b->right ? a->right : b->right;
+	d->bottom = a->bottom > b->bottom ? a->bottom : b->bottom;
+	return TRUE;
+}
+// a * b / c, rounded to the nearest, with a 64-bit product; -1 if c is 0.
+static inline int MulDiv(int a, int b, int c)
+{
+	if (c == 0) return -1;
+	const long long product = (long long)a * b;
+	const long long half = (c > 0) == (product >= 0) ? c / 2 : -c / 2;
+	return (int)((product + half) / c);
+}
 #endif
 
 #define ZeroMemory(p, n) ((void)memset((p), 0, (n)))	// void, as MSVC lets it mix with void in ?:
@@ -294,6 +354,12 @@ int MessageBoxA(HWND window, LPCSTR text, LPCSTR caption, UINT type);
 #define WM_CLOSE 0x0010
 #define WM_QUIT 0x0012
 #define WM_USER 0x0400
+// The key flags in a mouse message's wParam
+#define MK_LBUTTON 0x0001
+#define MK_RBUTTON 0x0002
+#define MK_SHIFT 0x0004
+#define MK_CONTROL 0x0008
+#define MK_MBUTTON 0x0010
 typedef struct tagMSG {
 	HWND hwnd;
 	UINT message;
@@ -396,9 +462,13 @@ BOOL VirtualFree(LPVOID address, SIZE_T size, DWORD type);
 #define OPEN_EXISTING 3
 #define OPEN_ALWAYS 4
 #define TRUNCATE_EXISTING 5
+#define FILE_ATTRIBUTE_READONLY 0x00000001
+#define FILE_ATTRIBUTE_DIRECTORY 0x00000010
 #define FILE_ATTRIBUTE_NORMAL 0x00000080
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
 #define INVALID_FILE_SIZE ((DWORD)0xFFFFFFFF)
 #define ERROR_FILE_NOT_FOUND 2L
+#define ERROR_PATH_NOT_FOUND 3L
 #define ERROR_FILE_EXISTS 80L
 #define ERROR_ACCESS_DENIED 5L
 #define ERROR_NEGATIVE_SEEK 131L
@@ -412,6 +482,8 @@ BOOL ReadFile(HANDLE file, LPVOID buffer, DWORD size, LPDWORD read, LPOVERLAPPED
 BOOL WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERLAPPED overlapped);
 DWORD GetFileSize(HANDLE file, LPDWORD sizeHigh);
 BOOL DeleteFileA(LPCSTR path);
+DWORD GetFileAttributesA(LPCSTR path);	// FILE_ATTRIBUTE_DIRECTORY or _NORMAL (and _READONLY)
+#define GetFileAttributes GetFileAttributesA
 #define DeleteFile DeleteFileA
 #define FILE_BEGIN 0
 #define FILE_CURRENT 1
@@ -464,12 +536,36 @@ HANDLE CreateFileMappingA(HANDLE file, LPSECURITY_ATTRIBUTES attributes, DWORD p
 	DWORD maximumSizeHigh, DWORD maximumSizeLow, LPCSTR name);
 #define CreateFileMapping CreateFileMappingA
 
+// Code pages (platform/src/text.cpp): CP_ACP is single-byte text, as on an English Windows (the
+// client is English only), and CP_UTF8 is UTF-8. A WCHAR holds a code point.
+#define CP_ACP 0
+#define CP_UTF8 65001
+#define ERROR_INSUFFICIENT_BUFFER 122L
+int MultiByteToWideChar(UINT codePage, DWORD flags, LPCSTR text, int length, LPWSTR wide, int wideSize);
+int WideCharToMultiByte(UINT codePage, DWORD flags, LPCWSTR wide, int length, LPSTR text, int size, LPCSTR defaultChar, LPBOOL usedDefault);
+
 // Text: the servers only handle English text (single-byte), as on an English Windows.
 static inline BOOL IsDBCSLeadByte(BYTE) { return FALSE; }
 static inline LPSTR CharNextA(LPCSTR p) { return (LPSTR)(*p ? p + 1 : p); }
 static inline LPSTR CharPrevA(LPCSTR start, LPCSTR p) { return (LPSTR)(p > start ? p - 1 : start); }
 #define CharNext CharNextA
 #define CharPrev CharPrevA
+
+// Libraries loaded at run time (platform/src/module.cpp): the client loads the engine's libraries
+// by their Windows names ("Executive.dll"), and LoadLibraryA finds them as shared libraries next
+// to the program, under the platform's names: libExecutive.dylib on macOS, libExecutive.so on
+// Linux. A name with a folder in it, or another extension, is passed to dlopen as it is.
+// GetLastError gives ERROR_MOD_NOT_FOUND or ERROR_PROC_NOT_FOUND, and dlerror() says why.
+#define ERROR_MOD_NOT_FOUND 126L
+#define ERROR_PROC_NOT_FOUND 127L
+typedef int (*FARPROC)(void);
+HMODULE LoadLibraryA(LPCSTR name);
+#define LoadLibrary LoadLibraryA
+FARPROC GetProcAddress(HMODULE module, LPCSTR name);
+BOOL FreeLibrary(HMODULE module);
+// The program's own path (module NULL); for a library it fails with ERROR_NOT_SUPPORTED.
+DWORD GetModuleFileNameA(HMODULE module, LPSTR path, DWORD size);
+#define GetModuleFileName GetModuleFileNameA
 
 // The entry point: platform's main() calls the server's WinMain with the command line.
 int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int show);
@@ -480,5 +576,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, in
 #ifdef __cplusplus
 }
 #endif
+
+#include <wingdi.h>
 
 #endif // !_WIN32

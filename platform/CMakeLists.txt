@@ -14,12 +14,14 @@ add_library(luna_platform SHARED
   "src/files.cpp"
   "src/memory.cpp"
   "src/iocp.cpp"  # completion ports and overlapped sockets: epoll on Linux, kqueue on macOS
+  "src/module.cpp"  # LoadLibrary and GetProcAddress, on dlopen
+  "src/text.cpp"  # MultiByteToWideChar and WideCharToMultiByte
 )
 # Exports everything, unlike the game's libraries (cmake/LunaPosix.cmake hides their symbols).
 set_target_properties(luna_platform PROPERTIES CXX_VISIBILITY_PRESET default VISIBILITY_INLINES_HIDDEN OFF)
 target_include_directories(luna_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_options(luna_platform PRIVATE -include luna_compat.h -fms-extensions)
-target_link_libraries(luna_platform PUBLIC pthread)
+target_link_libraries(luna_platform PUBLIC pthread ${CMAKE_DL_LIBS})
 
 # main() for programs that start at WinMain, as the servers do.
 add_library(luna_winmain STATIC "src/winmain.cpp")

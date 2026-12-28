@@ -272,6 +272,29 @@ int main()
 	CHECK(getcwd(cwd, sizeof(cwd)) && _fullpath(path, "x.txt", sizeof(path)));
 	sprintf(expected, "%s/x.txt", strcmp(cwd, "/") ? cwd : "");
 	CHECK(strcmp(path, expected) == 0);
+	CHECK(GetFileAttributes("/no/such/file") == INVALID_FILE_ATTRIBUTES && GetLastError() == ERROR_FILE_NOT_FOUND);
+	CHECK(GetFileAttributes(cwd) != INVALID_FILE_ATTRIBUTES && (GetFileAttributes(cwd) & FILE_ATTRIBUTE_DIRECTORY));
+
+	// Code pages: CP_ACP is single-byte (Latin-1), as on an English Windows; CP_UTF8 is UTF-8
+	WCHAR wide[8];
+	char narrow[8];
+	CHECK(MultiByteToWideChar(CP_ACP, 0, "A\xE9", -1, NULL, 0) == 3);
+	CHECK(MultiByteToWideChar(CP_ACP, 0, "A\xE9", -1, wide, 8) == 3 && wide[0] == 'A' && wide[1] == 0xE9 && wide[2] == 0);
+	CHECK(WideCharToMultiByte(CP_ACP, 0, wide, -1, narrow, 8, NULL, NULL) == 3 && strcmp(narrow, "A\xE9") == 0);
+	CHECK(MultiByteToWideChar(CP_UTF8, 0, "\xC3\xA9\xE4\xB8\xAD", 5, wide, 8) == 2 && wide[0] == 0xE9 && wide[1] == 0x4E2D);
+	CHECK(WideCharToMultiByte(CP_UTF8, 0, wide, 2, narrow, 8, NULL, NULL) == 5 && memcmp(narrow, "\xC3\xA9\xE4\xB8\xAD", 5) == 0);
+	BOOL usedDefault = FALSE;
+	CHECK(WideCharToMultiByte(CP_ACP, 0, wide, 2, narrow, 8, NULL, &usedDefault) == 2 && narrow[1] == '?' && usedDefault);
+	CHECK(MultiByteToWideChar(CP_ACP, 0, "abc", 3, wide, 2) == 0 && GetLastError() == ERROR_INSUFFICIENT_BUFFER);
+
+	// Libraries: "X.dll" is libX.dylib (libX.so on Linux) in the program's folder
+	CHECK(LoadLibrary("NoSuchLibrary.dll") == NULL && GetLastError() == ERROR_MOD_NOT_FOUND);
+	HMODULE platform = LoadLibrary("luna_platform.dll");
+	CHECK(platform != NULL && GetProcAddress(platform, "GetFileAttributesA") == (FARPROC)&GetFileAttributesA);
+	CHECK(GetProcAddress(platform, "NoSuchFunction") == NULL && GetLastError() == ERROR_PROC_NOT_FOUND);
+	CHECK(FreeLibrary(platform));
+	char program[MAX_PATH];
+	CHECK(GetModuleFileName(NULL, program, sizeof(program)) > 0 && program[0] == '/' && strstr(program, "platform_test") != NULL);
 
 	// Virtual memory: reserve, commit a part, use it, decommit, release
 	const SIZE_T reserved = 1 << 20;

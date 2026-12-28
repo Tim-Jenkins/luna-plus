@@ -9,9 +9,9 @@ set(STORAGE_SOURCES
 if(WIN32)
   add_library(4DyuchiFileStorage SHARED ${STORAGE_SOURCES} "4DyuchiFileStorage.def" "dllmain.cpp" "Script1.rc")
 else()
-  # macOS (#84) compiles it as a static library, without the DLL entry points and COM registration
-  # (dllmain.cpp). How the engine creates it there comes with the macOS client (#89).
-  add_library(4DyuchiFileStorage STATIC ${STORAGE_SOURCES})
+  # macOS (#89): libFileStorage.dylib, which Executive loads as on Windows (LoadLibrary, from the
+  # platform layer). dllmain.cpp's COM registration is Windows-only; DllCreateInstance is exported.
+  add_library(4DyuchiFileStorage SHARED ${STORAGE_SOURCES} "dllmain.cpp")
 endif()
 set_target_properties(4DyuchiFileStorage PROPERTIES OUTPUT_NAME FileStorage)
 target_compile_definitions(4DyuchiFileStorage PRIVATE _WINDOWS _USRDLL MY4DYUCHIFILESTORAGE_EXPORTS)

@@ -83,7 +83,8 @@ void CShadeManager::WaitShading()
 
 CShadeManager::~CShadeManager()
 {
-	for (DWORD i=0; i<m_dwMaxThreadNum; i++)
+	DWORD i;
+	for (i=0; i<m_dwMaxThreadNum; i++)
 	{
 		m_Arg[i].dwAction = 0xffffffff;
 		SetEvent(m_hThreadSuspend[i]);

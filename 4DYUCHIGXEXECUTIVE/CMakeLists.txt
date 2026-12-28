@@ -2,11 +2,9 @@
 # with LoadLibrary("Executive.dll") + DllCreateInstance; it creates the renderer, geometry and
 # file-storage COM objects.
 add_library(4DyuchiGXExecutive SHARED
-  "4DyuchiGXEXECUTIVE.def"
   "dllmain.cpp"
   "factory.cpp"
   "GXDefault.cpp"
-  "Script1.rc"
   "map.cpp"
   "../4DyuchiGRX_myself97/CheckClock.cpp"
   "../4DyuchiGRX_myself97/Logger.cpp"
@@ -30,6 +28,11 @@ add_library(4DyuchiGXExecutive SHARED
   "GXStaticMapObject.cpp"
   "ShadeManager.cpp"
 )
+if(WIN32)
+  target_sources(4DyuchiGXExecutive PRIVATE "4DyuchiGXEXECUTIVE.def" "Script1.rc")
+endif()
+# On macOS (#89) it is libExecutive.dylib. The client loads it by its Windows name, as it loads the
+# renderer, geometry and file storage: the platform layer's LoadLibrary finds the .dylib.
 set_target_properties(4DyuchiGXExecutive PROPERTIES OUTPUT_NAME Executive)
 target_compile_definitions(4DyuchiGXExecutive PRIVATE _WINDOWS _USRDLL MY4DYUCHIGXEXECUTIVE_EXPORTS)
 target_link_libraries(4DyuchiGXExecutive PRIVATE 4DyuchiGXGFunc)

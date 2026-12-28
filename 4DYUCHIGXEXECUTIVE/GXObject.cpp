@@ -1226,7 +1226,8 @@ void CoGXObject::InitializeCollisionMesh()
 	COLLISION_MODEL_DESC			colModelDesc;
 	COLLISION_MESH_OBJECT_DESC*		pColMeshObjDesc;
 	BOOL bColModel;
-	for (DWORD i=0; i<m_dwModelNum; i++)
+	DWORD i;
+	for (i=0; i<m_dwModelNum; i++)
 	{
 		bColModel = m_ModelList[i].pModel->GetCollisionModelDesc(&colModelDesc,m_ModelList[i].dwRefIndex);
 #ifdef _DEBUG

@@ -3019,7 +3019,8 @@ CoExecutive::~CoExecutive()
 	}
 
 
-	for (DWORD i=0; i<SYMBOL_TYPE_NUM; i++)
+	DWORD i;
+	for (i=0; i<SYMBOL_TYPE_NUM; i++)
 	{
 		if (m_pModelList[i])
 		{

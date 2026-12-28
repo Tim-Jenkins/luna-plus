@@ -42,9 +42,9 @@ set(GEOMETRY_SOURCES
 if(WIN32)
   add_library(4DyuchiGXGeometry SHARED ${GEOMETRY_SOURCES} "4DyuchiGXGEOMETRY.def" "dllmain.cpp" "Script1.rc")
 else()
-  # macOS (#84) compiles it as a static library, without the DLL entry points and COM registration
-  # (dllmain.cpp). How the engine creates it there comes with the macOS client (#89).
-  add_library(4DyuchiGXGeometry STATIC ${GEOMETRY_SOURCES})
+  # macOS (#89): libGeometry.dylib, which Executive loads as on Windows (LoadLibrary, from the
+  # platform layer). dllmain.cpp's COM registration is Windows-only; DllCreateInstance is exported.
+  add_library(4DyuchiGXGeometry SHARED ${GEOMETRY_SOURCES} "dllmain.cpp")
 endif()
 set_target_properties(4DyuchiGXGeometry PROPERTIES OUTPUT_NAME Geometry)
 target_compile_definitions(4DyuchiGXGeometry PRIVATE _WINDOWS _USRDLL MY4DYUCHIGXGEOMETRY_EXPORTS)

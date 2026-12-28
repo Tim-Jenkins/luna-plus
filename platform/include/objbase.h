@@ -31,8 +31,9 @@ static inline bool operator!=(REFGUID a, REFGUID b) { return !(a == b); }
 #define STDMETHOD(method) virtual HRESULT method
 #define STDMETHOD_(type, method) virtual type method
 #define STDMETHODIMP HRESULT
-#define STDAPI extern "C" HRESULT
-#define STDAPI_(type) extern "C" type
+// Exported, as a DLL's .def file exports its STDAPI functions (DllCreateInstance).
+#define STDAPI extern "C" __attribute__((visibility("default"))) HRESULT
+#define STDAPI_(type) extern "C" __attribute__((visibility("default"))) type
 #define STDMETHODIMP_(type) type
 #define PURE = 0
 #define THIS_
@@ -41,6 +42,8 @@ typedef void** PPVOID;
 
 #define CLASS_E_NOAGGREGATION ((HRESULT)0x80040110L)
 #define CLASS_E_CLASSNOTAVAILABLE ((HRESULT)0x80040111L)
+#define REGDB_E_CLASSNOTREG ((HRESULT)0x80040154L)
+#define CLSCTX_INPROC_SERVER 0x1
 
 #ifdef __cplusplus
 struct IUnknown {
@@ -62,3 +65,14 @@ static inline void CoUninitialize(void) {}
 static inline void CoFreeUnusedLibraries(void) {}
 // A random (version 4) GUID.
 HRESULT CoCreateGuid(GUID* guid);
+#ifdef __cplusplus
+// There is no registry of COM classes: CoCreateInstance always fails with REGDB_E_CLASSNOTREG.
+// The engine's libraries are created through their DllCreateInstance exports instead
+// (IExecutive's InitializeWithoutRegistry and InitializeFileStorageWithoutRegistry).
+static inline HRESULT CoCreateInstance(REFCLSID, LPUNKNOWN, DWORD, REFIID, void** ppv)
+{
+	if (ppv)
+		*ppv = NULL;
+	return REGDB_E_CLASSNOTREG;
+}
+#endif

@@ -95,6 +95,20 @@ int luna_stat(const char* path, struct stat* status)
 	return path ? stat(luna_resolve_path(path).c_str(), status) : stat(path, status);
 }
 
+DWORD GetFileAttributesA(LPCSTR path)
+{
+	struct stat status;
+	if (!path || stat(luna_resolve_path(path).c_str(), &status) != 0)
+	{
+		SetLastError(ERROR_FILE_NOT_FOUND);
+		return INVALID_FILE_ATTRIBUTES;
+	}
+	DWORD attributes = S_ISDIR(status.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+	if (!(status.st_mode & S_IWUSR))
+		attributes |= FILE_ATTRIBUTE_READONLY;
+	return attributes;
+}
+
 namespace
 {
 	// An open file behind a HANDLE; CloseHandle closes it.

@@ -69,18 +69,64 @@ namespace
 		}
 	}
 
-	// root\relativePath, or false if there is no root or the path doesn't fit.
+#ifdef __APPLE__
+	// ~/Library/Logs/LunaPlus, where macOS keeps programs' logs (Console shows them), or "".
+	const char* GetLogRoot()
+	{
+		static char root[MAX_PATH] = {0};
+		static bool found = false;
+
+		if(! found)
+		{
+			if(const char* const home = getenv("HOME"))
+			{
+				_snprintf(root, _countof(root) - 1, "%s/Library/Logs/LunaPlus", home);
+			}
+			found = true;
+		}
+
+		return root;
+	}
+
+	// The logs: the Log folder and the error log, debug.txt (ErrorMsg.cpp). Without the folder.
+	const char* LogFileName(const char* relative)
+	{
+		if(0 == strncasecmp(relative, "Log/", 4))
+		{
+			return relative + 4;
+		}
+		if(0 == strcasecmp(relative, "debug.txt"))
+		{
+			return relative;
+		}
+		return 0;
+	}
+#endif
+
+	// root\relativePath, or false if there is no root or the path doesn't fit. On macOS the logs
+	// go to ~/Library/Logs/LunaPlus instead (#89).
 	bool MakeUserPath(char* out, size_t outSize, const char* relativePath)
 	{
-		const char* const root = GetRoot();
+		const char* root = GetRoot();
+
+		char relative[MAX_PATH] = {0};
+		Normalize(relative, _countof(relative), relativePath);
+
+#ifdef __APPLE__
+		if(const char* const logName = LogFileName(relative))
+		{
+			if(*GetLogRoot())
+			{
+				const int length = _snprintf(out, outSize, "%s/%s", GetLogRoot(), logName);
+				return 0 <= length && size_t(length) < outSize;
+			}
+		}
+#endif
 
 		if(0 == *root)
 		{
 			return false;
 		}
-
-		char relative[MAX_PATH] = {0};
-		Normalize(relative, _countof(relative), relativePath);
 
 		const int length = _snprintf(out, outSize, "%s%c%s", root, USER_PATH_SEPARATOR, relative);
 		return 0 <= length && size_t(length) < outSize;

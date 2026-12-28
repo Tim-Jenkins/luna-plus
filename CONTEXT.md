@@ -10,6 +10,10 @@ LUNA Online, an MMORPG from 2008, brought to modern systems: a game client and t
 The game program a player runs. There is one client, built for Windows x64 and macOS arm64 from the same code.
 _Avoid_: game, LUNAClient (the Windows file name), Mac client, Windows client (as separate things)
 
+**Data folder**:
+The folder with the game data (`Data`, `System`) that the client reads by relative paths: its install folder on Windows; a folder outside `LunaPlus.app` on macOS (ADR 8). The client's own files (settings, screenshots, logs) are elsewhere, in the user's folder.
+_Avoid_: game folder, install folder (on macOS)
+
 **Servers**:
 Distribute, Agent and Map, which together run one server set. They run on Windows, Linux and in Docker.
 _Avoid_: backend, game server (for the set as a whole)

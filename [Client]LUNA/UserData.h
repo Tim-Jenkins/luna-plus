@@ -4,6 +4,8 @@
 // dumps, logs) live in the user's folder, %LOCALAPPDATA%\LunaPlus, not in the install folder,
 // which may not be writable (Program Files) (#7). Paths are given relative to that folder, the
 // way the install folder used them before, e.g. "system\\GameOption.opt".
+// On macOS the folder is ~/Library/Application Support/LunaPlus, and the logs (Log\\..., debug.txt)
+// go to ~/Library/Logs/LunaPlus (#89).
 namespace UserData
 {
 	// Full path to write relativePath to; its folders are created. If %LOCALAPPDATA% can't be

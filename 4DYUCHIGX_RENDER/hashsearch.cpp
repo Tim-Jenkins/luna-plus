@@ -71,7 +71,8 @@ ITEM_CONTAINER*	CHashSearch::InsertItem(DWORD* pdwUID,DWORD dwUIDNum,void* pItem
 	ITEM_CONTAINER*	pNewContainer;
 	
 	DWORD	dwKey = 0;
-	for (DWORD i=0; i<dwUIDNum; i++)
+	DWORD i;
+	for (i=0; i<dwUIDNum; i++)
 	{
 		dwKey += pdwUID[i];
 	}
@@ -114,7 +115,8 @@ void* CHashSearch::SearchItem(DWORD* pdwUID,DWORD dwUIDNum)
 {
 	void*	pItem = NULL;
 	DWORD	dwKey = 0;
-	for (DWORD i=0; i<dwUIDNum; i++)
+	DWORD i;
+	for (i=0; i<dwUIDNum; i++)
 	{
 		dwKey += pdwUID[i];
 	}

@@ -663,7 +663,7 @@ void ScaleDownTexture565( WORD* pTex, WORD* pDest, DWORD dwWidth, DWORD dwHeight
 			ComR = (ComR /(dwScale*dwScale)) << 11;		// dwScale*dwScale로 나누고 11비트 왼쪽으로.
 			ComG = (ComG /(dwScale*dwScale)) << 5;		// dwScale*dwScale로 나누고 5비트 왼쪽으로.
 			ComB = ComB /(dwScale*dwScale);				// dwScale*dwScale로 나누기만..
-			pDest[x+y*dwImageWidth] = unsigned short (ComR + ComG + ComB);
+			pDest[x+y*dwImageWidth] = (unsigned short)(ComR + ComG + ComB);
 		}
 	}
 
@@ -704,7 +704,7 @@ void ScaleDownTexture4444( WORD* pTex, WORD* pDest, DWORD dwWidth, DWORD dwHeigh
 			ComG	=	(ComG / (dwScale*dwScale)) << 8;
 			ComB	=	(ComB / (dwScale*dwScale)) << 4;
 			ComA	=	(ComA / (dwScale*dwScale));
-			pDest[x+y*dwImageWidth]	=	unsigned short (ComR + ComG + ComB + ComA);
+			pDest[x+y*dwImageWidth]	=	(unsigned short)(ComR + ComG + ComB + ComA);
 		}
 	}
 

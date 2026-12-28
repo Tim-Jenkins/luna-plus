@@ -235,8 +235,12 @@ static SDL_Window* FindSdlWindow(HWND hwnd)
 			break;
 		}
 #else
-		found = windows[i];
-		break;
+		// Elsewhere the handle is the SDL window itself (ClientWindow::GetNativeHandle).
+		if ((HWND)windows[i] == hwnd)
+		{
+			found = windows[i];
+			break;
+		}
 #endif
 	}
 	SDL_free(windows);
@@ -1722,6 +1726,21 @@ Device* DeviceOf(IDirect3DDevice9* api)
 }	// namespace gpu9
 
 using namespace gpu9;
+
+#ifndef _WIN32
+BOOL GetClientRect(HWND hWnd, LPRECT lpRect)
+{
+	SDL_Window* window = gpu9::FindSdlWindow(hWnd);
+	int w = 0, h = 0;
+	if (!window || !lpRect || !SDL_GetWindowSizeInPixels(window, &w, &h))
+		return FALSE;
+	lpRect->left = 0;
+	lpRect->top = 0;
+	lpRect->right = w;
+	lpRect->bottom = h;
+	return TRUE;
+}
+#endif
 
 // --- Objects -----------------------------------------------------------------------------------
 

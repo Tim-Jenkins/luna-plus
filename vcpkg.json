@@ -10,21 +10,29 @@
     {
       "name": "freetype",
       "default-features": false,
-      "platform": "windows"
+      "platform": "windows | osx"
+    },
+    {
+      "name": "glslang",
+      "host": true,
+      "features": [
+        "tools"
+      ],
+      "platform": "osx"
     },
     "miniaudio",
     {
       "name": "sdl3",
-      "platform": "windows"
+      "platform": "windows | osx"
     },
     {
       "name": "sdl3-shadercross",
       "host": true,
-      "platform": "windows"
+      "platform": "windows | osx"
     },
     {
       "name": "stb",
-      "platform": "windows"
+      "platform": "windows | osx"
     }
   ],
   "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489"

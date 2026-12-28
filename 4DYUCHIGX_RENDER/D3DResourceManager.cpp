@@ -7,7 +7,19 @@
 #include "CoD3DDevice.h"
 #include "d3d_helper.h"
 #include <d3dx9.h>
-#include <ddraw.h>
+// What the .dds header below takes from DirectDraw's ddraw.h, which only the Windows SDK has (#89).
+#define DDSD_LINEARSIZE 0x00080000L
+struct DDPIXELFORMAT
+{
+	DWORD dwSize;
+	DWORD dwFlags;
+	DWORD dwFourCC;
+	DWORD dwRGBBitCount;
+	DWORD dwRBitMask;
+	DWORD dwGBitMask;
+	DWORD dwBBitMask;
+	DWORD dwRGBAlphaBitMask;
+};
 #include "global_variable.h"
 
 //////////////////////////////////////////////////////////////////////

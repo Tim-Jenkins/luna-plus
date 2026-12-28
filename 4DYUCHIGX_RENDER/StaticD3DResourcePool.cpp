@@ -75,7 +75,8 @@ BOOL CStaticD3DResourcePool::Initialize(CD3DResourceManager* pResourceManager,DW
 	m_pD3DRCBufferPoolList = new STATIC_D3DRC_BUFFER_POOL_LINK[dwD3DRCBufferPoolNum];
 	memset(m_pD3DRCBufferPoolList,0,sizeof(STATIC_D3DRC_BUFFER_POOL_LINK)*dwD3DRCBufferPoolNum);
 
-	for (DWORD i=0; i<dwD3DRCBufferPoolNum; i++)
+	DWORD i;
+	for (i=0; i<dwD3DRCBufferPoolNum; i++)
 	{
 	//(CD3DResourceManager* pResourceManager,IDirect3DResource9** ppBuffer,DWORD dwFVF,D3DPOOL pool,DWORD dwUsage,DWORD dwSize);
 		hr = pAllocBufferFunc(m_pResourceManager,&pBuffer,dwFVF,pool,dwUsage,dwSizePerPool);

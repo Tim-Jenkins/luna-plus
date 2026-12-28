@@ -66,6 +66,8 @@ interface IDIFontObject : public IUnknown
 	virtual		void		__stdcall 	BeginRender() = 0;
 	virtual		void		__stdcall	EndRender() = 0;
 	virtual		BOOL		__stdcall	DrawText(TCHAR* str,DWORD dwLen,RECT* pRect,DWORD dwColor,CHAR_CODE_TYPE type,DWORD dwFlag, void* sprite) = 0;
+	// The size of the text on one line, in pixels, as GDI's GetTextExtentPoint32 measures it (#89).
+	virtual		BOOL		__stdcall	GetTextExtent(const char* str,DWORD dwLen,SIZE* pSize) = 0;
 
 
 };

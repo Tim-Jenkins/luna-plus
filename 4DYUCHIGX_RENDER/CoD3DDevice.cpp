@@ -14,8 +14,6 @@
 #include "3dsprite.h"
 #include "render_type.h"
 #include "ProjectionLight.h"
-#include "FontObject.h"
-#include "FontCache.h"
 #include <crtdbg.h>
 #include "ImmMeshObject.h"
 #include "RenderTexturePool.h"
@@ -114,7 +112,6 @@ CoD3DDevice::CoD3DDevice()
 	_CrtSetDbgFlag(flag);
 #endif
 
-	m_pFontCache = NULL;
 	m_pDPCQFor2DItem = NULL;
 	m_dwRefCount = 0;
 	m_pFont = NULL;
@@ -507,8 +504,6 @@ lb_create_device:
 
 	
 
-	m_pFontCache = new CFontCache;
-	m_pFontCache->Initialize(this,1024,1024,256,4);
 	m_pFont = CreateFontObject(NULL,0);
 
 	// 매터리얼 매니져 초기화
@@ -656,6 +651,8 @@ lb_windowed:
 	
 lb_full_screen:
 	
+	// Elsewhere than Windows the screen keeps its mode: the client's window covers it (#89).
+#ifdef _WIN32
 	DEVMODE DevMode;
 	memset(&DevMode,0,sizeof(DevMode));
 	DevMode.dmBitsPerPel = pInfo->dwBPS*8;
@@ -667,6 +664,7 @@ lb_full_screen:
 	
 	// CDS_FULLSCREEN: a temporary mode, which Windows puts back if the game exits or crashes.
 	ChangeDisplaySettings(&DevMode,CDS_FULLSCREEN);
+#endif
 	if( FAILED( m_pD3D->GetAdapterDisplayMode( D3DADAPTER_DEFAULT, &d3ddm ) ) )
 		goto lb_return;
 
@@ -698,9 +696,11 @@ lb_fullscreen_common:
 	m_d3dpp.hDeviceWindow = hWnd;
 		
 	
+#ifdef _WIN32
 	SetWindowPos(hWnd,HWND_TOP,0,0,pInfo->dwWidth,pInfo->dwHeight,0);
 	SetWindowLong( hWnd, GWL_STYLE, WS_POPUP|WS_SYSMENU|WS_VISIBLE );
 	SetMenu( hWnd, NULL );
+#endif
 
 	
 	::GetClientRect(hWnd,&rect);
@@ -723,7 +723,11 @@ lb_create_device:
 //	m_d3dpp.FullScreen_RefreshRateInHz = 85;;
     
 	hr	=	m_pD3D->CreateDevice( D3DADAPTER_DEFAULT,D3DDEVTYPE_HAL,
+#ifdef _WIN32
 										GetDesktopWindow(),
+#else
+										hWnd,
+#endif
 										m_dwBehaviorFlags|D3DCREATE_MULTITHREADED,
 										&m_d3dpp, &m_pD3DDevice );
 	if( FAILED( hr) )
@@ -831,8 +835,6 @@ lb_create_device:
 
 	
 
-	m_pFontCache = new CFontCache;
-	m_pFontCache->Initialize(this,1024,1024,256,4);
 	m_pFont = CreateFontObject(NULL,0);
 
 	// 매터리얼 매니져 초기화
@@ -1241,14 +1243,14 @@ BOOL __stdcall CoD3DDevice::RenderFont(IDIFontObject* pFont,TCHAR* str,DWORD dwL
 		GetEIP(&dwAddr);
 		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
-	if (pRect->right - pRect->left > (long)m_pFontCache->GetMaxWidth())
+	if (pRect->right - pRect->left > 1024)	// the width of GDI's font cache, which is gone (#89)
 	{
 		memset(txt,0,sizeof(txt));
 		wsprintf(txt,"Fail to RenderFont(), rect's width too large!!%s\n",str);
 		GetEIP(&dwAddr);
 		g_pErrorHandleFunc(ERROR_TYPE_PARAMETER_INVALID,0,(void*)(DWORD_PTR)dwAddr,txt);
 	}
-	if (pRect->bottom - pRect->top > (long)m_pFontCache->GetMaxWidth())
+	if (pRect->bottom - pRect->top > 1024)
 	{
 		memset(txt,0,sizeof(txt));
 		wsprintf(txt,"Fail to RenderFont(), rect's height too large!!%s\n",str);
@@ -1708,15 +1710,9 @@ IDIFontObject* __stdcall CoD3DDevice::CreateFontObject(LOGFONT* pLogFont,DWORD d
 {
 	CBaseFontObject*	pFontObject;
 
-	//	dwFlag = 0;
-	if (D3DX_FONT == dwFlag)
-	{
-		pFontObject = new CFontBuffer;
-	}
-	else
-	{
-		pFontObject = new CFontObject;
-	}
+	// Every font is a D3DX font, drawn with FreeType (sdlgpu/Gpu9Font.cpp). The other kind
+	// (SS3D_FONT), which GDI drew into a texture cache, is gone (#89).
+	pFontObject = new CFontBuffer;
 	if (!pFontObject->CreateFont(this,pLogFont))
 	{
 		delete pFontObject;
@@ -2337,15 +2333,12 @@ void CoD3DDevice::Cleanup()
 //	if (!m_bWindowed)
 //		ChangeDisplaySettings(NULL,0);
 
+#ifdef _WIN32
 	if (m_dispType == FULLSCREEN_WITH_BLT)
 		ChangeDisplaySettings(NULL,0);
+#endif
 
 
-	if (m_pFontCache)
-	{
-		delete m_pFontCache;
-		m_pFontCache = NULL;
-	}
 
 
 	DeleteEffectShaderPalette();

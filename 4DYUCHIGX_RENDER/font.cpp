@@ -55,6 +55,15 @@ INT __stdcall CFontBuffer::DrawText(TCHAR* str,DWORD dwLen,RECT* pRect,DWORD dwC
 // 	return iResult;
 }
 
+BOOL __stdcall CFontBuffer::GetTextExtent(const char* str,DWORD dwLen,SIZE* pSize)
+{
+	RECT rect = { 0, 0, 0, 0 };
+	m_pD3DXFont->DrawTextA(NULL,str,(INT)dwLen,&rect,DT_LEFT | DT_TOP | DT_SINGLELINE | DT_CALCRECT,0);
+	pSize->cx = rect.right - rect.left;
+	pSize->cy = rect.bottom - rect.top;
+	return TRUE;
+}
+
 BOOL __stdcall CFontBuffer::CreateFont(CoD3DDevice* pRenderer,LOGFONT* pLogFont)
 {
 	BOOL bResult = FALSE;

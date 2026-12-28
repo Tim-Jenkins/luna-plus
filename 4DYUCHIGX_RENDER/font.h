@@ -23,6 +23,7 @@ public:
 	void	__stdcall	BeginRender();
 	void	__stdcall	EndRender();
 	BOOL	__stdcall	DrawText(TCHAR* str,DWORD dwLen,RECT* pRect,DWORD dwColor,CHAR_CODE_TYPE type,DWORD dwFlag,void* sprite);
+	BOOL	__stdcall	GetTextExtent(const char* str,DWORD dwLen,SIZE* pSize);
 	
 	CFontBuffer();
 	virtual ~CFontBuffer();

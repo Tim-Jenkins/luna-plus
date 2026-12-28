@@ -34,6 +34,7 @@
 #include <filesystem>
 #endif
 #include "CaptureMode.h"
+#include "StartFolder.h"
 #include <SDL3/SDL_main.h>
 
 #ifdef _TESTCLIENT_
@@ -178,6 +179,11 @@ void ClearDirectory( LPCTSTR pStrName )
 // command line as UTF-8 arguments (#85).
 int main( int argc, char* argv[] )
 {
+#ifndef _WIN32
+	// The app bundle passes the start token itself (#89).
+	StartFolder::Prepare( argc, argv );
+#endif
+
 #ifdef _WIN32
 	// The web pages the game shows (cBrowser) are ActiveX controls in ATL's host window.
 	GUID guid; 

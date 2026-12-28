@@ -3,10 +3,12 @@
 # SoundLib.dll are loaded at runtime, so they are build dependencies here only to keep bin/
 # complete.
 add_executable(LUNAClient WIN32
+  # First: on macOS it switches to the data folder in a global constructor, and macOS runs those
+  # in link order (StartFolder.cpp).
+  "StartFolder.cpp"
   "LUNAClient.cpp"
   "ClientWindow.cpp"
   "UserData.cpp"
-  "StartFolder.cpp"
   "StdAfx.cpp"
   "CameraConfiguration.cpp"
   "GameState.cpp"
@@ -548,6 +550,8 @@ if(WIN32)
 else()
   # The engine libraries are next to the client, as on Windows (LoadLibrary looks there).
   set_target_properties(LUNAClient PROPERTIES BUILD_RPATH "@loader_path")
+  # The DataFolder setting (CFPreferences, StartFolder.cpp).
+  target_link_libraries(LUNAClient PRIVATE "-framework CoreFoundation")
 endif()
 add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)
 
@@ -555,3 +559,41 @@ add_dependencies(LUNAClient 4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometr
 # (ImageFile.cpp). It replaced FreeImage, a prebuilt 32-bit DLL (#84). Header-only, from vcpkg.
 find_path(STB_INCLUDE_DIRS "stb_image.h" REQUIRED)
 target_include_directories(LUNAClient PRIVATE "${STB_INCLUDE_DIRS}")
+
+# LunaPlus.app (#89, docs/macos.md): the client, the libraries and SDL3 in Contents/Frameworks,
+# Info.plist, the icon and Liberation Sans, signed ad hoc. No game data: it is found outside the app
+# (docs/adr/0008-macos-game-data-outside-the-app.md). build/macos/bin/LUNAClient stays as it is.
+if(APPLE)
+  set(LUNA_APP_VERSION "0.1.0" CACHE STRING "The version in LunaPlus.app's Info.plist")
+  set(LUNA_APP "${CMAKE_BINARY_DIR}/LunaPlus.app")
+  set(LUNA_APP_LIBRARIES
+    luna_platform BaseNetwork SoundLib
+    4DyuchiGXExecutive 4DyuchiGX_Render 4DyuchiGXGeometry 4DyuchiFileStorage)
+  set(library_files)
+  foreach(library ${LUNA_APP_LIBRARIES})
+    list(APPEND library_files "$<TARGET_FILE:${library}>")
+  endforeach()
+  list(APPEND library_files "$<TARGET_FILE:SDL3::SDL3>")
+  set(fonts
+    "${CMAKE_CURRENT_SOURCE_DIR}/macos/fonts/LiberationSans-Regular.ttf"
+    "${CMAKE_CURRENT_SOURCE_DIR}/macos/fonts/LICENSE")
+  set(script "${CMAKE_CURRENT_SOURCE_DIR}/macos/MakeBundle.cmake")
+  set(stamp "${CMAKE_CURRENT_BINARY_DIR}/LunaPlus.app.stamp")
+  add_custom_command(OUTPUT "${stamp}"
+    COMMAND "${CMAKE_COMMAND}"
+      "-DAPP=${LUNA_APP}"
+      "-DCLIENT=$<TARGET_FILE:LUNAClient>"
+      "-DLIBRARIES=${library_files}"
+      "-DPLIST=${CMAKE_CURRENT_SOURCE_DIR}/macos/Info.plist.in"
+      "-DVERSION=${LUNA_APP_VERSION}"
+      "-DICON=${CMAKE_CURRENT_SOURCE_DIR}/LUNA.ico"
+      "-DFONTS=${fonts}"
+      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/LunaPlusApp"
+      -P "${script}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
+    DEPENDS LUNAClient ${LUNA_APP_LIBRARIES} "${script}" "${CMAKE_CURRENT_SOURCE_DIR}/macos/Info.plist.in"
+      "${CMAKE_CURRENT_SOURCE_DIR}/LUNA.ico" ${fonts}
+    COMMENT "Making LunaPlus.app"
+    VERBATIM)
+  add_custom_target(LunaPlusApp ALL DEPENDS "${stamp}")
+endif()

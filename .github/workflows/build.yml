@@ -224,6 +224,32 @@ jobs:
         run: cmake --preset macos
       - name: Build
         run: cmake --build --preset macos-release
+      - name: Check LunaPlus.app links only itself and the system, and is signed (#89)
+        run: |
+          app=build/macos/LunaPlus.app
+          codesign --verify --strict --deep "$app"
+          for f in "$app"/Contents/MacOS/* "$app"/Contents/Frameworks/*; do
+            otool -L "$f"
+            otool -l "$f" | grep -A2 LC_RPATH | grep ' path '
+          done | tee links.txt
+          if grep -vE '^build/macos/LunaPlus\.app/.*:$|^[[:space:]]+(/usr/lib/|/System/Library/|@rpath/|path @(executable|loader)_path)' links.txt; then
+            echo "A library or rpath outside the app and the system"
+            exit 1
+          fi
+      - name: Pack LunaPlus.app
+        run: |
+          ditto -c -k --norsrc --noextattr --noacl --keepParent build/macos/LunaPlus.app LunaPlus-macos-arm64.zip
+          # Code, libraries, the icon and the font only: never game data.
+          zipinfo -1 LunaPlus-macos-arm64.zip | tee contents.txt
+          if grep -vE '^LunaPlus\.app/(Contents/(MacOS/LunaPlus|Frameworks/lib[A-Za-z0-9_.]+\.dylib|Resources/(LunaPlus\.icns|fonts/(LiberationSans-Regular\.ttf|LICENSE))|Info\.plist|_CodeSignature/CodeResources|((MacOS|Frameworks|Resources|Resources/fonts|_CodeSignature)/)?))?$' contents.txt; then
+            echo "Something else is in the app"
+            exit 1
+          fi
+      - name: Upload LunaPlus.app
+        uses: actions/upload-artifact@v4
+        with:
+          name: LunaPlus-macos-arm64
+          path: LunaPlus-macos-arm64.zip
       - name: Check the stand-ins for Win32 calls
         run: build/macos/bin/platform_test
       - name: Check SoundLib on miniaudio's null device (#86)

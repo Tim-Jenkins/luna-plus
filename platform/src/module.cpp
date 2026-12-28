@@ -3,7 +3,8 @@
 // The client loads Executive.dll, and Executive loads Renderer.dll, Geometry.dll and
 // FileStorage.dll, by those names. Here they are shared libraries next to the program, named the
 // platform's way (libRenderer.dylib, libRenderer.so), as Windows looks for a DLL next to the
-// program first. docs/adr/0006-macos-engine-dylibs-and-shaders.md.
+// program first; in a macOS app bundle, in its Frameworks folder.
+// docs/adr/0006-macos-engine-libraries-are-dylibs.md.
 #include <windows.h>
 #include <dlfcn.h>
 #include <string.h>
@@ -65,7 +66,19 @@ HMODULE LoadLibraryA(LPCSTR name)
 	const size_t length = file.size();
 	const bool hasFolder = file.find_first_of("/\\") != std::string::npos;
 	if (!hasFolder && length > 4 && strcasecmp(file.c_str() + length - 4, ".dll") == 0)
-		file = ProgramDirectory() + kPrefix + file.substr(0, length - 4) + kExtension;
+	{
+		const std::string base = kPrefix + file.substr(0, length - 4) + kExtension;
+		file = ProgramDirectory() + base;
+#ifdef __APPLE__
+		// In an app bundle the libraries are in Contents/Frameworks, beside Contents/MacOS (#89).
+		if (access(file.c_str(), F_OK) != 0)
+		{
+			const std::string frameworks = ProgramDirectory() + "../Frameworks/" + base;
+			if (access(frameworks.c_str(), F_OK) == 0)
+				file = frameworks;
+		}
+#endif
+	}
 
 	void* module = dlopen(file.c_str(), RTLD_NOW | RTLD_LOCAL);
 	if (!module)

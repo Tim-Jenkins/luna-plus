@@ -786,7 +786,12 @@ BOOL Configure( int argc, char* argv[] )
 	{
 		// GetWritePath creates the folders of the path it is given.
 		UserData::GetWritePath( folder, sizeof( folder ), "capture\\capture.log" );
-		if( char* const slash = strrchr( folder, '\\' ) )
+		// The user's folder uses '/' on macOS (UserData.cpp).
+		char* slash = strrchr( folder, '\\' );
+		char* const forward = strrchr( folder, '/' );
+		if( forward && ( ! slash || forward > slash ) )
+			slash = forward;
+		if( slash )
 			*slash = 0;
 	}
 	outFolder = folder;

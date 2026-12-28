@@ -8,8 +8,9 @@
 //
 // The font file comes from the game's data (Data/Interface/Windows/<face>.ttf, which the client
 // registers with GDI), from GDI (any font the process can use, on Windows), from the system's font
-// folders (on macOS, which has Windows' common faces such as Arial and Tahoma), or else Liberation
-// Sans, or Arial. Glyphs are kept in atlas textures and drawn with the ID3DXSprite.
+// folders (on macOS, which has Windows' common faces such as Arial and Tahoma; the app bundle's
+// Liberation Sans comes first for Arial), or else Liberation Sans, or Arial. Glyphs are kept in
+// atlas textures and drawn with the ID3DXSprite.
 
 #include "Gpu9Internal.h"
 #include <ft2build.h>
@@ -119,11 +120,27 @@ static bool FontBytes(const D3DXFONT_DESC& desc, std::vector<uint8_t>& out)
 	}
 #endif
 #ifdef __APPLE__
+	// Arial is Liberation Sans, which has Arial's metrics, from the app bundle's Resources/fonts
+	// (SDL's base path is Resources in a bundle) (#83, #89). Outside a bundle, the system's Arial.
+	const char* const base = SDL_GetBasePath();
+	if (base && !SDL_strcasecmp(desc.FaceName, "Arial"))
+	{
+		snprintf(path, sizeof(path), "%sfonts/LiberationSans-Regular.ttf", base);
+		if (ReadFile(path, out))
+			return true;
+	}
 	// The system's fonts of that name (#89).
 	static const char* folders[] = { "/Library/Fonts", "/System/Library/Fonts/Supplemental", "/System/Library/Fonts" };
 	for (const char* folder : folders)
 	{
 		snprintf(path, sizeof(path), "%s/%s.ttf", folder, desc.FaceName);
+		if (ReadFile(path, out))
+			return true;
+	}
+	// Any other face the system lacks: the bundle's Liberation Sans first.
+	if (base)
+	{
+		snprintf(path, sizeof(path), "%sfonts/LiberationSans-Regular.ttf", base);
 		if (ReadFile(path, out))
 			return true;
 	}
